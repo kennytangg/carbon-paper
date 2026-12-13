@@ -95,13 +95,22 @@ def test_committed_entry_survives_leader_crash(tmp_path):
         p = parties(cl)
         try:
             async with LedgerClient(cl.cfg.urls()) as c:
-                r = await c.submit(p["gt"].seal(A, B))
+                req = p["gt"].seal(A, B)
+                r = await c.submit(req)
                 assert r["ok"]
                 old = await cl.wait_leader()
                 await cl.crash(old)                  # crash right after the commit was acknowledged
                 new = await cl.wait_leader()
                 assert new != old
-                assert cl.nodes[new].sm.chain[0]["entry_hash"] == r["entry_hash"]
+                nl = cl.nodes[new]
+                # leader completeness: the new leader's log holds the acknowledged entry at its index
+                assert nl.raft.log[r["index"]].data["req"]["nonce"] == req["nonce"]
+                # it applies it once it has committed an entry of its own term (its no-op)
+                for _ in range(250):
+                    if nl.sm.chain:
+                        break
+                    await asyncio.sleep(0.02)
+                assert nl.sm.chain[0]["entry_hash"] == r["entry_hash"]
                 r2 = await c.submit(p["m01"].commit(0, "after", C))
                 assert r2["ok"] and r2["seq"] == 1
                 await cl.start(old)                  # the old leader rejoins and catches up
