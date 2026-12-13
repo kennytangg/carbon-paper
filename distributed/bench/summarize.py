@@ -261,6 +261,32 @@ def main() -> None:
                       f"{fmt(r['throughput_tasks_per_s'], 2)} | {fmt(r['lambda_busy'], 3)} | {fmt(r['done_pc'], 0)} | "
                       f"{fmt(r['done_laptop'], 0)} | {fmt(r['failed'], 0)} |")
 
+    comp = load("compose_run.json")
+    if comp:
+        ts = comp["trials"]
+        summary["files"]["compose"] = "compose_run.json (TRACE, docker compose deployment)"
+        summary["compose_run"] = {"workload": "trace", "scale": comp["scale"], "workers": comp["workers"],
+                                  "policy": comp["policy"], "trials": len(ts),
+                                  "makespan_s": ms(t["makespan_s"] for t in ts),
+                                  "done": ms(t["done"] for t in ts), "failed": ms(t["failed"] for t in ts),
+                                  "scene_hit_rate": ms(t["scene_hit_rate"] for t in ts)}
+        md.append(f"\n## docker compose deployment (TRACE x{comp['scale']}, {comp['workers']} worker containers, "
+                  f"{comp['policy']})\n")
+        md.append(f"{len(ts)} runs: makespan {fmt(summary['compose_run']['makespan_s'])} s, "
+                  f"done {fmt(summary['compose_run']['done'], 0)}, failed {fmt(summary['compose_run']['failed'], 0)}")
+
+    lp = RESULTS / "pc_load.jsonl"
+    if lp.exists():
+        recs = [json.loads(x) for x in lp.read_text().splitlines() if x.strip()]
+        if recs:
+            summary["pc_load_during_runs"] = {"samples": len(recs), "every_s": 30,
+                                              "cpu_util": ms(r["cpu_util"] for r in recs),
+                                              "loadavg_1m": ms(r["loadavg"][0] for r in recs), "cpus": recs[0]["cpus"]}
+            md.append(f"\nPC load while the experiments ran ({len(recs)} samples, 12 CPUs): CPU utilisation "
+                      f"{fmt(summary['pc_load_during_runs']['cpu_util'], 3)} (max "
+                      f"{summary['pc_load_during_runs']['cpu_util']['max']}), 1-min load average "
+                      f"{fmt(summary['pc_load_during_runs']['loadavg_1m'], 2)}")
+
     save(RESULTS / "summary.json", summary)
     (RESULTS / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(md))
