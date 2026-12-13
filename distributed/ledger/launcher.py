@@ -235,7 +235,7 @@ COMPOSE_NODE = """  {nid}:
     command: ["--cluster", "/run/cluster.json", "--id", "{nid}", "--data-dir", "/data", "--admin"]
     volumes:
       - ./cluster.json:/run/cluster.json:ro
-      - ./data/{nid}:/data
+      - data_{nid}:/data
     ports:
       - "{host_port}:{port}"
     networks: [ledger]
@@ -255,10 +255,8 @@ def cmd_compose(args) -> None:
     build_ctx = os.path.relpath(Path(__file__).resolve().parent, run_dir.resolve()).replace("\\", "/")
     body = "services:\n" + "".join(COMPOSE_NODE.format(nid=nid, build_ctx=build_ctx, port=args.port,
                                                          host_port=args.host_port + i) for i, nid in enumerate(hosts))
-    body += "networks:\n  ledger: {}\n"
+    body += "networks:\n  ledger: {}\nvolumes:\n" + "".join(f"  data_{nid}: {{}}\n" for nid in hosts)
     (run_dir / "docker-compose.yml").write_text(body)
-    for nid in hosts:
-        (run_dir / "data" / nid).mkdir(parents=True, exist_ok=True)
     print(f"wrote {run_dir / 'docker-compose.yml'}, cluster.json (container view), cluster.host.json (host view)")
 
 

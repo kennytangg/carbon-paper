@@ -60,13 +60,17 @@ class LedgerClient:
     """asyncio client (aiohttp). Follows not-leader redirects by node id and retries transient errors."""
 
     def __init__(self, urls: Dict[str, str], timeout: float = 5.0, retry_interval: float = 0.02,
-                 max_wait: float = 30.0, session=None) -> None:
+                 max_wait: float = 30.0, session=None, connect_timeout: float = 0.5,
+                 down_for: float = 1.0) -> None:
         self.urls = dict(urls)
         self.order = list(urls)
         self.leader: Optional[str] = None
         self.timeout = timeout
+        self.connect_timeout = connect_timeout
         self.retry_interval = retry_interval
         self.max_wait = max_wait
+        self.down_for = down_for                 # skip a node this long after a connection failure
+        self._down_until: Dict[str, float] = {}
         self._session = session
         self._own = session is None
 
@@ -80,10 +84,13 @@ class LedgerClient:
         if self._own and self._session is not None:
             await self._session.close()
 
+    def _is_down(self, node: str) -> bool:
+        return self._down_until.get(node, 0.0) > time.monotonic()
+
     def _next(self, cur: Optional[str]) -> str:
-        if cur not in self.order:
-            return self.order[0]
-        return self.order[(self.order.index(cur) + 1) % len(self.order)]
+        start = self.order.index(cur) if cur in self.order else -1
+        ring = [self.order[(start + k) % len(self.order)] for k in range(1, len(self.order) + 1)]
+        return next((n for n in ring if not self._is_down(n)), ring[0])
 
     async def submit(self, req: Dict[str, Any], max_wait: Optional[float] = None) -> Dict[str, Any]:
         import aiohttp
@@ -96,16 +103,20 @@ class LedgerClient:
             try:
                 async with self._session.post(f"{self.urls[target]}/ledger/submit", data=json.dumps(req),
                                               headers={"Content-Type": "application/json"}, allow_redirects=False,
-                                              timeout=aiohttp.ClientTimeout(total=self.timeout)) as r:
+                                              timeout=aiohttp.ClientTimeout(total=self.timeout,
+                                                                            sock_connect=self.connect_timeout)) as r:
                     status = r.status
                     body = await r.json(content_type=None)
             except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError) as ex:
                 status, body = None, {"error": type(ex).__name__}
+                self._down_until[target] = time.monotonic() + self.down_for
             last = {"status": status, **body}
             if status in FINAL:
                 self.leader = target
+                self._down_until.pop(target, None)
                 return {**last, "attempts": attempts, "via": target}
-            if status == 307 and body.get("leader") in self.urls and redirects < len(self.order):
+            if status == 307 and body.get("leader") in self.urls and redirects < len(self.order) \
+                    and not self._is_down(body["leader"]):
                 redirects += 1
                 target = body["leader"]
                 continue
