@@ -159,7 +159,7 @@ function CoordinatorCard({ c }: { c: ClusterView }) {
       <div className="facts">
         <Fact label="pid" value={co.pid ?? "none"} />
         <Fact label="uptime" value={co.uptime_s != null ? fmt.s(co.uptime_s, 0) : "n/a"} />
-        <Fact label="WAL records" value={fmt.n(co.wal.records)} />
+        <Fact label="WAL appends" value={fmt.n(co.wal.records)} hint="records this process has appended since it started (the replayed ones are in the box below)" />
         <Fact label="WAL size" value={fmt.bytes(co.wal.bytes)} />
         <Fact label="fsync policy" value={co.wal.fsync ?? "batch"} hint="write + flush per record; fsync every 50 ms when dirty" />
         <Fact label="restarts" value={co.restarts} />

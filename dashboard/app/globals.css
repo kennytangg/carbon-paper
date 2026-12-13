@@ -1032,7 +1032,7 @@ main.wrap.wide {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 118px), 1fr));
   gap: 6px 14px;
   margin-top: 10px;
 }
