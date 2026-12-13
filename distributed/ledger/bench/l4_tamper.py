@@ -36,8 +36,8 @@ import aiohttp  # noqa: E402
 from distributed.ledger import tamper  # noqa: E402
 from distributed.ledger.audit import run_offline_audit, run_online_audit  # noqa: E402
 from distributed.ledger.bench.backends import ProcBackend  # noqa: E402
-from distributed.ledger.bench.common import (RESULTS, current_leader, fresh_dir, host_info, save_json,  # noqa: E402
-                                             stats, statuses, wait_converged)
+from distributed.ledger.bench.common import (RESULTS, CpuSampler, current_leader, fresh_dir, host_info,  # noqa: E402
+                                             save_json, stats, statuses, wait_converged)
 from distributed.ledger.client import LedgerClient, Party  # noqa: E402
 from distributed.ledger.crypto import load_private_key, sign_request  # noqa: E402
 from distributed.ledger.launcher import REPO_ROOT  # noqa: E402
@@ -279,6 +279,7 @@ async def part_d(args):
                 await fill(be, k, clients=16)
                 fill_s = time.time() - t0
                 await wait_converged(s, be.urls(), timeout=120)
+                sampler = CpuSampler().start()
                 on, off = [], []
                 for r in range(args.trials_d):
                     t1 = time.perf_counter()
@@ -292,10 +293,12 @@ async def part_d(args):
                 rep = await run_offline_audit({n: be.data_dir(n) for n in be.cfg.node_ids}, be.cfg.genesis, ci)
                 off.append((time.perf_counter() - t1) * 1000)
                 assert rep["ok"]
+            cpu = sampler.stop()
         finally:
             be.stop_all()
         out.append({"entries": k, "log_length": ci, "fill_s": fill_s, "online_audit_ms": on, "offline_audit_ms": off,
-                    "online": stats(on), "offline": stats(off)})
+                    "online": stats(on), "offline": stats(off),
+                    "other_cpu_cores_mean": cpu.get("other_cores_mean"), "other_cpu_cores_max": cpu.get("other_cores_max")})
         print(f"D {k}: online {stats(on)['mean']:.0f} ms, offline {stats(off)['mean']:.0f} ms", flush=True)
     return out
 
@@ -315,8 +318,8 @@ async def run(args):
         save_json(out_dir / "part_c_forgery_and_rules.json", res["C"])
     if "d" in args.parts:
         res["D"] = await part_d(args)
-        save_json(out_dir / "part_d_audit_cost.json", res["D"])
-    save_json(out_dir / "host.json", res["host"])
+        save_json(out_dir / f"part_d_audit_cost{args.suffix}.json", res["D"])
+    save_json(out_dir / f"host{args.suffix}.json", res["host"])
 
 
 def main() -> None:
@@ -332,6 +335,7 @@ def main() -> None:
     ap.add_argument("--profile", default="lan")
     ap.add_argument("--base-port", type=int, default=7701)
     ap.add_argument("--seed", type=int, default=44)
+    ap.add_argument("--suffix", default="", help="appended to the part D and host file names (re-runs)")
     ap.add_argument("--work", default=str(REPO_ROOT / "distributed" / "ledger" / "runs" / "l4"))
     args = ap.parse_args()
     asyncio.run(run(args))

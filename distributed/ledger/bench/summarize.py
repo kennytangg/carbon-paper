@@ -323,13 +323,14 @@ def l4():
     if fc.exists():
         C = json.loads(fc.read_text())
         out["C_forgery_and_rules"] = {"trials": len(C), "per_trial": C}
-    fd = d / "part_d_audit_cost.json"
-    if fd.exists():
-        D = json.loads(fd.read_text())
-        out["D_audit_cost"] = [{"log_entries": x["log_length"], "trials": len(x["online_audit_ms"]),
-                                "online_ms_mean": r(x["online"]["mean"], 1), "online_ms_sd": r(x["online"]["sd"], 1),
-                                "offline_ms_mean": r(x["offline"]["mean"], 1), "offline_ms_sd": r(x["offline"]["sd"], 1)}
-                               for x in D]
+    for key, fn in (("D_audit_cost", "part_d_audit_cost.json"), ("D_audit_cost_r2", "part_d_audit_cost_r2.json")):
+        fd = d / fn
+        if fd.exists():
+            D = json.loads(fd.read_text())
+            out[key] = [{"log_entries": x["log_length"], "trials": len(x["online_audit_ms"]),
+                         "online_ms_mean": r(x["online"]["mean"], 1), "online_ms_sd": r(x["online"]["sd"], 1),
+                         "offline_ms_mean": r(x["offline"]["mean"], 1), "offline_ms_sd": r(x["offline"]["sd"], 1),
+                         "other_cpu_cores_mean": r(x.get("other_cpu_cores_mean"), 2)} for x in D]
     return out
 
 
