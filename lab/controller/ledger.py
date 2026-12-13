@@ -262,7 +262,10 @@ class LedgerCluster:
                     if r.status != 200:
                         raise UpstreamError(r.status, None)
                     async for msg in read_sse(r.content):
-                        self._on_node_event(nid, msg)
+                        try:
+                            self._on_node_event(nid, msg)
+                        except Exception:   # one odd event must not drop the stream
+                            pass
             except asyncio.CancelledError:
                 raise
             except Exception:
@@ -286,7 +289,9 @@ class LedgerCluster:
         ts = ev.pop("ts", None)
         if typ == "audit":
             ev["first_findings"] = (ev.get("first_findings") or [])[:3]
-        self.hub.publish("ledger", typ, node=nid, at=ts, **ev)
+        if "at" in ev:                      # a tamper event carries its own time
+            ev["event_at"] = ev.pop("at")
+        self.hub.publish("ledger", typ, **{**ev, "node": nid, "at": ts})
         if typ == "role" and ev.get("role") == "leader":
             self._check_failover(time.time(), ev_ts=ts, node=nid, term=ev.get("term"))
 

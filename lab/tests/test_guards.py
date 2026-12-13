@@ -56,6 +56,19 @@ def test_client_ip_trusts_proxy_header_only_when_told():
     assert client_ip(h, "127.0.0.1", trust_proxy=False) == "127.0.0.1"
 
 
+def test_replica_tamper_event_is_forwarded():
+    from lab.controller.config import Config
+    from lab.controller.ledger import LedgerCluster
+    hub = EventHub()
+    L = LedgerCluster(Config(), hub)
+    L._on_node_event("n2", {"event": "tamper", "data": '{"type": "tamper", "node": "n2", "ts": 5.0, "index": 7, '
+                                                       '"op": "set", "path": "req.body.x", "at": 4.0}'})
+    ev = hub.buffer[-1]
+    assert ev["type"] == "tamper" and ev["node"] == "n2" and ev["index"] == 7 and ev["at"] == 5.0 and ev["event_at"] == 4.0
+    hub.publish("ledger", "x", id=999, t=0)
+    assert hub.buffer[-1]["src"] == "ledger" and hub.buffer[-1]["id"] != 999
+
+
 def test_hub_limits_subscribers_and_keeps_kills_in_history():
     hub = EventHub(keep=50, max_subscribers=3, per_ip=2)
     assert hub.subscribe("a") and hub.subscribe("a")

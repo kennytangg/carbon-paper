@@ -386,11 +386,14 @@ class JobCluster:
                             ev = json.loads(msg["data"])
                         except ValueError:
                             continue
-                        self._last_seq = int(ev.get("seq", self._last_seq))
-                        typ = str(ev.pop("type", msg["event"]))
-                        ev.pop("seq", None)
-                        at = ev.pop("t", None)
-                        self.hub.publish("cluster", typ, at=at, **ev)
+                        try:
+                            self._last_seq = int(ev.get("seq", self._last_seq))
+                            typ = str(ev.pop("type", msg["event"]))
+                            ev.pop("seq", None)
+                            at = ev.pop("t", None)
+                            self.hub.publish("cluster", typ, **{**ev, "at": at})
+                        except Exception:   # one odd event must not drop the stream
+                            pass
             except asyncio.CancelledError:
                 raise
             except Exception:

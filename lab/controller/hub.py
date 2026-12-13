@@ -39,7 +39,7 @@ class EventHub:
     def publish(self, src: str, typ: str, keep: bool = True, **data: Any) -> Dict[str, Any]:
         """src: cluster | ledger | lab. Events with keep=False (snapshots) are streamed but not replayed."""
         self.seq += 1
-        ev = {"id": self.seq, "t": round(time.time(), 3), "src": src, "type": typ, **data}
+        ev = {**data, "id": self.seq, "t": round(time.time(), 3), "src": src, "type": typ}   # reserved keys win
         if keep:
             self.buffer.append(ev)
         for s in list(self.subs):
