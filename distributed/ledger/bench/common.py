@@ -132,3 +132,71 @@ async def wait_caught_up(session, urls: Dict[str, str], timeout: float = 120.0) 
             return sts
         await asyncio.sleep(0.05)
     raise TimeoutError(f"cluster did not catch up: {json.dumps(last, default=str)[:2000]}")
+
+
+class CpuSampler:
+    """Linux only (no-op elsewhere): once a second, CPU used by this experiment's processes (command line
+    contains 'distributed.ledger') and by everything else on the host, in cores. Lets each trial state
+    how busy the shared machine was with other work while it ran. Approximate: ticks of a process that
+    exits between two samples are lost."""
+
+    def __init__(self, period: float = 1.0) -> None:
+        import threading
+        self.period = period
+        self.samples: List[Dict[str, float]] = []
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self.enabled = sys.platform.startswith("linux")
+
+    @staticmethod
+    def _procs() -> Dict[int, tuple]:
+        out = {}
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f"/proc/{d}/stat", "rb") as f:
+                    parts = f.read().rsplit(b")", 1)[1].split()
+                ticks = int(parts[11]) + int(parts[12])
+                with open(f"/proc/{d}/cmdline", "rb") as f:
+                    cmd = f.read()
+                # this experiment: replicas, clients, drivers, and docker's port proxies for ports 74xx
+                mine = b"distributed.ledger" in cmd or (b"docker-proxy" in cmd and b"-host-port\x0074" in cmd)
+                out[int(d)] = (ticks, mine)
+            except (OSError, IndexError, ValueError):
+                continue
+        return out
+
+    def _run(self) -> None:
+        hz = os.sysconf("SC_CLK_TCK")
+        prev, t_prev = self._procs(), time.monotonic()
+        while not self._stop.wait(self.period):
+            cur, t = self._procs(), time.monotonic()
+            dt = t - t_prev
+            mine = other = 0.0
+            for pid, (ticks, is_mine) in cur.items():
+                # a process born during the interval spent all its ticks inside it
+                d = ticks - prev[pid][0] if pid in prev else ticks
+                if is_mine:
+                    mine += d
+                else:
+                    other += d
+            self.samples.append({"t": time.time(), "ledger_cores": mine / hz / dt, "other_cores": other / hz / dt,
+                                 "loadavg1": float(open("/proc/loadavg").read().split()[0])})
+            prev, t_prev = cur, t
+
+    def start(self) -> "CpuSampler":
+        if self.enabled:
+            self._thread.start()
+        return self
+
+    def stop(self) -> Dict[str, Any]:
+        if not self.enabled:
+            return {"enabled": False}
+        self._stop.set()
+        self._thread.join(timeout=5)
+        oth = [s["other_cores"] for s in self.samples]
+        led = [s["ledger_cores"] for s in self.samples]
+        return {"enabled": True, "period_s": self.period, "n": len(self.samples),
+                "other_cores_mean": (sum(oth) / len(oth)) if oth else None, "other_cores_max": max(oth) if oth else None,
+                "ledger_cores_mean": (sum(led) / len(led)) if led else None, "samples": self.samples}

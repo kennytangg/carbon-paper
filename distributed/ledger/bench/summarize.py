@@ -55,6 +55,9 @@ def l1(dirname):
             "latency_ms_mean": r(ps["mean"]), "latency_ms_sd": r(ps["sd"]), "latency_ms_p50": r(ps["p50"]),
             "latency_ms_p95": r(ps["p95"]), "latency_ms_p99": r(ps["p99"]),
             "latency_trial_mean_sd_ms": r(stats(trial_means)["sd"], 3),
+            "other_cpu_cores_mean": _cpu(recs, "other_cores_mean", "mean"),
+            "other_cpu_cores_max": _cpu(recs, "other_cores_max", "max"),
+            "first_trial_start_utc": datetime.fromtimestamp(min(rec["per_client"][0]["window"][0] for rec in recs), timezone.utc).isoformat(timespec="seconds"),
             "backend": recs[0]["backend"].get("backend"), "netem_delay_ms": recs[0]["backend"].get("netem_delay_ms"),
             "duration_s_per_trial": recs[0]["duration_s"], "host": recs[0]["host"].get("hostname"),
             "cpu": recs[0]["host"].get("cpu_model"), "cpus": recs[0]["host"].get("cpus"),
@@ -62,11 +65,20 @@ def l1(dirname):
     return rows
 
 
+def _cpu(recs, key, how):
+    vals = [rec.get("host_cpu_during_trial", {}).get(key) for rec in recs]
+    vals = [v for v in vals if v is not None]
+    if not vals:
+        return None
+    return r(sum(vals) / len(vals) if how == "mean" else max(vals), 2)
+
+
 def fig_l1(rows_by_name):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    rows = rows_by_name.get("l1_proc")
+    name = "l1_proc_r2" if rows_by_name.get("l1_proc_r2") else "l1_proc"
+    rows = rows_by_name.get(name)
     if not rows:
         return
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.3), dpi=200)
@@ -101,11 +113,49 @@ def fig_l1(rows_by_name):
     axes[0].set_ylim(bottom=0)
     axes[1].set_ylim(bottom=0)
     t = rows[0]["trials"]
-    fig.text(0.01, 0.01, f"Fresh cluster per trial, {t} trials per point, processes on one Linux host ({rows[0]['cpus']} threads), "
-             f"fsync on, Ed25519 verify on every replica.", fontsize=6.5, color=INK2)
+    oc = [x["other_cpu_cores_mean"] for x in rows if x.get("other_cpu_cores_mean") is not None]
+    ext = f" Other work on the host: {min(oc):.1f} to {max(oc):.1f} cores (trial means)." if oc else ""
+    fig.text(0.01, 0.01, f"Run {name}: fresh cluster per trial, {t} trials per point, processes on one Linux host "
+             f"({rows[0]['cpus']} threads), fsync on, Ed25519 verify on every replica.{ext}", fontsize=6.5, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / "l1_latency_throughput.png")
+    plt.close(fig)
+
+
+def fig_l1_docker(rows_by_name):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    a, b = rows_by_name.get("l1_docker_netem0"), rows_by_name.get("l1_docker_netem10")
+    if not a or not b:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.2), dpi=200, sharey=True)
+    for ax, n in zip(axes, (3, 5)):
+        for rows, col, lab in ((a, BLUE, "netem 0 ms"), (b, ORANGE, "netem 10 ms")):
+            rs = [x for x in rows if x["nodes"] == n]
+            cs = [x["clients"] for x in rs]
+            ax.plot(cs, [x["latency_ms_p50"] for x in rs], color=col, lw=2, marker="o", ms=5, mec="white", mew=1.5)
+            ax.plot(cs, [x["latency_ms_p95"] for x in rs], color=col, lw=1.2, ls=(0, (3, 2)), marker="^", ms=4)
+            ax.annotate(lab, (cs[-1], rs[-1]["latency_ms_p50"]), xytext=(6, 0), textcoords="offset points", va="center",
+                        fontsize=8, color=INK)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([1, 4, 16], ["1", "4", "16"])
+        ax.set_xlim(0.8, 40)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color(INK2)
+        ax.tick_params(colors=INK2, labelsize=8)
+        ax.grid(axis="y", color=GRID, linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.set_xlabel("concurrent signed clients", color=INK2, fontsize=8)
+        ax.set_title(f"N = {n} containers: p50 solid, p95 dashed", fontsize=9, color=INK, loc="left")
+    axes[0].set_ylabel("commit latency (ms)", color=INK2, fontsize=8)
+    axes[0].set_ylim(bottom=0)
+    fig.text(0.01, 0.01, f"Docker bridge network, tc netem delay on every container's egress; {a[0]['trials']} trials per point.",
+             fontsize=6.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / "l1_docker_netem.png")
     plt.close(fig)
 
 
@@ -130,6 +180,8 @@ def l2(dirname):
             "above_range": sum(1 for t in trials if t["time_to_leader_ms"] > rec["timing"]["election_max_ms"]),
             "above_range_with_split_vote": sum(1 for t in trials if t["time_to_leader_ms"] > rec["timing"]["election_max_ms"] and t["term_gap"] > 1),
             "below_range": sum(1 for t in trials if t["time_to_leader_ms"] < rec["timing"]["election_min_ms"]),
+            "other_cpu_cores_mean": r((rec.get("host_cpu_during_run") or {}).get("other_cores_mean"), 2),
+            "other_cpu_cores_max": r((rec.get("host_cpu_during_run") or {}).get("other_cores_max"), 2),
             "_raw_leader": [t["time_to_leader_ms"] for t in trials],
             "_raw_commit": [t["time_to_commit_ms"] for t in trials if t["time_to_commit_ms"] is not None],
         }
@@ -331,12 +383,15 @@ def _final_audit():
 
 
 def main() -> None:
-    l1s = {name: l1(name) for name in ("l1_proc", "l1_docker_netem0", "l1_docker_netem10")}
-    l2s = {name: l2(name) for name in ("l2_lan", "l2_fast")}
+    l1s = {name: l1(name) for name in ("l1_proc_r2", "l1_proc", "l1_docker_netem0", "l1_docker_netem10")}
+    l2s = {name: l2(name) for name in ("l2_lan_r2", "l2_fast_r2", "l2_lan", "l2_fast")}
     summary = {
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "note": "Computed by distributed/ledger/bench/summarize.py from the raw JSON in this directory. "
-                "Latency stats pool every measured request of every trial; throughput mean and SD are across trials.",
+                "Latency stats pool every measured request of every trial; throughput mean and SD are across trials. "
+                "Runs l1_proc, l2_lan, l2_fast, l3_chaos and l4_tamper (00:58 to 01:25 WIB, 14 Dec 2026) overlapped "
+                "another project's 8-worker task run on the same PC and recorded no external CPU; the _r2 runs and the "
+                "docker runs record the CPU used by other processes on the host during every trial.",
         "L1_commit_latency_throughput": {k: v for k, v in l1s.items() if v},
         "L2_leader_failover": {k: {n: {kk: vv for kk, vv in d.items() if not kk.startswith("_")} for n, d in v.items()}
                                for k, v in l2s.items() if v},
@@ -346,7 +401,9 @@ def main() -> None:
     }
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     fig_l1(l1s)
-    fig_l2({k: v for k, v in l2s.items() if v})
+    fig_l1_docker(l1s)
+    r2 = {k: v for k, v in l2s.items() if v and k.endswith("_r2")}
+    fig_l2(r2 or {k: v for k, v in l2s.items() if v})
     fig_l3()
     print(json.dumps(summary, indent=1)[:6000])
 

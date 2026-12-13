@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import aiohttp  # noqa: E402
 
 from distributed.ledger.bench.backends import DockerBackend, ProcBackend  # noqa: E402
-from distributed.ledger.bench.common import (RESULTS, current_leader, fresh_dir, host_info, save_json,  # noqa: E402
-                                             stats, statuses)
+from distributed.ledger.bench.common import (RESULTS, CpuSampler, current_leader, fresh_dir, host_info,  # noqa: E402
+                                             save_json, stats, statuses)
 from distributed.ledger.client import LedgerClient, Party  # noqa: E402
 from distributed.ledger.launcher import REPO_ROOT  # noqa: E402
 
@@ -50,6 +50,7 @@ async def one_trial(args, n: int, c: int, t: int, out_dir: Path, work: Path) -> 
             before = await statuses(s, be.urls())
             backend_info = be.describe()
             start_at = time.time() + args.spawn_lead
+            sampler = CpuSampler().start()
             files = []
             for k in range(c):
                 f = run_dir / f"client{k}.json"
@@ -61,6 +62,7 @@ async def one_trial(args, n: int, c: int, t: int, out_dir: Path, work: Path) -> 
                     cwd=str(REPO_ROOT), stdout=subprocess.DEVNULL, stderr=open(run_dir / f"client{k}.err", "wb")))
             for p in procs:
                 p.wait(timeout=args.spawn_lead + args.warmup + args.duration + 120)
+            cpu = sampler.stop()
             after = await statuses(s, be.urls())
     finally:
         for p in procs:
@@ -84,6 +86,7 @@ async def one_trial(args, n: int, c: int, t: int, out_dir: Path, work: Path) -> 
         "sign_ms_mean": sum(cr["sign_ms_mean"] or 0 for cr in clients) / max(1, len(clients)),
         "per_client": [{k: v for k, v in cr.items() if k != "latencies_ms"} for cr in clients],
         "latencies_ms": lat,
+        "host_cpu_during_trial": cpu,
         "status_before": before, "status_after": after,
         "host": host_info(),
     }
@@ -101,9 +104,11 @@ async def main_async(args) -> None:
             for c in args.clients:
                 rec = await one_trial(args, n, c, t, out_dir, work)
                 L = rec["latency_ms"]
+                oc = rec["host_cpu_during_trial"].get("other_cores_mean")
                 print(f"N={n} c={c} trial {t}: {rec['throughput_ops_s']:.1f} ops/s, latency mean {L.get('mean', 0):.2f} "
                       f"p50 {L.get('p50', 0):.2f} p95 {L.get('p95', 0):.2f} ms, failed {rec['failed']}, "
-                      f"leader change {rec['leader_changed_during_run']}", flush=True)
+                      f"leader change {rec['leader_changed_during_run']}, other cpu {oc if oc is None else round(oc, 2)} cores",
+                      flush=True)
 
 
 def main() -> None:
