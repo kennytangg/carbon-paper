@@ -299,7 +299,41 @@ All values are mean +/- SD over the stated number of trials. Trace = durations m
   to 1.07 and queue 1.01 to 1.06, inside both Graham bounds; static LPT on estimated per-sensor costs and bucket
   granularity reaches 1.23 at 16 and 1.60 at 32 workers, above the 4/3 - 1/(3m) LPT bound (which assumes exact
   task times) and below the 2 - 1/m list bound.
+* **E3 real (REAL API, 101 tasks, 3 trials per cell, workers 8 and 32).** More workers did not help: affinity
+  684.6 +/- 80.5 s on 8 and 709.9 +/- 89.8 s on 32 workers, LPT 1119.6 +/- 339.9 s and 1300.3 +/- 369.2 s. The mean
+  task latency grew from 41.7 +/- 9.5 s to 159.0 +/- 3.7 s (affinity) as 32 requests shared the external API and the
+  PC's home link: that is the plateau. Affinity finished 1.6 times (8 workers) and 1.8 times (32 workers) sooner than
+  LPT, whose static queues left stragglers (lambda 1.6 and 3.9). One Sentinel-2 task fails in every run (the API
+  refuses one SCL asset read, RasterioIOError, both attempts); one LPT run lost 5 more tasks and one affinity run 1
+  more to read failures. In the LPT run the retry went back to the same worker and failed again within 2 to 3 s;
+  after these runs a failed attempt is retried on a different worker (`requeue_elsewhere`, commit 10bfcef).
+* **Trace model against the real runs.** Replaying the real task sets on the trace model (5 trials each), the
+  prediction is within 11% of the real makespan with 8 workers (trace / real 1.09 calibration, 0.89 LPT, 1.08
+  affinity) but about half the real makespan with 32 workers (0.47 LPT, 0.45 affinity): the trace assumes task
+  durations do not depend on how many tasks run at once, so its 32-worker speedups (E1, E3) are upper bounds for this
+  API and link.
 * **E4 multi-node (TRACE, 5 trials).** Coordinator on the PC's Tailscale address with a token (unauthenticated
   requests refused), 4 workers on the PC and 4 on the laptop: affinity 28.7 +/- 0.7 s, queue 30.6 +/- 0.8 s for
   2,052 tasks; the laptop's workers completed 994 +/- 26 (affinity) and 920 +/- 37 (queue) of them.
+  One REAL multi-node run (1 trial, affinity, 104 tasks, 4 PC workers + 2 laptop workers, both calling Planetary
+  Computer): makespan 659.7 s, 103 done, 1 failed (the same Sentinel-2 asset as in E3 real, now retried on a second
+  PC worker and refused again); the 2 laptop workers completed 54 tasks (mean task 17.4 s) and the 4 PC workers 49
+  (mean task 36.3 s).
 * **docker compose.** 16 worker containers + coordinator container: 13.48 +/- 0.21 s (3 runs), 0 failures.
+
+## Limitations and what was not done
+
+* **Trace durations are independent of load.** The trace model reproduces the real makespan with 8 workers but not
+  with 32 (see above); its high-worker speedups are upper bounds for this API and link.
+* **Calibration conditions.** Latencies were measured with 8 tasks in flight from one home connection; a different
+  link or region would give a different distribution. The scene key is `tile|sensor` (0.5 degree tile), a proxy for
+  "same COG blocks"; the warm effect is significant for landsat, palsar and static but not for s1 and s2.
+* **E3 real is smaller than planned.** 101 tasks (not 200) and 8 and 32 workers (16 was dropped after the first
+  32-worker run took 17 minutes) to fit in about 3 hours; there is no single-worker real baseline, so real results
+  are reported as makespan and throughput, not speedup.
+* **Shared machine.** Trace streams ran next to the real-API stream on the same 12-core PC (CPU utilisation logged in
+  `pc_load.jsonl`); the `affinity:bucket` ablation and the compose runs ran after the main grids.
+* **Coordinator availability.** The coordinator is a single process made durable by its WAL and restartable in
+  about 0.2 s; it is not replicated (the Raft work lives in `distributed/ledger/`). The WAL is never compacted.
+* **Failure handling found by the real runs.** Retrying a failed attempt on the same worker repeated GDAL read
+  failures; fixed after the E3 real runs (commit 10bfcef), so those runs show the old behaviour.
