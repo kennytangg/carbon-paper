@@ -8395,6 +8395,1681 @@
     }
    },
    "wall_s": 63.418
+  },
+  {
+   "trial": 0,
+   "seed": 1000,
+   "workers": 16,
+   "policy": "affinity:bucket",
+   "makespan_s": 13.1453,
+   "throughput_tasks_per_s": 156.1019,
+   "lambda_busy": 1.0122,
+   "lambda_tasks": 1.2632,
+   "scene_hit_rate": 0.8377,
+   "steal_events": 41,
+   "stolen_tasks": 752,
+   "busy_total_s": 201.4612,
+   "exec_mean_s": 0.09818,
+   "max_exec_s": 0.72856,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 41,
+    "stolen_tasks": 752,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 12.6817,
+     "done": 146,
+     "hits": 114,
+     "misses": 32,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 12.7454,
+     "done": 154,
+     "hits": 130,
+     "misses": 24,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 12.5881,
+     "done": 102,
+     "hits": 83,
+     "misses": 19,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 12.4407,
+     "done": 142,
+     "hits": 125,
+     "misses": 17,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 12.4941,
+     "done": 136,
+     "hits": 124,
+     "misses": 12,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 12.5523,
+     "done": 109,
+     "hits": 91,
+     "misses": 18,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 12.6438,
+     "done": 91,
+     "hits": 79,
+     "misses": 12,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 12.5009,
+     "done": 158,
+     "hits": 137,
+     "misses": 21,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w08": {
+     "busy_s": 12.6888,
+     "done": 152,
+     "hits": 138,
+     "misses": 14,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w09": {
+     "busy_s": 12.5571,
+     "done": 122,
+     "hits": 97,
+     "misses": 25,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w10": {
+     "busy_s": 12.5556,
+     "done": 95,
+     "hits": 84,
+     "misses": 11,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w11": {
+     "busy_s": 12.5417,
+     "done": 123,
+     "hits": 95,
+     "misses": 28,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w12": {
+     "busy_s": 12.5243,
+     "done": 162,
+     "hits": 154,
+     "misses": 8,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w13": {
+     "busy_s": 12.6746,
+     "done": 135,
+     "hits": 108,
+     "misses": 27,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w14": {
+     "busy_s": 12.7216,
+     "done": 106,
+     "hits": 75,
+     "misses": 31,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w15": {
+     "busy_s": 12.5505,
+     "done": 119,
+     "hits": 85,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 13.811
+  },
+  {
+   "trial": 0,
+   "seed": 1000,
+   "workers": 4,
+   "policy": "affinity:bucket",
+   "makespan_s": 51.1755,
+   "throughput_tasks_per_s": 40.0973,
+   "lambda_busy": 1.0009,
+   "lambda_tasks": 1.1092,
+   "scene_hit_rate": 0.8635,
+   "steal_events": 12,
+   "stolen_tasks": 756,
+   "busy_total_s": 199.6801,
+   "exec_mean_s": 0.09731,
+   "max_exec_s": 0.72931,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 12,
+    "stolen_tasks": 756,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 49.9662,
+     "done": 438,
+     "hits": 403,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 49.9395,
+     "done": 529,
+     "hits": 449,
+     "misses": 80,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 49.8704,
+     "done": 516,
+     "hits": 442,
+     "misses": 74,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 49.9039,
+     "done": 569,
+     "hits": 478,
+     "misses": 91,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 51.633
+  },
+  {
+   "trial": 0,
+   "seed": 1000,
+   "workers": 8,
+   "policy": "affinity:bucket",
+   "makespan_s": 25.8674,
+   "throughput_tasks_per_s": 79.3277,
+   "lambda_busy": 1.0175,
+   "lambda_tasks": 1.2047,
+   "scene_hit_rate": 0.8582,
+   "steal_events": 33,
+   "stolen_tasks": 620,
+   "busy_total_s": 199.7928,
+   "exec_mean_s": 0.09736,
+   "max_exec_s": 0.72861,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 33,
+    "stolen_tasks": 620,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 24.8011,
+     "done": 299,
+     "hits": 258,
+     "misses": 41,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 24.8721,
+     "done": 269,
+     "hits": 242,
+     "misses": 27,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 25.0935,
+     "done": 204,
+     "hits": 173,
+     "misses": 31,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 24.9875,
+     "done": 239,
+     "hits": 182,
+     "misses": 57,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 24.9267,
+     "done": 258,
+     "hits": 218,
+     "misses": 40,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 24.8809,
+     "done": 309,
+     "hits": 258,
+     "misses": 51,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 25.4112,
+     "done": 183,
+     "hits": 164,
+     "misses": 19,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 24.8198,
+     "done": 291,
+     "hits": 266,
+     "misses": 25,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 26.431
+  },
+  {
+   "trial": 1,
+   "seed": 1001,
+   "workers": 8,
+   "policy": "affinity:bucket",
+   "makespan_s": 25.4737,
+   "throughput_tasks_per_s": 80.5538,
+   "lambda_busy": 1.0129,
+   "lambda_tasks": 1.2242,
+   "scene_hit_rate": 0.8626,
+   "steal_events": 28,
+   "stolen_tasks": 594,
+   "busy_total_s": 197.395,
+   "exec_mean_s": 0.0962,
+   "max_exec_s": 0.72937,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 28,
+    "stolen_tasks": 594,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 24.5316,
+     "done": 314,
+     "hits": 271,
+     "misses": 43,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 24.9918,
+     "done": 267,
+     "hits": 241,
+     "misses": 26,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 24.7482,
+     "done": 171,
+     "hits": 146,
+     "misses": 25,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 24.6657,
+     "done": 267,
+     "hits": 207,
+     "misses": 60,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 24.5276,
+     "done": 294,
+     "hits": 252,
+     "misses": 42,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 24.6283,
+     "done": 241,
+     "hits": 203,
+     "misses": 38,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 24.7193,
+     "done": 192,
+     "hits": 175,
+     "misses": 17,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 24.5825,
+     "done": 306,
+     "hits": 275,
+     "misses": 31,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 25.981
+  },
+  {
+   "trial": 1,
+   "seed": 1001,
+   "workers": 16,
+   "policy": "affinity:bucket",
+   "makespan_s": 13.0646,
+   "throughput_tasks_per_s": 157.0653,
+   "lambda_busy": 1.0272,
+   "lambda_tasks": 1.3489,
+   "scene_hit_rate": 0.8324,
+   "steal_events": 46,
+   "stolen_tasks": 822,
+   "busy_total_s": 199.1464,
+   "exec_mean_s": 0.09705,
+   "max_exec_s": 0.72918,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 46,
+    "stolen_tasks": 822,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 12.3674,
+     "done": 152,
+     "hits": 128,
+     "misses": 24,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 12.5266,
+     "done": 98,
+     "hits": 63,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 12.4569,
+     "done": 90,
+     "hits": 71,
+     "misses": 19,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 12.3019,
+     "done": 164,
+     "hits": 148,
+     "misses": 16,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 12.3367,
+     "done": 173,
+     "hits": 156,
+     "misses": 17,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 12.4153,
+     "done": 108,
+     "hits": 88,
+     "misses": 20,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 12.4722,
+     "done": 102,
+     "hits": 92,
+     "misses": 10,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 12.4731,
+     "done": 153,
+     "hits": 135,
+     "misses": 18,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w08": {
+     "busy_s": 12.4058,
+     "done": 137,
+     "hits": 124,
+     "misses": 13,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w09": {
+     "busy_s": 12.4706,
+     "done": 133,
+     "hits": 106,
+     "misses": 27,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w10": {
+     "busy_s": 12.4911,
+     "done": 85,
+     "hits": 79,
+     "misses": 6,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w11": {
+     "busy_s": 12.7855,
+     "done": 113,
+     "hits": 88,
+     "misses": 25,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w12": {
+     "busy_s": 12.3532,
+     "done": 125,
+     "hits": 111,
+     "misses": 14,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w13": {
+     "busy_s": 12.401,
+     "done": 137,
+     "hits": 110,
+     "misses": 27,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w14": {
+     "busy_s": 12.4887,
+     "done": 152,
+     "hits": 118,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w15": {
+     "busy_s": 12.4004,
+     "done": 130,
+     "hits": 91,
+     "misses": 39,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 13.753
+  },
+  {
+   "trial": 1,
+   "seed": 1001,
+   "workers": 4,
+   "policy": "affinity:bucket",
+   "makespan_s": 50.6917,
+   "throughput_tasks_per_s": 40.48,
+   "lambda_busy": 1.0062,
+   "lambda_tasks": 1.2144,
+   "scene_hit_rate": 0.8665,
+   "steal_events": 14,
+   "stolen_tasks": 824,
+   "busy_total_s": 197.0923,
+   "exec_mean_s": 0.09605,
+   "max_exec_s": 0.72969,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 14,
+    "stolen_tasks": 824,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 49.5764,
+     "done": 468,
+     "hits": 433,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 49.3782,
+     "done": 492,
+     "hits": 424,
+     "misses": 68,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 49.2785,
+     "done": 469,
+     "hits": 397,
+     "misses": 72,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 48.8592,
+     "done": 623,
+     "hits": 524,
+     "misses": 99,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 51.162
+  },
+  {
+   "trial": 2,
+   "seed": 1002,
+   "workers": 4,
+   "policy": "affinity:bucket",
+   "makespan_s": 51.2799,
+   "throughput_tasks_per_s": 40.0157,
+   "lambda_busy": 1.004,
+   "lambda_tasks": 1.1131,
+   "scene_hit_rate": 0.8635,
+   "steal_events": 17,
+   "stolen_tasks": 824,
+   "busy_total_s": 199.4405,
+   "exec_mean_s": 0.09719,
+   "max_exec_s": 0.72846,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 17,
+    "stolen_tasks": 824,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 50.062,
+     "done": 486,
+     "hits": 447,
+     "misses": 39,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 49.6707,
+     "done": 571,
+     "hits": 495,
+     "misses": 76,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 49.9417,
+     "done": 462,
+     "hits": 388,
+     "misses": 74,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 49.766,
+     "done": 533,
+     "hits": 442,
+     "misses": 91,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 51.723
+  },
+  {
+   "trial": 2,
+   "seed": 1002,
+   "workers": 8,
+   "policy": "affinity:bucket",
+   "makespan_s": 26.0042,
+   "throughput_tasks_per_s": 78.9105,
+   "lambda_busy": 1.0168,
+   "lambda_tasks": 1.2632,
+   "scene_hit_rate": 0.8601,
+   "steal_events": 27,
+   "stolen_tasks": 592,
+   "busy_total_s": 199.7249,
+   "exec_mean_s": 0.09733,
+   "max_exec_s": 0.7294,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 27,
+    "stolen_tasks": 592,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 24.7744,
+     "done": 324,
+     "hits": 295,
+     "misses": 29,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 24.7359,
+     "done": 316,
+     "hits": 282,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 25.0746,
+     "done": 177,
+     "hits": 152,
+     "misses": 25,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 25.0761,
+     "done": 238,
+     "hits": 183,
+     "misses": 55,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 24.8044,
+     "done": 266,
+     "hits": 229,
+     "misses": 37,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 25.385,
+     "done": 215,
+     "hits": 163,
+     "misses": 52,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 25.0736,
+     "done": 207,
+     "hits": 185,
+     "misses": 22,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 24.8008,
+     "done": 309,
+     "hits": 276,
+     "misses": 33,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 26.565
+  },
+  {
+   "trial": 2,
+   "seed": 1002,
+   "workers": 16,
+   "policy": "affinity:bucket",
+   "makespan_s": 13.084,
+   "throughput_tasks_per_s": 156.8324,
+   "lambda_busy": 1.0205,
+   "lambda_tasks": 1.4035,
+   "scene_hit_rate": 0.8402,
+   "steal_events": 39,
+   "stolen_tasks": 696,
+   "busy_total_s": 201.0963,
+   "exec_mean_s": 0.098,
+   "max_exec_s": 0.72862,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 39,
+    "stolen_tasks": 696,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 12.5485,
+     "done": 133,
+     "hits": 104,
+     "misses": 29,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 12.6246,
+     "done": 105,
+     "hits": 91,
+     "misses": 14,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 12.4688,
+     "done": 99,
+     "hits": 83,
+     "misses": 16,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 12.6648,
+     "done": 137,
+     "hits": 114,
+     "misses": 23,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 12.3664,
+     "done": 144,
+     "hits": 131,
+     "misses": 13,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 12.5788,
+     "done": 77,
+     "hits": 66,
+     "misses": 11,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 12.8258,
+     "done": 100,
+     "hits": 90,
+     "misses": 10,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 12.3141,
+     "done": 166,
+     "hits": 151,
+     "misses": 15,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w08": {
+     "busy_s": 12.5675,
+     "done": 129,
+     "hits": 116,
+     "misses": 13,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w09": {
+     "busy_s": 12.5957,
+     "done": 128,
+     "hits": 96,
+     "misses": 32,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w10": {
+     "busy_s": 12.7938,
+     "done": 95,
+     "hits": 90,
+     "misses": 5,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w11": {
+     "busy_s": 12.5735,
+     "done": 143,
+     "hits": 107,
+     "misses": 36,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w12": {
+     "busy_s": 12.475,
+     "done": 180,
+     "hits": 167,
+     "misses": 13,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w13": {
+     "busy_s": 12.7607,
+     "done": 117,
+     "hits": 95,
+     "misses": 22,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w14": {
+     "busy_s": 12.3172,
+     "done": 157,
+     "hits": 122,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w15": {
+     "busy_s": 12.6212,
+     "done": 142,
+     "hits": 101,
+     "misses": 41,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 13.745
+  },
+  {
+   "trial": 3,
+   "seed": 1003,
+   "workers": 4,
+   "policy": "affinity:bucket",
+   "makespan_s": 54.3928,
+   "throughput_tasks_per_s": 37.7256,
+   "lambda_busy": 1.0045,
+   "lambda_tasks": 1.0916,
+   "scene_hit_rate": 0.864,
+   "steal_events": 18,
+   "stolen_tasks": 766,
+   "busy_total_s": 211.923,
+   "exec_mean_s": 0.10328,
+   "max_exec_s": 0.72942,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 18,
+    "stolen_tasks": 766,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 52.936,
+     "done": 494,
+     "hits": 455,
+     "misses": 39,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 52.9042,
+     "done": 527,
+     "hits": 451,
+     "misses": 76,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 53.2199,
+     "done": 471,
+     "hits": 401,
+     "misses": 70,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 52.8629,
+     "done": 560,
+     "hits": 466,
+     "misses": 94,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 54.804
+  },
+  {
+   "trial": 3,
+   "seed": 1003,
+   "workers": 16,
+   "policy": "affinity:bucket",
+   "makespan_s": 13.8593,
+   "throughput_tasks_per_s": 148.0595,
+   "lambda_busy": 1.02,
+   "lambda_tasks": 1.3567,
+   "scene_hit_rate": 0.8372,
+   "steal_events": 45,
+   "stolen_tasks": 733,
+   "busy_total_s": 213.547,
+   "exec_mean_s": 0.10407,
+   "max_exec_s": 0.72903,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 45,
+    "stolen_tasks": 733,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 13.0946,
+     "done": 158,
+     "hits": 136,
+     "misses": 22,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 13.5244,
+     "done": 103,
+     "hits": 77,
+     "misses": 26,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 13.4011,
+     "done": 114,
+     "hits": 88,
+     "misses": 26,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 13.4635,
+     "done": 174,
+     "hits": 157,
+     "misses": 17,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 13.2638,
+     "done": 155,
+     "hits": 139,
+     "misses": 16,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 13.3694,
+     "done": 98,
+     "hits": 80,
+     "misses": 18,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 13.5411,
+     "done": 99,
+     "hits": 89,
+     "misses": 10,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 13.2032,
+     "done": 162,
+     "hits": 144,
+     "misses": 18,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w08": {
+     "busy_s": 13.4154,
+     "done": 138,
+     "hits": 125,
+     "misses": 13,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w09": {
+     "busy_s": 13.2327,
+     "done": 113,
+     "hits": 84,
+     "misses": 29,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w10": {
+     "busy_s": 13.5238,
+     "done": 95,
+     "hits": 89,
+     "misses": 6,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w11": {
+     "busy_s": 13.1991,
+     "done": 105,
+     "hits": 79,
+     "misses": 26,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w12": {
+     "busy_s": 13.1454,
+     "done": 171,
+     "hits": 162,
+     "misses": 9,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w13": {
+     "busy_s": 13.6138,
+     "done": 106,
+     "hits": 82,
+     "misses": 24,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w14": {
+     "busy_s": 13.3785,
+     "done": 113,
+     "hits": 76,
+     "misses": 37,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w15": {
+     "busy_s": 13.1773,
+     "done": 148,
+     "hits": 111,
+     "misses": 37,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 14.523
+  },
+  {
+   "trial": 3,
+   "seed": 1003,
+   "workers": 8,
+   "policy": "affinity:bucket",
+   "makespan_s": 27.3547,
+   "throughput_tasks_per_s": 75.0145,
+   "lambda_busy": 1.0132,
+   "lambda_tasks": 1.232,
+   "scene_hit_rate": 0.8596,
+   "steal_events": 27,
+   "stolen_tasks": 583,
+   "busy_total_s": 211.9276,
+   "exec_mean_s": 0.10328,
+   "max_exec_s": 0.72949,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 27,
+    "stolen_tasks": 583,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 26.5607,
+     "done": 316,
+     "hits": 270,
+     "misses": 46,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 26.4416,
+     "done": 270,
+     "hits": 240,
+     "misses": 30,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 26.6219,
+     "done": 185,
+     "hits": 159,
+     "misses": 26,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 26.4141,
+     "done": 251,
+     "hits": 191,
+     "misses": 60,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 26.401,
+     "done": 269,
+     "hits": 228,
+     "misses": 41,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 26.3733,
+     "done": 256,
+     "hits": 222,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 26.8417,
+     "done": 198,
+     "hits": 178,
+     "misses": 20,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 26.2734,
+     "done": 307,
+     "hits": 276,
+     "misses": 31,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 27.898
+  },
+  {
+   "trial": 4,
+   "seed": 1004,
+   "workers": 16,
+   "policy": "affinity:bucket",
+   "makespan_s": 13.5065,
+   "throughput_tasks_per_s": 151.9265,
+   "lambda_busy": 1.0216,
+   "lambda_tasks": 1.4503,
+   "scene_hit_rate": 0.8377,
+   "steal_events": 44,
+   "stolen_tasks": 735,
+   "busy_total_s": 206.9164,
+   "exec_mean_s": 0.10084,
+   "max_exec_s": 0.72839,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 44,
+    "stolen_tasks": 735,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 12.985,
+     "done": 102,
+     "hits": 76,
+     "misses": 26,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 12.8254,
+     "done": 115,
+     "hits": 92,
+     "misses": 23,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 12.9137,
+     "done": 92,
+     "hits": 76,
+     "misses": 16,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 12.7779,
+     "done": 138,
+     "hits": 121,
+     "misses": 17,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 12.8059,
+     "done": 163,
+     "hits": 149,
+     "misses": 14,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 12.956,
+     "done": 87,
+     "hits": 70,
+     "misses": 17,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 13.2112,
+     "done": 96,
+     "hits": 82,
+     "misses": 14,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 12.7,
+     "done": 173,
+     "hits": 152,
+     "misses": 21,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w08": {
+     "busy_s": 12.804,
+     "done": 129,
+     "hits": 116,
+     "misses": 13,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w09": {
+     "busy_s": 13.1137,
+     "done": 121,
+     "hits": 88,
+     "misses": 33,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w10": {
+     "busy_s": 13.0301,
+     "done": 97,
+     "hits": 90,
+     "misses": 7,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w11": {
+     "busy_s": 13.0679,
+     "done": 122,
+     "hits": 98,
+     "misses": 24,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w12": {
+     "busy_s": 12.7218,
+     "done": 185,
+     "hits": 175,
+     "misses": 10,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w13": {
+     "busy_s": 13.0394,
+     "done": 132,
+     "hits": 101,
+     "misses": 31,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w14": {
+     "busy_s": 12.7868,
+     "done": 186,
+     "hits": 154,
+     "misses": 32,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w15": {
+     "busy_s": 13.1776,
+     "done": 114,
+     "hits": 79,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 14.141
+  },
+  {
+   "trial": 4,
+   "seed": 1004,
+   "workers": 4,
+   "policy": "affinity:bucket",
+   "makespan_s": 52.5862,
+   "throughput_tasks_per_s": 39.0216,
+   "lambda_busy": 1.0054,
+   "lambda_tasks": 1.2027,
+   "scene_hit_rate": 0.865,
+   "steal_events": 14,
+   "stolen_tasks": 917,
+   "busy_total_s": 205.0181,
+   "exec_mean_s": 0.09991,
+   "max_exec_s": 0.7285,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 14,
+    "stolen_tasks": 917,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 51.5313,
+     "done": 391,
+     "hits": 348,
+     "misses": 43,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 50.979,
+     "done": 617,
+     "hits": 546,
+     "misses": 71,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 51.385,
+     "done": 479,
+     "hits": 409,
+     "misses": 70,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 51.1228,
+     "done": 565,
+     "hits": 472,
+     "misses": 93,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 53.004
+  },
+  {
+   "trial": 4,
+   "seed": 1004,
+   "workers": 8,
+   "policy": "affinity:bucket",
+   "makespan_s": 26.4738,
+   "throughput_tasks_per_s": 77.5106,
+   "lambda_busy": 1.0097,
+   "lambda_tasks": 1.271,
+   "scene_hit_rate": 0.8616,
+   "steal_events": 24,
+   "stolen_tasks": 573,
+   "busy_total_s": 204.9225,
+   "exec_mean_s": 0.09986,
+   "max_exec_s": 0.72911,
+   "done": 2052,
+   "failed": 0,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 24,
+    "stolen_tasks": 573,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "per_worker": {
+    "w00": {
+     "busy_s": 25.325,
+     "done": 300,
+     "hits": 264,
+     "misses": 36,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w01": {
+     "busy_s": 25.3922,
+     "done": 326,
+     "hits": 295,
+     "misses": 31,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w02": {
+     "busy_s": 25.8172,
+     "done": 187,
+     "hits": 162,
+     "misses": 25,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w03": {
+     "busy_s": 25.7296,
+     "done": 251,
+     "hits": 192,
+     "misses": 59,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w04": {
+     "busy_s": 25.628,
+     "done": 277,
+     "hits": 235,
+     "misses": 42,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w05": {
+     "busy_s": 25.8644,
+     "done": 210,
+     "hits": 173,
+     "misses": 37,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w06": {
+     "busy_s": 25.5887,
+     "done": 182,
+     "hits": 166,
+     "misses": 16,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "w07": {
+     "busy_s": 25.5774,
+     "done": 319,
+     "hits": 281,
+     "misses": 38,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "wall_s": 27.052
   }
  ]
 }
