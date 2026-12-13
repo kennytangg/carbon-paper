@@ -7,6 +7,7 @@ name: ds
 services:
   coordinator:
     image: ds-cluster
+    user: "${DS_USER:-root}"          # e.g. DS_USER=$(id -u):$(id -g) so the data directory stays yours
     command: ["coordinator", "--host", "0.0.0.0", "--port", "8700", "--data-dir", "/data/coord",
               "--lease-ttl", "${DS_LEASE_TTL:-3}", "--heartbeat", "${DS_HEARTBEAT:-1}", "--fsync", "${DS_FSYNC:-batch}"]
     ports:
