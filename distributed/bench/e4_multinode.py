@@ -89,7 +89,7 @@ def main() -> None:
     ap.add_argument("--trials", type=int, default=5)
     ap.add_argument("--policies", default="affinity,queue")
     ap.add_argument("--workload", choices=["trace", "real"], default="trace")
-    ap.add_argument("--scale", type=float, default=0.01)
+    ap.add_argument("--scale", type=float, default=0.002)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()

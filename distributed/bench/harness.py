@@ -228,8 +228,12 @@ def run_job(cluster, n_workers: int, tasks: List[Dict[str, Any]], policy: str, w
         raise TimeoutError(f"job {jid} did not finish")
     out = c.get(f"/api/jobs/{jid}")
     dg = c.get(f"/api/jobs/{jid}/digests")
+    try:
+        coord_state = c.get("/api/state")["coordinator"]
+    except Exception:
+        coord_state = {}
     res = {"job": out, "digests": dg["digests"], "failed_keys": dg["failed"], "kills_harness": done_kills,
-           "submitted": sub}
+           "submitted": sub, "coordinator": {"wal": coord_state.get("wal"), "boot": coord_state.get("boot")}}
     if collect_executions:
         res["executions"] = c.get(f"/api/jobs/{jid}/executions")
     return res
@@ -260,4 +264,5 @@ def slim(job: Dict[str, Any]) -> Dict[str, Any]:
 def env_info() -> Dict[str, Any]:
     import platform
     return {"host": socket.gethostname(), "platform": platform.platform(), "python": sys.version.split()[0],
-            "cpus": os.cpu_count(), "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+            "cpus": os.cpu_count(), "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "code_rev": os.environ.get("DS_CODE_REV")}

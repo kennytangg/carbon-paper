@@ -8,7 +8,7 @@
 set -u
 cd "$(dirname "$0")/../.."
 PY=${PY:-/home/etzalon/ds/venv/bin/python}
-SCALE=${2:-0.01}
+SCALE=${2:-0.002}
 R=data/estimation/results/ds
 mkdir -p "$R" logs
 case "$1" in
@@ -17,6 +17,8 @@ case "$1" in
     $PY distributed/bench/e2_faults.py procs --trials 5 --workers 16 --scale "$SCALE" --run-root /tmp/ds-A
     $PY distributed/bench/e2_faults.py coord --trials 5 --workers 16 --scale "$SCALE" --run-root /tmp/ds-A
     $PY distributed/bench/e2_faults.py ttl --trials 5 --workers 16 --scale "$SCALE" --run-root /tmp/ds-A
+    $PY distributed/bench/e2_faults.py fsync --trials 5 --workers 16 --scale "$SCALE" --run-root /tmp/ds-A
+    docker build -q -f distributed/docker/Dockerfile -t ds-cluster .
     $PY distributed/bench/e2_faults.py docker --trials 5 --workers 16 --scale "$SCALE" --run-root /tmp/ds-A
     ;;
   B)

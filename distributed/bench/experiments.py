@@ -3,8 +3,8 @@ Experiments E1 to E3 on the TRACE workload (synthetic durations sampled from the
 the real-API confirmatory part of E3. Every run starts a fresh coordinator and fresh worker processes (cold scene
 caches, empty result store); raw per-trial records are appended to the output JSON as they finish.
 
-  python distributed/bench/experiments.py e1 --trials 5 --scale 0.01
-  python distributed/bench/experiments.py e3 --trials 5 --scale 0.01
+  python distributed/bench/experiments.py e1 --trials 5 --scale 0.002
+  python distributed/bench/experiments.py e3 --trials 5 --scale 0.002
   python distributed/bench/experiments.py e3real --trials 3 --limit 200
 """
 
@@ -92,7 +92,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("exp", choices=["e1", "e3", "e3real"])
     ap.add_argument("--trials", type=int, default=5)
-    ap.add_argument("--scale", type=float, default=0.01)
+    ap.add_argument("--scale", type=float, default=0.002)
     ap.add_argument("--workers", default=None)
     ap.add_argument("--policies", default=None)
     ap.add_argument("--limit", type=int, default=0)

@@ -333,7 +333,8 @@ class Coordinator:
 
     def _maybe_finish(self, job: Job) -> None:
         if job.active and job.n_done + job.n_failed >= len(job.order):
-            job.finished_at = max([e["t"] for e in job.executions if e.get("status") == "stored"] or [time.time()])
+            job.finished_at = max([e["t"] for e in job.executions if e.get("status") in ("stored", "failed")]
+                                  or [time.time()])
             self.wal.append("job_done", job=job.id, finished_at=job.finished_at)
             self.events.publish("job_done", job=job.id, makespan_s=round(job.finished_at - job.created_at, 4),
                                 done=job.n_done, failed=job.n_failed)

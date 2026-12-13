@@ -167,18 +167,20 @@ def main() -> None:
                       f"{fmt(r['throughput_tasks_per_s'], 3)} | {fmt(r['lambda_busy'], 3)} | {fmt(r['scene_hit_rate'], 3)} | "
                       f"{fmt(r['failed'], 1)} |")
 
-    for part in ("procs", "docker", "coord", "ttl"):
+    for part in ("procs", "docker", "coord", "ttl", "fsync"):
         doc = load(f"e2_faults_{part}.json")
         if not doc:
             continue
         g = defaultdict(list)
         for t in doc["trials"]:
-            g[(t["policy"], t["scenario"], t.get("ttl"))].append(t)
+            g[(t["policy"], t["scenario"], t.get("ttl"), t.get("fsync", "batch"))].append(t)
         rows = {}
-        for (p, sc, ttl), ts in sorted(g.items(), key=lambda kv: (str(kv[0][2]), kv[0][0], kv[0][1])):
+        for (p, sc, ttl, fs), ts in sorted(g.items(), key=lambda kv: (str(kv[0][2]), str(kv[0][3]), kv[0][0], kv[0][1])):
             kills = [k for t in ts for k in t["kills"]]
-            rows[f"{p}|{sc}|{ttl}"] = {
-                "policy": p, "scenario": sc, "ttl": ttl, "trials": len(ts),
+            rows[f"{p}|{sc}|{ttl}|{fs}"] = {
+                "policy": p, "scenario": sc, "ttl": ttl, "fsync": fs, "trials": len(ts),
+                "wal_fsyncs": ms((t.get("wal") or {}).get("fsyncs") for t in ts),
+                "wal_records": ms((t.get("wal") or {}).get("records") for t in ts),
                 "makespan_s": ms(t["makespan_s"] for t in ts),
                 "extra_makespan_s": ms(t.get("extra_makespan_s") for t in ts),
                 "extra_makespan_pct": ms(t.get("extra_makespan_pct") for t in ts),
@@ -200,11 +202,11 @@ def main() -> None:
         summary[f"e2_faults_{part}"] = {"workload": "trace", "scale": doc["scale"], "kill_method": doc["kill_method"],
                                         "workers": doc["n_workers"], "rows": rows}
         md.append(f"\n## E2 faults: {part} (TRACE x{doc['scale']}, {doc['kill_method']}, {doc['n_workers']} workers)\n")
-        md.append("| policy | scenario | ttl | n | makespan s | extra s | extra % | detect s | first re-lease s | "
+        md.append("| policy | scenario | ttl | fsync | n | makespan s | extra s | extra % | detect s | first re-lease s | "
                   "coord downtime s | replay s | dup exec | dup done | bit-identical |")
-        md.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        md.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in rows.values():
-            md.append(f"| {r['policy']} | {r['scenario']} | {r['ttl']} | {r['trials']} | {fmt(r['makespan_s'])} | "
+            md.append(f"| {r['policy']} | {r['scenario']} | {r['ttl']} | {r['fsync']} | {r['trials']} | {fmt(r['makespan_s'])} | "
                       f"{fmt(r['extra_makespan_s'])} | {fmt(r['extra_makespan_pct'], 1)} | {fmt(r['detect_s'], 3)} | "
                       f"{fmt(r['first_relet_s'], 3)} | {fmt(r['downtime_s'], 3)} | {fmt(r['replay_s'], 3)} | "
                       f"{fmt(r['duplicate_executions'], 1)} | {fmt(r['duplicate_completions'], 1)} | "
