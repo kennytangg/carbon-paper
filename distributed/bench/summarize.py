@@ -71,10 +71,24 @@ def summarize_grid(doc: Dict[str, Any]) -> Dict[str, Any]:
             "steal_events": ms(t["steal_events"] for t in ts),
             "stolen_tasks": ms(t["stolen_tasks"] for t in ts),
             "busy_total_s": ms(t["busy_total_s"] for t in ts),
+            "exec_mean_s": ms(t["exec_mean_s"] for t in ts),
+            "max_exec_s": ms(t["max_exec_s"] for t in ts),
             "makespan_over_lower_bound": ms(lb_ratio),
             "failed": ms(t["failed"] for t in ts),
         }
     return rows
+
+
+def paired_vs(doc: Dict[str, Any], ref: str) -> Dict[str, Any]:
+    by = {(t["trial"], t["workers"], t["policy"]): t["makespan_s"] for t in doc["trials"]}
+    out = {}
+    for (trial, w, p), m in sorted(by.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
+        if p == ref or (trial, w, ref) not in by:
+            continue
+        out.setdefault(f"{p}|{w}", {"policy": p, "workers": w, "_r": []})["_r"].append(m / by[(trial, w, ref)])
+    for v in out.values():
+        v["ratio"] = ms(v.pop("_r"))
+    return out
 
 
 def e3_scaling(rows: Dict[str, Any]) -> Dict[str, Any]:
@@ -128,8 +142,10 @@ def main() -> None:
     e1 = load("e1_scheduling.json")
     if e1:
         rows = summarize_grid(e1)
+        paired = paired_vs(e1, "affinity")
         summary["files"]["e1"] = f"e1_scheduling.json (TRACE, scale {e1['scale']})"
-        summary["e1_scheduling"] = {"workload": "trace", "scale": e1["scale"], "rows": rows}
+        summary["e1_scheduling"] = {"workload": "trace", "scale": e1["scale"], "rows": rows,
+                                    "paired_makespan_ratio_vs_affinity": paired}
         md.append(f"\n## E1 scheduling (TRACE, durations x{e1['scale']})\n")
         md.append("| workers | policy | n | makespan s | throughput t/s | lambda busy | scene hit | steals | stolen tasks |")
         md.append("|---|---|---|---|---|---|---|---|---|")
@@ -137,6 +153,11 @@ def main() -> None:
             md.append(f"| {r['workers']} | {r['policy']} | {r['trials']} | {fmt(r['makespan_s'])} | "
                       f"{fmt(r['throughput_tasks_per_s'], 1)} | {fmt(r['lambda_busy'], 3)} | {fmt(r['scene_hit_rate'], 3)} | "
                       f"{fmt(r['steal_events'], 1)} | {fmt(r['stolen_tasks'], 0)} |")
+        md.append("\nPaired by trial (same seed, same task sizes): makespan(policy) / makespan(affinity)\n")
+        md.append("| workers | policy | n | ratio |")
+        md.append("|---|---|---|---|")
+        for k, v in paired.items():
+            md.append(f"| {v['workers']} | {v['policy']} | {v['ratio']['n']} | {fmt(v['ratio'], 3)} |")
 
     e3 = load("e3_scaling.json")
     if e3:
@@ -160,12 +181,13 @@ def main() -> None:
         summary["files"]["e3_real"] = "e3_real.json (REAL)"
         summary["e3_real"] = {"workload": "real", "n_tasks": e3r["n_tasks"], "rows": rows}
         md.append(f"\n## E3 confirmatory (REAL API, {e3r['n_tasks']} tasks)\n")
-        md.append("| workers | policy | n | makespan s | throughput t/s | lambda busy | scene hit | failed |")
-        md.append("|---|---|---|---|---|---|---|---|")
+        md.append("| workers | policy | n | makespan s | throughput t/s | mean task s | longest task s | lambda busy | "
+                  "scene hit | failed |")
+        md.append("|---|---|---|---|---|---|---|---|---|---|")
         for r in rows.values():
             md.append(f"| {r['workers']} | {r['policy']} | {r['trials']} | {fmt(r['makespan_s'], 1)} | "
-                      f"{fmt(r['throughput_tasks_per_s'], 3)} | {fmt(r['lambda_busy'], 3)} | {fmt(r['scene_hit_rate'], 3)} | "
-                      f"{fmt(r['failed'], 1)} |")
+                      f"{fmt(r['throughput_tasks_per_s'], 3)} | {fmt(r['exec_mean_s'], 1)} | {fmt(r['max_exec_s'], 1)} | "
+                      f"{fmt(r['lambda_busy'], 3)} | {fmt(r['scene_hit_rate'], 3)} | {fmt(r['failed'], 1)} |")
 
     for part in ("procs", "docker", "coord", "ttl", "fsync"):
         doc = load(f"e2_faults_{part}.json")
