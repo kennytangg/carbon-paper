@@ -122,9 +122,9 @@ We separate the problem into two grids (Fig.~\ref{fig:grids}). The \textbf{right
 
 \subsection{Right Grid: Ground Truth by the Standards}
 \label{sec:right}
-\textbf{Data.} The stock benchmark has 476 plots in 27 region blocks: 148 HCSA plots in six Indonesian provinces, nested 0.01/0.05\,ha~\cite{hcsa2023data}; 142 GEO-TREES network plots, pantropical~\cite{geotrees2024}; and 186 Labri\`ere 1\,ha units in French Guiana and Gabon~\cite{labriere2018insitu}. For change, the SAFE census in Sabah gives 25$\times$25\,m plots measured stem by stem with day-precision dates from 2010 to 2020~\cite{svatek2025safe}. We follow SNI 7724~\cite{sni7724} (five pools, precision $\le$20\%), the HCSA toolkit~\cite{rosoman2017hcsa}, IPCC~\cite{ipcc2019v4} (Monte Carlo allowed), CDM AR-TOOL14~\cite{artool14}, Verra VM0047~\cite{verra2025vm0047} (deduct $U-10\%$), and Gold Standard~\cite{gs2024ar} (deduct the excess over 20\%).
+\textbf{Data.} The stock benchmark has 476 plots in 27 region blocks: 148 HCSA plots in six Indonesian provinces, nested 0.01/0.05\,ha~\cite{hcsa2023data}; 142 GEO-TREES network plots, pantropical~\cite{geotrees2024}; and 186 Labri\`ere 1\,ha units in French Guiana and Gabon~\cite{labriere2018insitu}. For change, the SAFE census in Sabah gives 25$\times$25\,m plots measured stem by stem with day-precision dates from 2010 to 2020~\cite{svatek2025safe}. We follow SNI 7724~\cite{sni7724}, the HCSA toolkit~\cite{rosoman2017hcsa}, IPCC~\cite{ipcc2019v4} (Monte Carlo allowed), CDM AR-TOOL14~\cite{artool14}, Verra VM0047~\cite{verra2025vm0047} (deduct $U-10\%$), and Gold Standard~\cite{gs2024ar} (deduct the excess over 20\%).
 
-\textbf{What a plot is.} Coordinates only locate a plot; the ground truth is the list of trees measured inside it. A crew tags every stem above the minimum diameter and measures its diameter $D$ at 1.3\,m and height $H$; a botanist resolves its local name to species, whose wood density $\rho$ (oven-dry mass per green volume) is looked up, or the genus or family mean. HCSA publishes the list: 2{,}528 stems of 370 species in 89 families, each with $D$, $H$, name, and the $\rho$ of the ICRAF database~\cite{hcsa2023data}. GEO-TREES and Labri\`ere publish plot biomass computed from their own lists; none of it reaches the left grid.
+\textbf{What a plot is.} Coordinates only locate a plot; the ground truth is the list of trees measured inside it. A crew tags every stem above the minimum diameter and measures its diameter $D$ at 1.3\,m and height $H$; a botanist resolves its local name to species, whose wood density $\rho$ is looked up, or the genus or family mean. HCSA publishes the list: 2{,}528 stems of 370 species in 89 families, each with $D$, $H$, name, and the $\rho$ of the ICRAF database~\cite{hcsa2023data}. GEO-TREES and Labri\`ere publish plot biomass computed from their own lists; none of it reaches the left grid.
 
 \textbf{Tree, plot, and carbon.} A tree's AGB follows Chave~2014 Eq.~4~\cite{chave2014improved},
 \begin{equation}
@@ -139,28 +139,28 @@ C_j&=\mathrm{CF}\,(1+R)\,\mathrm{AGB}_j,\qquad \mathrm{CO_2e}_j=\tfrac{44}{12}\,
 \end{aligned}
 \label{eq:plot}
 \end{equation}
-with CF $=0.47$ and root-to-shoot $R=0.37$ (SNI 7724, IPCC 2006) or 0.21 (IPCC 2019). The benchmark compares AGB, so CF and $R$ cancel and every relative error holds for t\,C\,ha$^{-1}$ and t\,CO$_2$e\,ha$^{-1}$. HCSA was recomputed tree by tree; plots with a missing input or an implausible stem (a \textit{Gluta renghas} at $D=480$\,cm, a circumference typed as a diameter) were excluded, never imputed, and palms because Eq.~\ref{eq:chave4} is for dicotyledonous trees.
+with CF $=0.47$ and root-to-shoot $R=0.37$ (SNI 7724, IPCC 2006) or 0.21 (IPCC 2019). The benchmark compares AGB, so CF and $R$ cancel and every relative error holds for t\,C\,ha$^{-1}$ and t\,CO$_2$e\,ha$^{-1}$. HCSA was recomputed tree by tree; plots with a missing input or an implausible stem were excluded, never imputed, and palms because Eq.~\ref{eq:chave4} is for dicotyledonous trees.
 
 \textbf{Uncertainty and deduction.} Plots are grouped into strata $h$ with weights $w_h$, and the project uncertainty at 90\% is $u=t_{0.95}\sqrt{\sum_h w_h^2s_h^2/n_h}/\bar b$ (AR-TOOL14)~\cite{artool14}. AR-TOOL14 counts sampling error only, so we add IPCC Approach~2: 2{,}000 Monte Carlo draws per tree of diameter, height, wood density, allometric residual, and CF errors with the BIOMASS error models~\cite{rejou2017biomass}. For change on the same plots, VM0047 v1.1 Eq.~28 gives $U=T\sqrt{SE_0^2+SE_1^2-2\rho\,SE_0SE_1}/\Delta C$, where $\rho$ is the correlation of the two stock means; credits are multiplied by $1-\min(1,\max(0,U-0.1))$~\cite{verra2025vm0047}.
 
 \subsection{Left Grid: Inputs and Estimators}
-For each plot, using only coordinates and the field date $t_j$, the left grid reads clear observations within $t_j\pm90$\,days: Sentinel-2 L2A bands and indices, Landsat 5--9, Sentinel-1 backscatter, the annual ALOS PALSAR mosaic, and elevation. Through Google Earth Engine it also reads the Meta 1\,m and ETH 10\,m canopy height maps~\cite{tolan2024meta,lang2023eth}, GEDI L4A biomass and L2A height within 1\,km~\cite{duncanson2022gedi}, ESA CCI Biomass~\cite{santoro2021global}, and Hansen forest loss~\cite{hansen2013high}; the fixes of Section~\ref{sec:prod} add the AlphaEarth embedding (64 features per 10\,m pixel)~\cite{brown2025alphaearth} and the 2026 canopy height map~\cite{brandt2026chmv2}. \textbf{E0} reads published products as they are. \textbf{E2} is LightGBM~\cite{ke2017lightgbm} on $\ln\mathrm{AGB}$, trained on all region blocks except the target and predicting it blind (leave-one-region-out, LORO), with smearing retransformation. \textbf{E3} recalibrates E2 by the ratio on $k$ random plots of the target block. We score relative RMSE, $\mathrm{rRMSE}=100\sqrt{\overline{(\hat y_j-y_j)^2}}/\bar y$ for prediction $\hat y_j$ and field value $y_j$~\cite{duncanson2022gedi,jucker2018estimating}, bias, $R^2$, and the error of the mean of $n$ plots, which approximates a project total, with a region-block bootstrap (2{,}000 draws) and five seeds.
+For each plot, using only coordinates and the field date $t_j$, the left grid reads clear observations within $t_j\pm90$\,days: Sentinel-2 L2A bands and indices, Landsat 5--9, Sentinel-1 backscatter, the annual ALOS PALSAR mosaic, and elevation. It also reads the Meta 1\,m and ETH 10\,m canopy height maps~\cite{tolan2024meta,lang2023eth}, GEDI L4A biomass and L2A height within 1\,km~\cite{duncanson2022gedi}, ESA CCI Biomass~\cite{santoro2021global}, and Hansen forest loss~\cite{hansen2013high}; the fixes of Section~\ref{sec:prod} add the AlphaEarth embedding (64 features per 10\,m pixel)~\cite{brown2025alphaearth} and the 2026 canopy height map~\cite{brandt2026chmv2}. \textbf{E0} reads published products as they are. \textbf{E2} is LightGBM~\cite{ke2017lightgbm} on $\ln\mathrm{AGB}$, trained on all region blocks except the target and predicting it blind (leave-one-region-out, LORO), with smearing retransformation. \textbf{E3} recalibrates E2 by the ratio on $k$ random plots of the target block. We score relative RMSE, $\mathrm{rRMSE}=100\sqrt{\overline{(\hat y_j-y_j)^2}}/\bar y$ for prediction $\hat y_j$ and field value $y_j$~\cite{duncanson2022gedi,jucker2018estimating}, bias, $R^2$, and the error of the mean of $n$ plots, which approximates a project total, with a region-block bootstrap (2{,}000 draws) and five seeds.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_pixel_to_carbon.pdf}
-\caption{From pixel to carbon on one Indonesian plot (HCSA Riau RU12, 0.05\,ha). (a)~The same 140\,m around the field plot (circle), three ways: Sentinel-2 true colour and NDVI, each square one 10\,m pixel (one clear day, May 2022), and the 1\,m canopy height map. (b)~Every satellite input for that footprint is a number: Sentinel-2 reflectance and NDVI, Sentinel-1 backscatter, published maps from other missions. (c)~The model is fitted on other regions, where field biomass is known, and predicts this plot blind (LORO). (d)~Fixed factors give carbon and CO$_2$e; here the satellite lands about 6\% below the sealed field value.}
+\caption{From pixel to carbon on one Indonesian plot (HCSA Riau RU12, 0.05\,ha). (a)~The same 140\,m around the field plot (circle), in Sentinel-2 true colour and NDVI (10\,m pixels, one clear day, May 2022) and the 1\,m canopy height map. (b)~Every satellite input for that footprint is a number. (c)~The model is fitted on other regions and predicts this plot blind (LORO). (d)~Fixed factors give carbon and CO$_2$e; here the satellite lands about 6\% below the sealed field value.}
 \label{fig:pixel}
 \end{figure*}
 
-\textbf{From pixels to carbon.} A satellite records reflected light and radar echoes, not trees; Fig.~\ref{fig:pixel} follows one plot from pixel to carbon. Chlorophyll absorbs red light and leaves reflect near-infrared, so NDVI~\cite{tucker1979red}, from Sentinel-2 bands B8 and B4, reads about 0.8 over canopy and 0.1--0.2 over bare soil.
+\textbf{From pixels to carbon.} Fig.~\ref{fig:pixel} follows one plot from pixel to carbon. Chlorophyll absorbs red light and leaves reflect near-infrared, so NDVI~\cite{tucker1979red}, from Sentinel-2 bands B8 and B4, reads about 0.8 over canopy and 0.1--0.2 over bare soil.
 
 \textbf{E4: count the trees, then the formula.} E4 rebuilds the right grid's tree list from the 1\,m canopy height map, smoothed by a 1\,m Gaussian. Tree tops are local maxima above 5\,m in a window of radius $0.06H+0.5$\,m~\cite{popescu2004seeing}; a crown grows from each top while the canopy stays above half its height; and the stem diameter follows from height and crown diameter $CD$ by the tropical-angiosperm model of Jucker \textit{et al.}~\cite{jucker2017allometric},
 \begin{equation}
 D=a\,(H\cdot CD)^{b}\ \text{[cm]},\qquad (a,b)=(0.486,\,0.802),
 \label{eq:jucker}
 \end{equation}
-for Indo-Malaya (realm-specific elsewhere). A satellite cannot identify species, so every tree takes the mean $\rho$ of its region's tropical species in the Global Wood Density Database (0.574 for Southeast Asia)~\cite{rejou2017biomass}, and Eq.~\ref{eq:chave4} gives its biomass. E4 uses no field data; \emph{E4 scaled} multiplies it by the field-to-E4 ratio of the other regions.
+for Indo-Malaya (realm-specific elsewhere). Every tree takes the mean $\rho$ of its region's tropical species in the Global Wood Density Database (0.574 for Southeast Asia)~\cite{rejou2017biomass}, and Eq.~\ref{eq:chave4} gives its biomass. E4 uses no field data; \emph{E4 scaled} multiplies it by the field-to-E4 ratio of the other regions.
 
 \subsection{Clouds}
 For 97 locations we read the Sentinel-2 scene classification of all 22{,}697 acquisitions of 2021--2023 in a 5$\times$5 window of 20\,m pixels (\emph{clear} if every pixel is) and test the scene filter \texttt{CLOUDY\_PIXEL\_PERCENTAGE}~$<30$ against it. For a share $q$ of target plots we remove the optical block and compare a naive model, modality dropout~\cite{neverova2016moddrop}, a radar model, and imputation from radar.
@@ -169,7 +169,7 @@ For 97 locations we read the Sentinel-2 scene classification of all 22{,}697 acq
 All intervals target 90\% and are calibrated on inner LORO residuals of the training regions only. CQR~\cite{romano2019cqr} scores $s=\max\{\hat q_{\mathrm{lo}}(x)-y,\,y-\hat q_{\mathrm{hi}}(x)\}$ on $y=\ln\mathrm{AGB}$ and widens the quantile band by the conformal quantile of $s$. \emph{Cloud-aware} CQR scores each calibration plot twice, as observed and with its optical block removed, and gives each test plot the threshold of its own missingness pattern, a two-pattern case of CP-MDA~\cite{zaffran2023conformal}. Its guarantee assumes missingness independent of the outcome, which clouds violate, so we measure coverage. A project's satellite mean has errors that share one regional bias, so its standard error is $SE^2=s_w^2/n+s_b^2$, with $s_w$ and $s_b$ the within- and between-region spread of log residuals in other regions. With $k$ field plots, the satellite becomes auxiliary data for a ratio estimator.
 
 \subsection{Conformal Crediting}
-A registry issues a number, not an interval. It should be a lower bound that exceeds the true stock in at most a share $\delta$ of projects~\cite{grassi2008applying,neeff2021risk}. For a satellite map no design-based standard error exists, so we calibrate the bound on other projects with field truth. Project $j$ has estimate $\hat Y_j$, true mean $Y_j$, and relative standard error $r_j$ ($r_j=1$ if none); its score is $z_j=\ln(\hat Y_j/Y_j)/r_j$. With scores from $m$ calibration projects, a new project is credited
+A credit should be a lower bound that exceeds the true stock in at most a share $\delta$ of projects~\cite{grassi2008applying,neeff2021risk}. For a satellite map no design-based standard error exists, so we calibrate the bound on other projects with field truth. Project $j$ has estimate $\hat Y_j$, true mean $Y_j$, and relative standard error $r_j$ ($r_j=1$ if none); its score is $z_j=\ln(\hat Y_j/Y_j)/r_j$. With scores from $m$ calibration projects, a new project is credited
 \begin{equation}
 C=\hat Y\exp(-q\,r),\qquad q=z_{(\lceil (m+1)(1-\delta)\rceil)}.
 \label{eq:cc}
@@ -183,10 +183,10 @@ Every protocol step is an entry in an append-only log carrying the SHA-256 of th
 \section{Results}
 
 \subsection{How Certain Is the Right Grid?}
-On the 148 HCSA plots, the Monte Carlo 95\% interval of plot AGB has a median half-width of 31\%. The standards' own choices are large: the SNI 7724 root-to-shoot ratio gives 13\% more carbon than the 2019 Refinement, and the same Jambi data receive deductions of 24\% (VM0047), 34\% (AR-TOOL14), and 14\% (Gold Standard), though AR-TOOL14 omits measurement and allometric error, 10--64\% of the variance of the mean. For growth, VM0047 Eq.~28 with $\rho=0$ deducts all credit for 13 of 15 SAFE blocks; with the measured $\rho$ (0.45--0.99), seven keep some.
+On the 148 HCSA plots, the Monte Carlo 95\% interval of plot AGB has a median half-width of 31\%. The SNI 7724 root-to-shoot ratio gives 13\% more carbon than the 2019 Refinement, and the same Jambi data receive deductions of 24\% (VM0047), 34\% (AR-TOOL14), and 14\% (Gold Standard), though AR-TOOL14 omits measurement and allometric error, 10--64\% of the variance of the mean. For growth, VM0047 Eq.~28 with $\rho=0$ deducts all credit for 13 of 15 SAFE blocks; with the measured $\rho$ (0.45--0.99), seven keep some.
 
 \subsection{Blind Accuracy (RQ1) and Closing the Gap (RQ2)}
-Table~\ref{tab:acc} and Fig.~\ref{fig:blind} give the blind errors. The confirmatory E2, committed before the reveal, missed by 48.5\% overall, 28.6\% on the 1\,ha units, 41.9\% on GEO-TREES, and 102.9\% on HCSA, where neither committed estimator beat predicting the mean. Plot size dominates the error. The largest gain came from inputs, not algorithms: adding the 1\,m canopy height map and GEDI cut the overall error by 9.0 points (bootstrap 95\% interval $-13.0$ to $-6.1$), to 20.6\% on the 1\,ha units and 27.7\% on GEO-TREES, and raised $R^2$ from 0.29 to 0.53. Read as published, GEDI under-estimated by 29--41\%: lidar is an input, not an answer.
+Table~\ref{tab:acc} and Fig.~\ref{fig:blind} give the blind errors. The confirmatory E2, committed before the reveal, missed by 48.5\% overall, 28.6\% on the 1\,ha units, 41.9\% on GEO-TREES, and 102.9\% on HCSA, where neither committed estimator beat predicting the mean. Plot size dominates the error. The largest gain came from inputs, not algorithms: adding the 1\,m canopy height map and GEDI cut the overall error by 9.0 points (bootstrap 95\% interval $-13.0$ to $-6.1$), to 20.6\% on the 1\,ha units and 27.7\% on GEO-TREES, and raised $R^2$ from 0.29 to 0.53. Read as published, GEDI under-estimated by 29--41\%.
 
 \begin{table}[t]
 \centering
@@ -270,7 +270,7 @@ Embeddings + CH + GEDI & \textbf{35.8} & \textbf{25.9} & \textbf{85.2} & \textbf
 
 \subsection{Toward Production: Fixes and an Unseen Test}
 \label{sec:prod}
-We attacked each limit after the reveal (exploratory, Table~\ref{tab:prod}), froze the method, and tested it blind (Fig.~\ref{fig:fixes}). \textbf{Inputs.} The embedding cut plot error from 40.1 to 35.8\% (Table~\ref{tab:acc}); the 2026 map added little. \textbf{Bias.} The map's bias repeats within a realm, so we multiply it by $e^{-\mu}$, $\mu$ the mean log ratio of map to field over the realm's other regions; HCSA projects within $\pm25$\% rose from 56 to 68\%. \textbf{Credit.} Errors are shared within a region, so the region is the exchangeable unit: one score per region in Eq.~\ref{eq:cc} cut over-crediting from 13.6 to 9.7\%. \textbf{Frozen method.} Per 1\,ha cell: Earth Engine features, the LightGBM map, the estimate $\hat Y e^{-\mu}$, the credit $\hat Y e^{-q}$ ($q$ over field-verified regions), and growth from the IPCC default~\cite{ipcc2019v4}. \textbf{Unseen test.} 35 plots of 0.28\,ha measured in 2020 in Danum, Sabah~\cite{keller2023danum} (4{,}201 live stems, 366\Mgha), were sealed before the frozen method, trained without the three GEO-TREES Danum plots, committed. The corrected estimate found 85\% of the field carbon (93\% of 10-plot draws within $\pm25$\%) and the credit 59\%, never above the field.
+We attacked each limit after the reveal (exploratory, Table~\ref{tab:prod}), froze the method, and tested it blind (Fig.~\ref{fig:fixes}). \textbf{Inputs.} The embedding cut plot error from 40.1 to 35.8\% (Table~\ref{tab:acc}); the 2026 map added little. \textbf{Bias.} The map's bias repeats within a realm, so we multiply it by $e^{-\mu}$, $\mu$ the mean log ratio of map to field over the realm's other regions; HCSA projects within $\pm25$\% rose from 56 to 68\%. \textbf{Credit.} Errors are shared within a region, so the region is the exchangeable unit: one score per region in Eq.~\ref{eq:cc} cut over-crediting from 13.6 to 9.7\%. \textbf{Frozen method.} Per 1\,ha cell: the LightGBM map, the estimate $\hat Y e^{-\mu}$, the credit $\hat Y e^{-q}$ ($q$ over field-verified regions), and growth from the IPCC default~\cite{ipcc2019v4}. \textbf{Unseen test.} 35 plots of 0.28\,ha measured in 2020 in Danum, Sabah~\cite{keller2023danum} (4{,}201 live stems, 366\Mgha), were sealed before the frozen method, trained without the three GEO-TREES Danum plots, committed. The corrected estimate found 85\% of the field carbon (93\% of 10-plot draws within $\pm25$\%) and the credit 59\%, never above the field.
 
 \begin{table}[t]
 \centering
@@ -303,7 +303,7 @@ Jucker 2018 on CHMv2, unfitted & 101 & 41--196 & 62.5 & 94\\
 \textbf{Projects.} For 19 projects, an interval with independent plot errors covered only 74\% (HCSA 33\%); the two-component interval covered all 19. As auxiliary data, the satellite cut the field plots needed for $\pm$10\% by about half outside Indonesia.
 
 \subsection{From Intervals to Credits and Growth (RQ4)}
-We credit the 31 projects at $\delta=0.10$. Crediting the raw map over-credits 35.5\% of projects; VM0047 on the two-component uncertainty credits only 48\% of the true stock. Conformal crediting meets its target: 9.7\% of projects are over-credited, and 72\% of the true stock is credited without a field plot in the project, 84\% with the canopy height and GEDI map. A better map buys credits; it does not buy risk. With 5--10 field plots and a ratio estimator, VM0047 still over-credits 23--29\% of projects, because its deduction starts only above 10\% uncertainty; the design lower bound and studentized conformal meet the target (9.9 and 9.6\%).
+We credit the 31 projects at $\delta=0.10$. Crediting the raw map over-credits 35.5\% of projects; VM0047 on the two-component uncertainty credits only 48\% of the true stock. Conformal crediting meets its target: 9.7\% of projects are over-credited, and 72\% of the true stock is credited without a field plot in the project, 84\% with the canopy height and GEDI map. With 5--10 field plots and a ratio estimator, VM0047 still over-credits 23--29\% of projects, because its deduction starts only above 10\% uncertainty; the design lower bound and studentized conformal meet the target (9.9 and 9.6\%).
 
 \textbf{Whatever the map?} On five maps, including E2 inflated by 20\%, over-crediting stayed within 2.9 points of the target.
 
@@ -314,7 +314,7 @@ The extraction ran 2{,}052 tasks on 24 workers in 2.1\,h (worst-worker load 6.75
 
 %=====================================================================
 \section{Discussion}
-\textbf{Can satellites replace the field plot?} Not at plot scale, and not for growth. Open satellite data put a 1\,ha plot within about 21\% (airborne lidar 13\%~\cite{jucker2018estimating}, radar 31--38\%~\cite{berninger2018sar}), a 0.05\,ha plot within about 100\%. Nor can they count trees: the 1\,m map shows a canopy surface, not stems, and the field formula applied to it finds a quarter of the carbon, 62\% on the 2026 map (4\,m taller). For growth, no satellite estimator beat a regional average. What satellites do well is \emph{replace part of the inventory}: project totals, and half the field plots where plots are large.
+\textbf{Can satellites replace the field plot?} Not at plot scale, and not for growth. Open satellite data put a 1\,ha plot within about 21\% (airborne lidar 13\%~\cite{jucker2018estimating}, radar 31--38\%~\cite{berninger2018sar}), a 0.05\,ha plot within about 100\%. Nor can they count trees: the 1\,m map shows a canopy surface, not stems, and the field formula applied to it finds a quarter of the carbon, 62\% on the 2026 map (4\,m taller). What satellites do well is \emph{replace part of the inventory}: project totals, and half the field plots where plots are large.
 
 \textbf{The ground truth is a model too.} With valid standards 13\% apart in carbon and 14--34\% apart in deductions, ``100\% accuracy'' has no meaning.
 
@@ -331,125 +331,7 @@ We tested blind, against a sealed standard-formula right grid, whether open sate
 \section*{Data and Code Availability}
 Field data are public~\cite{hcsa2023data,geotrees2024,labriere2018insitu,svatek2025safe}. Code, results, an extended version with all tables, and an interactive dashboard are at \url{https://github.com/kennytangg/carbon-paper}.
 
-\begin{thebibliography}{39}
-
-\bibitem{chave2014improved}
-J. Chave \textit{et al.}, ``Improved allometric models to estimate the aboveground biomass of tropical trees,'' \textit{Global Change Biol.}, vol. 20, no. 10, pp. 3177--3190, 2014, doi: 10.1111/gcb.12629.
-
-\bibitem{verra2025vm0047}
-Verra, \textit{VM0047 Afforestation, Reforestation, and Revegetation}, ver. 1.1, May 2025. [Online]. Available: \url{https://verra.org/wp-content/uploads/2025/05/VM0047-v1.1_Final.pdf}
-
-\bibitem{ipcc2019v4}
-IPCC, \textit{2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Vol.~4}, Ch.~4 Forest Land, Tables~4.4 and~4.9 (Updated). Geneva: IPCC, 2019.
-
-\bibitem{santoro2021global}
-M. Santoro \textit{et al.}, ``The global forest above-ground biomass pool for 2010 estimated from high-resolution satellite observations,'' \textit{Earth Syst. Sci. Data}, vol. 13, pp. 3927--3950, 2021.
-
-\bibitem{chloris2022}
-Chloris Geospatial, ``Global aboveground biomass stock and change, 2003--2019,'' distributed by the Microsoft Planetary Computer. [Online]. Available: \url{https://planetarycomputer.microsoft.com/dataset/chloris-biomass}
-
-\bibitem{west2023redd}
-T. A. P. West \textit{et al.}, ``Action needed to make carbon offsets from forest conservation work for climate change mitigation,'' \textit{Science}, vol. 381, no. 6660, pp. 873--877, 2023.
-
-\bibitem{ploton2020spatial}
-P. Ploton \textit{et al.}, ``Spatial validation reveals poor predictive performance of large-scale ecological mapping models,'' \textit{Nat. Commun.}, vol. 11, Art. no. 4540, 2020.
-
-\bibitem{lei2018distribution}
-J.~Lei, M.~G'Sell, A.~Rinaldo, R.~J. Tibshirani, and L.~Wasserman, ``Distribution-free predictive inference for regression,'' \textit{J. Amer. Statist. Assoc.}, vol.~113, no.~523, pp.~1094--1111, 2018, doi: 10.1080/01621459.2017.1307116.
-
-\bibitem{duncanson2022gedi}
-L. Duncanson \textit{et al.}, ``Aboveground biomass density models for NASA's Global Ecosystem Dynamics Investigation (GEDI) lidar mission,'' \textit{Remote Sens. Environ.}, vol. 270, Art. no. 112845, 2022.
-
-\bibitem{tolan2024meta}
-J.~Tolan \textit{et al.}, ``Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar,'' \textit{Remote Sens. Environ.}, vol.~300, art.~113888, 2024, doi: 10.1016/j.rse.2023.113888.
-
-\bibitem{lang2023eth}
-N.~Lang, W.~Jetz, K.~Schindler, and J.~D. Wegner, ``A high-resolution canopy height model of the Earth,'' \textit{Nature Ecol. Evol.}, vol.~7, pp.~1778--1789, 2023, doi: 10.1038/s41559-023-02206-6.
-
-\bibitem{rejou2017biomass}
-M. R\'ejou-M\'echain, A. Tanguy, C. Piponiot, J. Chave, and B. H\'erault, ``BIOMASS: An R package for estimating above-ground biomass and its uncertainty in tropical forests,'' \textit{Methods Ecol. Evol.}, vol. 8, no. 9, pp. 1163--1167, 2017.
-
-\bibitem{romano2019cqr}
-Y.~Romano, E.~Patterson, and E.~Cand\`es, ``Conformalized quantile regression,'' in \textit{Adv. Neural Inf. Process. Syst. 32}, 2019, pp.~3543--3553.
-
-\bibitem{zaffran2023conformal}
-M.~Zaffran, A.~Dieuleveut, J.~Josse, and Y.~Romano, ``Conformal prediction with missing values,'' in \textit{Proc. 40th Int. Conf. Machine Learning (ICML)}, PMLR vol.~202, 2023, pp.~40578--40604.
-
-\bibitem{grassi2008applying}
-G.~Grassi \textit{et al.}, ``Applying the conservativeness principle to REDD to deal with the uncertainties of the estimates,'' \textit{Environ. Res. Lett.}, vol.~3, art.~035005, 2008, doi: 10.1088/1748-9326/3/3/035005.
-
-\bibitem{neeff2021risk}
-T.~Neeff, ``What is the risk of overestimating emission reductions from forests -- and what can be done about it?'' \textit{Climatic Change}, vol.~166, art.~26, 2021, doi: 10.1007/s10584-021-03079-z.
-
-\bibitem{hcsa2023data}
-High Carbon Stock Approach, ``Forest field plot data for indicative HCS mapping, Indonesia,'' Fair Forward/GIZ and JKPP, 2023, CC BY-SA 4.0. [Online]. Available: \url{https://huggingface.co/datasets/fair-forward/hcsa_indonesia}
-
-\bibitem{geotrees2024}
-GEO-TREES, ``Biomass reference plot data,'' IIASA, accessed Oct. 2026. [Online]. Available: \url{https://geo-trees.nodes.iiasa.ac.at/page/data}
-
-\bibitem{labriere2018insitu}
-N. Labri\`ere \textit{et al.}, ``In situ reference datasets from the TropiSAR and AfriSAR campaigns in support of upcoming spaceborne biomass missions,'' \textit{IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens.}, vol. 11, no. 10, pp. 3617--3627, 2018, doi: 10.1109/JSTARS.2018.2851606.
-
-\bibitem{svatek2025safe}
-M. Sv\'atek \textit{et al.}, ``Tree census data from the SAFE Project 2011--2020,'' Zenodo, 2025, doi: 10.5281/zenodo.14882506.
-
-\bibitem{sni7724}
-Badan Standardisasi Nasional, \textit{SNI 7724:2011 Pengukuran dan penghitungan cadangan karbon -- Pengukuran lapangan untuk penaksiran cadangan karbon hutan (ground based forest carbon accounting)}. Jakarta: BSN, 2011.
-
-\bibitem{rosoman2017hcsa}
-G. Rosoman, S. S. Sheun, C. Opal, P. Anderson, and R. Trapshah, Eds., \textit{The HCS Approach Toolkit}, ver. 2.0, Module 4. Singapore: HCS Approach Steering Group, 2017.
-
-\bibitem{artool14}
-UNFCCC CDM Executive Board, \textit{A/R Methodological Tool 14: Estimation of Carbon Stocks and Change in Carbon Stocks of Trees and Shrubs in A/R CDM Project Activities}, ver.~04.2.
-
-\bibitem{gs2024ar}
-Gold Standard, \textit{Afforestation/Reforestation GHG Emissions Reduction \& Sequestration Methodology}, ver.~2.1, May 2024.
-
-\bibitem{hansen2013high}
-M.~C. Hansen \textit{et al.}, ``High-resolution global maps of 21st-century forest cover change,'' \textit{Science}, vol.~342, pp.~850--853, 2013, doi: 10.1126/science.1244693.
-
-\bibitem{brown2025alphaearth}
-C.~F. Brown \textit{et al.}, ``AlphaEarth Foundations: An embedding field model for accurate and efficient global mapping from sparse label data,'' arXiv:2507.22291, 2025.
-
-\bibitem{brandt2026chmv2}
-J.~Brandt \textit{et al.}, ``CHMv2: Improvements in global canopy height mapping using DINOv3,'' arXiv:2603.06382, 2026.
-
-\bibitem{ke2017lightgbm}
-G. Ke \textit{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \textit{Adv. Neural Inf. Process. Syst. 30}, 2017, pp. 3146--3154.
-
-\bibitem{tucker1979red}
-C.~J. Tucker, ``Red and photographic infrared linear combinations for monitoring vegetation,'' \textit{Remote Sens. Environ.}, vol.~8, no.~2, pp.~127--150, 1979, doi: 10.1016/0034-4257(79)90013-0.
-
-\bibitem{popescu2004seeing}
-S.~C. Popescu and R.~H. Wynne, ``Seeing the trees in the forest: Using lidar and multispectral data fusion with local filtering and variable window size for estimating tree height,'' \textit{Photogramm. Eng. Remote Sens.}, vol.~70, no.~5, pp.~589--604, 2004.
-
-\bibitem{jucker2017allometric}
-T.~Jucker \textit{et al.}, ``Allometric equations for integrating remote sensing imagery into forest monitoring programmes,'' \textit{Global Change Biol.}, vol.~23, no.~1, pp.~177--190, 2017, doi: 10.1111/gcb.13388.
-
-\bibitem{neverova2016moddrop}
-N.~Neverova, C.~Wolf, G.~Taylor, and F.~Nebout, ``ModDrop: Adaptive multi-modal gesture recognition,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, 2016, doi: 10.1109/TPAMI.2015.2461544.
-
-\bibitem{haber1991timestamp}
-S. Haber and W. S. Stornetta, ``How to time-stamp a digital document,'' \textit{J. Cryptology}, vol. 3, no. 2, pp. 99--111, 1991.
-
-\bibitem{karger1997consistent}
-D. Karger, E. Lehman, T. Leighton, R. Panigrahy, M. Levine, and D. Lewin, ``Consistent hashing and random trees,'' in \textit{Proc. 29th ACM Symp. Theory Comput.}, 1997, pp. 654--663.
-
-\bibitem{graham1969bounds}
-R. L. Graham, ``Bounds on multiprocessing timing anomalies,'' \textit{SIAM J. Appl. Math.}, vol. 17, no. 2, pp. 416--429, 1969.
-
-\bibitem{keller2023danum}
-N.~Keller \textit{et al.}, ```Danum Revised' forest field plot data for thirty-five 0.28 hectare field plots, measured in 2020,'' Zenodo, 2023, doi: 10.5281/zenodo.8042468.
-
-\bibitem{jucker2018estimating}
-T.~Jucker \textit{et al.}, ``Estimating aboveground carbon density and its uncertainty in Borneo's structurally complex tropical forests using airborne laser scanning,'' \textit{Biogeosciences}, vol.~15, pp.~3811--3830, 2018, doi: 10.5194/bg-15-3811-2018.
-
-\bibitem{berninger2018sar}
-A.~Berninger, S.~Lohberger, M.~St\"angel, and F.~Siegert, ``SAR-based estimation of above-ground biomass and its changes in tropical forests of Kalimantan using L- and C-band,'' \textit{Remote Sens.}, vol.~10, no.~6, art.~831, 2018, doi: 10.3390/rs10060831.
-
-\bibitem{zhang2026conformal}
-L.-C. Zhang and T.~Tuoto, ``Conformal confidence intervals with an application to small area estimation,'' arXiv:2608.02766, 2026.
-
-\end{thebibliography}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
 
 \end{document}
