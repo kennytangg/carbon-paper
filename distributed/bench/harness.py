@@ -73,6 +73,7 @@ class ProcCluster:
         self.workers: Dict[str, subprocess.Popen] = {}
         self.env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUNBUFFERED": "1"}
         self._n_coord = 0
+        self._logs: List[Any] = []
 
     def _tok(self) -> List[str]:
         return ["--token", self.token] if self.token else []
@@ -80,6 +81,7 @@ class ProcCluster:
     def start_coordinator(self) -> float:
         self._n_coord += 1
         log = open(self.data_dir / "logs" / f"coordinator.{self._n_coord}.log", "w")
+        self._logs.append(log)
         self.coord = subprocess.Popen(
             [self.python, "-m", "distributed.cluster", "coordinator", "--host", self.host, "--port", str(self.port),
              "--data-dir", str(self.data_dir / "coord")] + self.coord_args + self._tok(),
@@ -91,6 +93,7 @@ class ProcCluster:
         for i in range(start_index, start_index + n):
             wid = f"{prefix}{i:02d}"
             log = open(self.data_dir / "logs" / f"{wid}.log", "w")
+            self._logs.append(log)
             self.workers[wid] = subprocess.Popen(
                 [self.python, "-m", "distributed.cluster", "worker", "--coordinator", url or self.url, "--id", wid]
                 + self.worker_args + self._tok(), env=self.env, cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT)
@@ -118,6 +121,8 @@ class ProcCluster:
                 p.wait(timeout=10)
             except Exception:
                 pass
+        for f in self._logs:
+            f.close()
 
 
 class DockerCluster:
@@ -142,8 +147,9 @@ class DockerCluster:
     def start_coordinator(self) -> float:
         name = f"{self.tag}-coordinator"
         self._rm(name)
+        user = [f"--user={os.getuid()}:{os.getgid()}"] if hasattr(os, "getuid") else []  # files stay removable
         subprocess.run(["docker", "run", "-d", "--name", name, "--network", self.network, "-p", f"127.0.0.1:{self.port}:8700",
-                        "-v", f"{self.data_dir.resolve()}:/data", self.image, "coordinator", "--host", "0.0.0.0", "--port", "8700",
+                        "-v", f"{self.data_dir.resolve()}:/data"] + user + [self.image, "coordinator", "--host", "0.0.0.0", "--port", "8700",
                         "--data-dir", "/data/coord"] + self.coord_args, check=True, capture_output=True)
         return time.time()
 
@@ -194,7 +200,7 @@ def run_job(cluster, n_workers: int, tasks: List[Dict[str, Any]], policy: str, w
     t_end = time.time() + timeout
     while time.time() < t_end:
         try:
-            j = c.get(f"/api/jobs/{jid}")
+            j = c.get(f"/api/jobs/{jid}?detail=0")
         except Exception:
             time.sleep(0.05)
             continue

@@ -64,7 +64,7 @@ class Client:
         end = time.time() + timeout
         while time.time() < end:
             try:
-                j = self.get(f"/api/jobs/{job_id}")
+                j = self.get(f"/api/jobs/{job_id}?detail=0")
             except Exception:
                 j = None  # coordinator down (restart experiments): keep waiting
             if on_poll is not None:

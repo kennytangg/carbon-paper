@@ -129,15 +129,19 @@ class Scheduler:
         task still hashes to its own bucket's owner.
         """
         keep = (lambda k: True) if include is None else (lambda k: k in include)
-        if self.policy == "queue" or not self.live:
+        if self.policy == "queue":
             self.shared.push_back("fifo", [k for k in order if keep(k)], self.cost)
             return
-        buckets = build_buckets(self.tasks, order, len(self.live), split=self.policy != "tile")
+        buckets = build_buckets(self.tasks, order, max(1, len(self.live)), split=self.policy != "tile")
         for name, ks in buckets:
             for k in ks:
                 self.bucket_of[k] = name
         buckets = [(name, [k for k in ks if keep(k)]) for name, ks in buckets]
         buckets = [(name, ks) for name, ks in buckets if ks]
+        if not self.live:  # nobody to place on yet: park whole buckets until a worker joins
+            for name, ks in buckets:
+                self.shared.push_back(name, ks, self.cost)
+            return
         if self.policy == "lpt":
             for name, ks in sorted(buckets, key=lambda b: (-sum(self.cost(k) for k in b[1]), b[0])):
                 w = min(self.live, key=lambda i: (self.queues[i].cost, i))

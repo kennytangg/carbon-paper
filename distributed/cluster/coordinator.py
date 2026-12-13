@@ -742,7 +742,7 @@ class Coordinator:
         job = self.jobs.get(req.match_info["jid"])
         if job is None:
             return jresp({"error": "no such job"}, status=404)
-        return jresp(self.job_view(job, detail=True))
+        return jresp(self.job_view(job, detail=req.query.get("detail", "1") != "0"))
 
     async def h_executions(self, req: web.Request) -> web.Response:
         job = self.jobs.get(req.match_info["jid"])
