@@ -1,0 +1,3 @@
+# The lab container needs only these (the trace workload and the ledger; no numpy, rasterio or pandas).
+aiohttp==3.14.5
+cryptography==50.0.2
