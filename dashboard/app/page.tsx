@@ -1,7 +1,7 @@
 import { Accuracy, Clouds, Confidence, Crediting, GroundTruth, Method, Overview, Sequestration } from "@/components/sections";
 import { HowItWorks, Simulations, Trees } from "@/components/trees";
 import { Production } from "@/components/production";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { SiteNav } from "@/components/SiteNav";
 
 const NAV = [
   ["overview", "Overview"],
@@ -23,13 +23,9 @@ export default function Page() {
     <>
       <header className="top">
         <div className="wrap">
-          <div className="top-row">
-            <div>
-              <div className="eyebrow">NusaCarbon · BINUS research</div>
-              <h1>Satellite vs Ground Truth</h1>
-            </div>
-            <ThemeToggle />
-          </div>
+          <SiteNav active="results" />
+          <div className="eyebrow">NusaCarbon · BINUS research</div>
+          <h1>Satellite vs Ground Truth</h1>
           <p className="lede">
             Can satellites replace the field plot? A blind benchmark of open satellite data against the standard field formula for forest carbon, on 475
             plots from Indonesia, Gabon, French Guiana and a pantropical network, with honest intervals, clouds measured at each plot, and a crediting rule

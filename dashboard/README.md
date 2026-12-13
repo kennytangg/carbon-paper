@@ -4,6 +4,14 @@ A static Next.js site that shows the paper's results visually: how the field and
 
 Every number on the page is read from `data/estimation/results/` (the same tables the paper uses). Nothing is typed in by hand.
 
+## Pages
+
+| Path | What it shows | Data |
+|---|---|---|
+| `/` | the paper's results (this page was the whole site before) | `data/results.json` |
+| `/systems/` | measured results of the distributed systems: job engine (calibration, E1 to E4) and replicated ledger (L1 to L5); experiments whose files are not there yet show as pending | `data/systems.json`, from `scripts/export_systems.py` |
+| `/lab/` | the live demo: workers, coordinator and Raft replicas you can kill, with a live event log | `/lab-api/*` of the lab controller (`lab/`); static copies show a "connecting" card |
+
 ## Run
 
 Requires Node 20.9 or newer.
@@ -27,7 +35,11 @@ After re-running the estimation pipeline (see `estimation/README.md`), regenerat
 .venv/bin/python dashboard/scripts/export_data.py           # macOS/Linux
 ```
 
-This rewrites `dashboard/data/results.json` (about 250 KB) and prints the headline numbers. Commit that file; the build only reads it, so `npm run build` needs no Python.
+For the /systems/ page (standard library only): `python dashboard/scripts/export_systems.py` rewrites
+`dashboard/data/systems.json` from `data/estimation/results/ds/` (raw job-engine trial files and the ledger's
+`summary.json`).
+
+The results export rewrites `dashboard/data/results.json` (about 250 KB) and prints the headline numbers. Commit that file; the build only reads it, so `npm run build` needs no Python.
 
 ## Layout
 
