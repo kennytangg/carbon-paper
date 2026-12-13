@@ -111,7 +111,7 @@ async def wait_for_leader(urls: Dict[str, str], timeout: float = 20.0, exclude=(
     return None
 
 
-def control_app(pc: ProcessCluster, allow_tamper: bool):
+def control_app(pc: ProcessCluster, allow_tamper: bool, managed=None):
     from aiohttp import web
     import aiohttp
     from .audit import run_offline_audit, run_online_audit
@@ -138,8 +138,8 @@ def control_app(pc: ProcessCluster, allow_tamper: bool):
     @r.post("/cluster/nodes/{nid}/{action}")
     async def node_action(request):
         nid, action = request.match_info["nid"], request.match_info["action"]
-        if nid not in pc.cfg.nodes:
-            return web.json_response({"ok": False, "error": "unknown node"}, status=404)
+        if nid not in pc.cfg.nodes or (managed and nid not in managed):
+            return web.json_response({"ok": False, "error": "unknown node or not managed by this launcher"}, status=404)
         if action == "kill":
             t = pc.kill(nid)
             return web.json_response({"ok": True, "killed_at": t})
@@ -199,16 +199,18 @@ def cmd_up(args) -> None:
     if args.audit_interval:
         extra += ["--audit-interval", str(args.audit_interval)]
     pc = ProcessCluster(run_dir / "cluster.json", extra_args=extra)
-    pc.start_all()
-    print(f"started {len(pc.cfg.node_ids)} nodes: {pc.pids()}")
+    mine = args.nodes.split(",") if args.nodes else pc.cfg.node_ids
+    for nid in mine:
+        pc.start(nid)
+    print(f"started {len(mine)} of {len(pc.cfg.node_ids)} nodes: { {n: pc.pids()[n] for n in mine} }")
 
     async def main():
-        runner = web.AppRunner(control_app(pc, args.allow_tamper), access_log=None)
+        runner = web.AppRunner(control_app(pc, args.allow_tamper, set(mine)), access_log=None)
         await runner.setup()
         await web.TCPSite(runner, args.control_host, args.control_port).start()
         print(f"control API on http://{args.control_host}:{args.control_port}/cluster  (Ctrl-C stops everything)")
-        leader = await wait_for_leader(pc.cfg.urls())
-        print("leader:", leader and leader["id"], "term", leader and leader["term"])
+        leader = await wait_for_leader(pc.cfg.urls(), timeout=60)
+        print("leader:", leader and leader["id"], "term", leader and leader["term"], flush=True)
         try:
             while True:
                 await asyncio.sleep(3600)
@@ -277,6 +279,7 @@ def main() -> None:
     u.add_argument("--admin", action="store_true")
     u.add_argument("--allow-tamper", action="store_true")
     u.add_argument("--audit-interval", type=float, default=0.0)
+    u.add_argument("--nodes", default="", help="comma-separated subset to run here (replicas on several machines)")
     c = sub.add_parser("compose")
     c.add_argument("--dir", required=True)
     c.add_argument("--nodes", type=int, default=3)
