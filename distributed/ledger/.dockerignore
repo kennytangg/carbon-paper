@@ -1,0 +1,5 @@
+tests/
+bench/
+**/__pycache__/
+runs/
+*.md

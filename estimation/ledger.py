@@ -97,3 +97,14 @@ class BlindLedger:
             if e["kind"] == "commit_left_grid":
                 out[e["model_id"]] = e["predictions_sha256"]
         return out
+
+
+def open_ledger(path: Path):
+    """The local BlindLedger at `path` (the default, unchanged), or, when CARBON_LEDGER_CLUSTER names
+    a cluster.json, the replicated, signed ledger in distributed/ledger with the same method names."""
+    import os
+    cluster = os.environ.get("CARBON_LEDGER_CLUSTER")
+    if not cluster:
+        return BlindLedger(path)
+    from distributed.ledger.adapter import ReplicatedBlindLedger
+    return ReplicatedBlindLedger.from_env(cluster)
