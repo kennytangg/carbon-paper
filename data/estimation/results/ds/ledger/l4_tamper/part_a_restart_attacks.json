@@ -1,0 +1,1764 @@
+[
+ {
+  "attack": "flip",
+  "trial": 0,
+  "victim": "n3",
+  "tamper": {
+   "index": 36,
+   "before_sha256": "c585adfdb770098c67c8f4be6af1d6dfc6a17c1439f7aa7fe83364e66d28ae73",
+   "after_sha256": "a60ae884fc220dbfe7669a781c8c5405f405e29839ca734a1007ff2f776b1d57",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "0000000000000000000000000000000000000000000000000000000000000021",
+   "new": "1000000000000000000000000000000000000000000000000000000000000021"
+  },
+  "t_tamper": 1797186170.5937152,
+  "expected_indices": [
+   36
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   36
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 52.203708968590945,
+  "audit_ms_internal": 46.33,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 36,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 1,
+  "victim": "n1",
+  "tamper": {
+   "index": 14,
+   "before_sha256": "ce54963d1ebdf427b44a2668196e783bc1797d185c92ec0a47fe0758e018f00e",
+   "after_sha256": "b2b005af7b5502345290063150e53179e860954c4759ea77a9566222fb3b323e",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "000000000000000000000000000000000000000000000000000000000000000b",
+   "new": "100000000000000000000000000000000000000000000000000000000000000b"
+  },
+  "t_tamper": 1797186171.7154176,
+  "expected_indices": [
+   14
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n1"
+  ],
+  "audit_divergent_indices": [
+   14
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 16.26364898402244,
+  "audit_ms_internal": 14.23,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n1",
+    "index": 14,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 2,
+  "victim": "n3",
+  "tamper": {
+   "index": 17,
+   "before_sha256": "acfead8af01f6c08162c7d8d3a924740f760cf7a72598f05c00f680f48ffeafa",
+   "after_sha256": "412557a25a5a9eefaa011a5b436e706c8b31ff0ab1815da0c72509ce30fe1bd0",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "000000000000000000000000000000000000000000000000000000000000000e",
+   "new": "100000000000000000000000000000000000000000000000000000000000000e"
+  },
+  "t_tamper": 1797186172.9662073,
+  "expected_indices": [
+   17
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   17
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 12.826874037273228,
+  "audit_ms_internal": 11.15,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 17,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 3,
+  "victim": "n3",
+  "tamper": {
+   "index": 4,
+   "before_sha256": "14818405770993920cbc706b455ff6b198d257d448df8d54a8e891e4f114910a",
+   "after_sha256": "179cd1227eb420a0fb1c28ef7f799ac1a502e9b21e9de3ff31e87c528720da86",
+   "before_len": 529,
+   "after_len": 529,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "0000000000000000000000000000000000000000000000000000000000000001",
+   "new": "1000000000000000000000000000000000000000000000000000000000000001"
+  },
+  "t_tamper": 1797186174.1172206,
+  "expected_indices": [
+   4
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   4
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 12.048520031385124,
+  "audit_ms_internal": 10.27,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 4,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 4,
+  "victim": "n1",
+  "tamper": {
+   "index": 10,
+   "before_sha256": "a5e4db87b80d99d6bcd5beaac2ab02049822e0d64280bf9f1986640fa5e9d61d",
+   "after_sha256": "91008348ac108464ab7544b813b9649253ae05e28f13b7357a21aa3ad18acd78",
+   "before_len": 530,
+   "after_len": 530,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "0000000000000000000000000000000000000000000000000000000000000007",
+   "new": "1000000000000000000000000000000000000000000000000000000000000007"
+  },
+  "t_tamper": 1797186175.2975767,
+  "expected_indices": [
+   10
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n1"
+  ],
+  "audit_divergent_indices": [
+   10
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 35.02813295926899,
+  "audit_ms_internal": 31.35,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n1",
+    "index": 10,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 5,
+  "victim": "n1",
+  "tamper": {
+   "index": 9,
+   "before_sha256": "64373d13793f5ca65fc3b9cefdabdba1b5ba9b53cb9d3024629910e9dffea4e4",
+   "after_sha256": "44502a6d5803e671995cc8840a42a4a5621bdd6e8bda10a61d725599f3403ca7",
+   "before_len": 529,
+   "after_len": 529,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "0000000000000000000000000000000000000000000000000000000000000006",
+   "new": "1000000000000000000000000000000000000000000000000000000000000006"
+  },
+  "t_tamper": 1797186176.365226,
+  "expected_indices": [
+   9
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n1"
+  ],
+  "audit_divergent_indices": [
+   9
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 12.600842979736626,
+  "audit_ms_internal": 10.4,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n1",
+    "index": 9,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 6,
+  "victim": "n2",
+  "tamper": {
+   "index": 35,
+   "before_sha256": "cc14d45fdbcaeecf336bf1da08aa8243f7bea1195fb542f66a6c43c3bbe81f70",
+   "after_sha256": "170bfab42b97ada097589d34760de8a89baa11c28908939954bf578dddd7dbcb",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "0000000000000000000000000000000000000000000000000000000000000020",
+   "new": "1000000000000000000000000000000000000000000000000000000000000020"
+  },
+  "t_tamper": 1797186177.3879962,
+  "expected_indices": [
+   35
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   35
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 12.140489998273551,
+  "audit_ms_internal": 10.22,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 35,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "flip",
+  "trial": 7,
+  "victim": "n3",
+  "tamper": {
+   "index": 27,
+   "before_sha256": "e66717cc9cfd55e8c31c86014a21e47abdef0341e7d5e0c4e24fdbcab103a1fd",
+   "after_sha256": "1d96ac4ce68c9b413b36f20e2cf9aaa40da7cab3d0bd6b5ae18652bf00e913a1",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "set",
+   "path": "req.body.predictions_sha256",
+   "old": "0000000000000000000000000000000000000000000000000000000000000018",
+   "new": "1000000000000000000000000000000000000000000000000000000000000018"
+  },
+  "t_tamper": 1797186178.4778259,
+  "expected_indices": [
+   27
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   27
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "False"
+  ],
+  "audit_ms_wall": 13.79965100204572,
+  "audit_ms_internal": 11.98,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 27,
+    "kind": "content_divergence",
+    "signature_ok": false,
+    "fields_changed": [
+     "e.req.body.predictions_sha256"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 0,
+  "victim": "n2",
+  "tamper": {
+   "op": "swap",
+   "i": 23,
+   "j": 25,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "8e9b0620cc5eb394d198472ba9821e325bb2c7008fef1b472b050dfc01048709",
+    "75d77fac4927500124b8604e07db18cf35672b593a68fd66d3812ba670751316"
+   ],
+   "after": [
+    "9dbd9c2b6f9b2d85c8181564878e986ba10df0e5309c5b915d8eb6137becfa36",
+    "19c98c8d6fd8efe19bd5211e857c599678ad853f0ef6a82acb0cc19511fe1564"
+   ]
+  },
+  "t_tamper": 1797186179.5808144,
+  "expected_indices": [
+   23,
+   25
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   23,
+   25
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 13.730478007346392,
+  "audit_ms_internal": 11.91,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 23,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 25,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 1,
+  "victim": "n2",
+  "tamper": {
+   "op": "swap",
+   "i": 21,
+   "j": 24,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "030f215f6743340a75277f25d01548dcc4b21ab0f6b46cb3f99cc4f0709c1762",
+    "c16a2fd91b79bd610788167107db2773c8141984c999319eb076b467be6fe204"
+   ],
+   "after": [
+    "69676859f3c8bf12e912b5afad4222704b0d2a4e7add8ebedcf211c7a6b22565",
+    "b3d12a0b5d2c3695a33348b2b6c4a0b302e4100167972d0640f3466056ef5463"
+   ]
+  },
+  "t_tamper": 1797186180.7105284,
+  "expected_indices": [
+   21,
+   24
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   21,
+   24
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 14.69314203131944,
+  "audit_ms_internal": 12.64,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 21,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 24,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 2,
+  "victim": "n1",
+  "tamper": {
+   "op": "swap",
+   "i": 10,
+   "j": 35,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "0c435876e03e6dcd4604c8b9e87aa88aa13e7136b9dc47d7a931a7f9d843f82e",
+    "b07f9fba4b7346b7c7ab22c6d4ff26c2a3e5f9ba7d83aa7eb3f907e462c8f9f6"
+   ],
+   "after": [
+    "8f3a5fbab74cda4d3ad169eeec97237594a3804f198bdc6aaa9ab6e4b127ac60",
+    "bdf5ab8f20b7fb57103bcd60855be66793ca3af9504442068ea1c9dbefcc2092"
+   ]
+  },
+  "t_tamper": 1797186181.8349404,
+  "expected_indices": [
+   10,
+   35
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n1"
+  ],
+  "audit_divergent_indices": [
+   10,
+   35
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 22.597810020670295,
+  "audit_ms_internal": 19.32,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n1",
+    "index": 10,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 35,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 3,
+  "victim": "n2",
+  "tamper": {
+   "op": "swap",
+   "i": 9,
+   "j": 40,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "3fcf8ef2c3df92c993be527bc919671929ee9f329d62b1b4cf40a6fc028c298e",
+    "ef7190894eb0c8c39d55a74cb5719a44896eecea98040afeab0cb89d5c01dc43"
+   ],
+   "after": [
+    "ffee62aa499bfcd201625dbda4422cdbfbe4228d340a03590587a45af8fb43ed",
+    "895de272414b535fee0438274a2e13bb04e6d29a1d8be280d6fa856ce3c8c0d8"
+   ]
+  },
+  "t_tamper": 1797186182.9839692,
+  "expected_indices": [
+   9,
+   40
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   9,
+   40
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 35.5585310026072,
+  "audit_ms_internal": 30.55,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 9,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 40,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 4,
+  "victim": "n3",
+  "tamper": {
+   "op": "swap",
+   "i": 9,
+   "j": 23,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "606b5a15f7651629730f411b9b3126e0537bb7b77fa8f5a66d7aab4c1123a4f8",
+    "dc904ada417d861b25507fdbfed2d31cfca6db007037c1da18f8b03cca2596ef"
+   ],
+   "after": [
+    "aa7755b6c5feab70bcdeb355d7a925a21f560eae5ba2d6835256f38823dacd19",
+    "494303c163e210ff8bbd7c9dd93af45bcc8b04ff904718a10aaf43168daa10dd"
+   ]
+  },
+  "t_tamper": 1797186184.255126,
+  "expected_indices": [
+   9,
+   23
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   9,
+   23
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 25.95517400186509,
+  "audit_ms_internal": 22.08,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 9,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 23,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.party",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 5,
+  "victim": "n3",
+  "tamper": {
+   "op": "swap",
+   "i": 5,
+   "j": 25,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "81e9a16f285d1ee7761cadeca3425524df7331d24576bc3cd83036d984bd64af",
+    "cb7648e7059ece1f9fd178078f19ce39102741464b4f09e0af312fdcdb0945fb"
+   ],
+   "after": [
+    "8e406e4527af718cadcb0361acb9d884e9d484b8bf74ed18729a20ad31955ea1",
+    "8e18df7c3ca04fbcd3a0fecf474825c025c542ace4d3d222b435515482e727fe"
+   ]
+  },
+  "t_tamper": 1797186185.3937926,
+  "expected_indices": [
+   5,
+   25
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   5,
+   25
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 28.438559966161847,
+  "audit_ms_internal": 25.17,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 5,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 25,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 6,
+  "victim": "n2",
+  "tamper": {
+   "op": "swap",
+   "i": 9,
+   "j": 33,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "6b645c8e2f791afab744df4fd6b94504ee3d873c95a1699f881902415cfee0fb",
+    "4bfe25a7ec101cadf22117f6f315a20118cc275f748b01af971d8cea7006ef8c"
+   ],
+   "after": [
+    "ac513f4afd1694ab3adead343c1a0410c5ea60d18561338bd66edf15da0757cf",
+    "064cfd4026a5e15d27f0f513e80874e6daf7c8b304764dc802e04089bda22f01"
+   ]
+  },
+  "t_tamper": 1797186186.480133,
+  "expected_indices": [
+   9,
+   33
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   9,
+   33
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 27.2265849635005,
+  "audit_ms_internal": 24.37,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 9,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 33,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "swap",
+  "trial": 7,
+  "victim": "n2",
+  "tamper": {
+   "op": "swap",
+   "i": 11,
+   "j": 15,
+   "terms": [
+    1,
+    1
+   ],
+   "before": [
+    "e37f5e8489cbc11e2605582e83dfbdb094fb536d697f5f4a5c4360a37c164189",
+    "d721bc609da10084da703c4518a29230e3c7cfb0eb6e92bf80ea42965095cb37"
+   ],
+   "after": [
+    "86248f371989ddf2c1e7e768f68ad7db1acdac0da8d3a0c8aaee02d7d8e80b88",
+    "de4ba60e091fd70b213bf46dca7279d57daf51081b16ef70244fb709b8a2db4c"
+   ]
+  },
+  "t_tamper": 1797186187.6225753,
+  "expected_indices": [
+   11,
+   15
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   11,
+   15
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 13.005787041038275,
+  "audit_ms_internal": 11.35,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 11,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 15,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.leader_ts_ms",
+     "e.req.body.model_id",
+     "e.req.body.predictions_sha256",
+     "e.req.client_ts_ms",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 0,
+  "victim": "n2",
+  "tamper": {
+   "index": 18,
+   "before_sha256": "6a1e756dbcdaec38b1af659df8ed6c25aaeaf3be909a0a29769246fb100fe6fc",
+   "after_sha256": "2c9fefbec6c1f6761778ecb489fc2590d33efafff0e27400c87ee61d4c15c86c",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "resign",
+   "party": "m04",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186188.7020545,
+  "expected_indices": [
+   18
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   18
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 11.800687003415078,
+  "audit_ms_internal": 10.15,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 18,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 1,
+  "victim": "n1",
+  "tamper": {
+   "index": 5,
+   "before_sha256": "1b55029a92e5fa8a59d98b13292f59c0a51bb917669d33657d93f6b18c0dfc98",
+   "after_sha256": "6263b69bd11f2b8254bc54a4ae12a78617453b42248f72a26fb06f55f92d409c",
+   "before_len": 529,
+   "after_len": 529,
+   "op": "resign",
+   "party": "m03",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186189.7707133,
+  "expected_indices": [
+   5
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n1"
+  ],
+  "audit_divergent_indices": [
+   5
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 12.77055498212576,
+  "audit_ms_internal": 10.92,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n1",
+    "index": 5,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 2,
+  "victim": "n3",
+  "tamper": {
+   "index": 5,
+   "before_sha256": "83645a0b0d19adaf11beb21157b2c5412483380a0e4b3573c4d6e3ace9dff164",
+   "after_sha256": "4df8b1a6980a76abcec8b2f49a4ed965bcd005444ec01d39e353e5e11418da07",
+   "before_len": 529,
+   "after_len": 529,
+   "op": "resign",
+   "party": "m03",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186190.9059432,
+  "expected_indices": [
+   5
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   5
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 52.090192039031535,
+  "audit_ms_internal": 42.31,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 5,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 3,
+  "victim": "n3",
+  "tamper": {
+   "index": 26,
+   "before_sha256": "a8eff0deada5ad0f92237026c44b8192a1f349f95c811eebe47696c869fdbb6f",
+   "after_sha256": "da4d13809c083ed3de6da89dbcdbd833fd3edf670044bacb37d68995e2e4494b",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "resign",
+   "party": "m04",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186192.055742,
+  "expected_indices": [
+   26
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n3"
+  ],
+  "audit_divergent_indices": [
+   26
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 12.26728199981153,
+  "audit_ms_internal": 10.47,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n3",
+    "index": 26,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n3",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 4,
+  "victim": "n2",
+  "tamper": {
+   "index": 32,
+   "before_sha256": "0ed3e10acb7306792cafb227433e064ba43bda5b42dc2af6bf4416cfa992c6fc",
+   "after_sha256": "946b2974423fe580a086860476eaee07f8f65654affd0148e9ce7983d00ba332",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "resign",
+   "party": "m02",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186193.1833766,
+  "expected_indices": [
+   32
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   32
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 12.20951002324,
+  "audit_ms_internal": 10.23,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 32,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 5,
+  "victim": "n1",
+  "tamper": {
+   "index": 17,
+   "before_sha256": "6c42f6315570df7c5dc0929bc60158aa656959e4d57a2a5c708095a6c9d0faba",
+   "after_sha256": "35bc08e0b7fd475144bc677ccee618a2a59853b7683282a91a960f7b0f4a9026",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "resign",
+   "party": "m03",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186194.266046,
+  "expected_indices": [
+   17
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n1"
+  ],
+  "audit_divergent_indices": [
+   17
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 12.878291017841548,
+  "audit_ms_internal": 10.43,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n1",
+    "index": 17,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n1",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 6,
+  "victim": "n2",
+  "tamper": {
+   "index": 32,
+   "before_sha256": "8c3c266e18946996d422353986cefed2d88cf0275d232468ad803014543380be",
+   "after_sha256": "2053949836d7d4f1b18b87113957df6aed63a299f8535c2a1d5c9e05dbc4758d",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "resign",
+   "party": "m02",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186195.3980188,
+  "expected_indices": [
+   32
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   32
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 44.39281299710274,
+  "audit_ms_internal": 33.64,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 32,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ },
+ {
+  "attack": "resign",
+  "trial": 7,
+  "victim": "n2",
+  "tamper": {
+   "index": 42,
+   "before_sha256": "935921d128c23d2a6b1f765d8735d7276e7e37555f494d9804e27ab4cbfd7a86",
+   "after_sha256": "737f8ae28e13e34ca1dac13807a0d6e026b2fe52c5778b5ae862f3f4057bad36",
+   "before_len": 531,
+   "after_len": 531,
+   "op": "resign",
+   "party": "m04",
+   "changes": {
+    "predictions_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+   }
+  },
+  "t_tamper": 1797186196.6890125,
+  "expected_indices": [
+   42
+  ],
+  "raft": {
+   "victim_role": "follower",
+   "victim_commit_index": 52,
+   "victim_log_length": 52,
+   "leader_log_length": 52,
+   "leader_match_index_for_victim": 52,
+   "new_commits_ok": 10,
+   "victim_safety_violations": 0,
+   "victim_log_errors": 0
+  },
+  "raft_noticed": false,
+  "audit_ok": false,
+  "audit_flagged_replicas": [
+   "n2"
+  ],
+  "audit_divergent_indices": [
+   42
+  ],
+  "pinpointed": true,
+  "signature_ok_of_tampered": [
+   "True"
+  ],
+  "audit_ms_wall": 12.731205963063985,
+  "audit_ms_internal": 10.83,
+  "log_length": 52,
+  "findings": [
+   {
+    "replica": "n2",
+    "index": 42,
+    "kind": "content_divergence",
+    "signature_ok": true,
+    "fields_changed": [
+     "e.req.body.predictions_sha256",
+     "e.req.nonce",
+     "e.req.sig"
+    ]
+   },
+   {
+    "replica": "n2",
+    "index": 52,
+    "kind": "memory_chain_mismatch",
+    "signature_ok": null,
+    "fields_changed": null
+   }
+  ]
+ }
+]

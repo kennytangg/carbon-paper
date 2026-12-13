@@ -1,0 +1,221 @@
+[
+ {
+  "trial": 0,
+  "forged_via_api": {
+   "http": 403,
+   "error": "bad_signature",
+   "logged": false,
+   "log_length_unchanged": true,
+   "chain_unchanged": true
+  },
+  "edited_after_signing_via_api": {
+   "http": 403,
+   "error": "bad_signature"
+  },
+  "forged_injected_by_leader": {
+   "http": 200,
+   "raft_index": 8,
+   "state_machine_result": "bad_signature",
+   "refused_on_replicas": {
+    "n1": [
+     "bad_signature"
+    ],
+    "n2": [
+     "bad_signature"
+    ],
+    "n3": [
+     "bad_signature"
+    ]
+   },
+   "chain_unchanged": true,
+   "raft_log_grew": true,
+   "audit_ok": true,
+   "audit_refused_counts": {
+    "bad_signature": 1
+   }
+  },
+  "replay_same_request": {
+   "first": [
+    200,
+    6
+   ],
+   "second": [
+    200,
+    6,
+    true
+   ],
+   "chain_grew_by": 1
+  },
+  "reveal_wrong_digest": {
+   "http": 409,
+   "error": "reveal_mismatch"
+  },
+  "reveal_right_digest": {
+   "http": 200,
+   "ok": true
+  },
+  "commit_after_reveal": {
+   "http": 409,
+   "error": "late_commit"
+  },
+  "model_owner_tries_to_seal": {
+   "http": 403,
+   "error": "role_not_allowed"
+  },
+  "final_audit": {
+   "ok": true,
+   "refused": {
+    "bad_signature": 1,
+    "reveal_mismatch": 1,
+    "late_commit": 1
+   },
+   "accepted": 8
+  }
+ },
+ {
+  "trial": 1,
+  "forged_via_api": {
+   "http": 403,
+   "error": "bad_signature",
+   "logged": false,
+   "log_length_unchanged": true,
+   "chain_unchanged": true
+  },
+  "edited_after_signing_via_api": {
+   "http": 403,
+   "error": "bad_signature"
+  },
+  "forged_injected_by_leader": {
+   "http": 200,
+   "raft_index": 8,
+   "state_machine_result": "bad_signature",
+   "refused_on_replicas": {
+    "n1": [
+     "bad_signature"
+    ],
+    "n2": [
+     "bad_signature"
+    ],
+    "n3": [
+     "bad_signature"
+    ]
+   },
+   "chain_unchanged": true,
+   "raft_log_grew": true,
+   "audit_ok": true,
+   "audit_refused_counts": {
+    "bad_signature": 1
+   }
+  },
+  "replay_same_request": {
+   "first": [
+    200,
+    6
+   ],
+   "second": [
+    200,
+    6,
+    true
+   ],
+   "chain_grew_by": 1
+  },
+  "reveal_wrong_digest": {
+   "http": 409,
+   "error": "reveal_mismatch"
+  },
+  "reveal_right_digest": {
+   "http": 200,
+   "ok": true
+  },
+  "commit_after_reveal": {
+   "http": 409,
+   "error": "late_commit"
+  },
+  "model_owner_tries_to_seal": {
+   "http": 403,
+   "error": "role_not_allowed"
+  },
+  "final_audit": {
+   "ok": true,
+   "refused": {
+    "bad_signature": 1,
+    "reveal_mismatch": 1,
+    "late_commit": 1
+   },
+   "accepted": 8
+  }
+ },
+ {
+  "trial": 2,
+  "forged_via_api": {
+   "http": 403,
+   "error": "bad_signature",
+   "logged": false,
+   "log_length_unchanged": true,
+   "chain_unchanged": true
+  },
+  "edited_after_signing_via_api": {
+   "http": 403,
+   "error": "bad_signature"
+  },
+  "forged_injected_by_leader": {
+   "http": 200,
+   "raft_index": 8,
+   "state_machine_result": "bad_signature",
+   "refused_on_replicas": {
+    "n1": [
+     "bad_signature"
+    ],
+    "n2": [
+     "bad_signature"
+    ],
+    "n3": [
+     "bad_signature"
+    ]
+   },
+   "chain_unchanged": true,
+   "raft_log_grew": true,
+   "audit_ok": true,
+   "audit_refused_counts": {
+    "bad_signature": 1
+   }
+  },
+  "replay_same_request": {
+   "first": [
+    200,
+    6
+   ],
+   "second": [
+    200,
+    6,
+    true
+   ],
+   "chain_grew_by": 1
+  },
+  "reveal_wrong_digest": {
+   "http": 409,
+   "error": "reveal_mismatch"
+  },
+  "reveal_right_digest": {
+   "http": 200,
+   "ok": true
+  },
+  "commit_after_reveal": {
+   "http": 409,
+   "error": "late_commit"
+  },
+  "model_owner_tries_to_seal": {
+   "http": 403,
+   "error": "role_not_allowed"
+  },
+  "final_audit": {
+   "ok": true,
+   "refused": {
+    "bad_signature": 1,
+    "reveal_mismatch": 1,
+    "late_commit": 1
+   },
+   "accepted": 8
+  }
+ }
+]

@@ -1,0 +1,969 @@
+{
+ "generated_utc": "2026-12-13T18:39:10+00:00",
+ "note": "Computed by distributed/ledger/bench/summarize.py from the raw JSON in this directory. Latency stats pool every measured request of every trial; throughput mean and SD are across trials.",
+ "L1_commit_latency_throughput": {
+  "l1_proc": [
+   {
+    "nodes": 3,
+    "clients": 1,
+    "trials": 5,
+    "requests_measured": 23963,
+    "failed_requests": 0,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 319.5,
+    "throughput_ops_s_sd": 7.2,
+    "latency_ms_mean": 3.06,
+    "latency_ms_sd": 0.63,
+    "latency_ms_p50": 2.95,
+    "latency_ms_p95": 3.91,
+    "latency_ms_p99": 4.79,
+    "latency_trial_mean_sd_ms": 0.068,
+    "backend": "processes",
+    "netem_delay_ms": null,
+    "duration_s_per_trial": 15.0,
+    "host": "etzalon-B560M-HDV-M-2",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpus": 12
+   },
+   {
+    "nodes": 3,
+    "clients": 4,
+    "trials": 5,
+    "requests_measured": 68628,
+    "failed_requests": 0,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 915.0,
+    "throughput_ops_s_sd": 44.1,
+    "latency_ms_mean": 4.29,
+    "latency_ms_sd": 0.8,
+    "latency_ms_p50": 3.99,
+    "latency_ms_p95": 5.76,
+    "latency_ms_p99": 7.5,
+    "latency_trial_mean_sd_ms": 0.211,
+    "backend": "processes",
+    "netem_delay_ms": null,
+    "duration_s_per_trial": 15.0,
+    "host": "etzalon-B560M-HDV-M-2",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpus": 12
+   },
+   {
+    "nodes": 3,
+    "clients": 16,
+    "trials": 5,
+    "requests_measured": 117874,
+    "failed_requests": 0,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 1571.7,
+    "throughput_ops_s_sd": 53.8,
+    "latency_ms_mean": 10.08,
+    "latency_ms_sd": 1.67,
+    "latency_ms_p50": 9.82,
+    "latency_ms_p95": 12.68,
+    "latency_ms_p99": 14.4,
+    "latency_trial_mean_sd_ms": 0.35,
+    "backend": "processes",
+    "netem_delay_ms": null,
+    "duration_s_per_trial": 15.0,
+    "host": "etzalon-B560M-HDV-M-2",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpus": 12
+   },
+   {
+    "nodes": 5,
+    "clients": 1,
+    "trials": 5,
+    "requests_measured": 19690,
+    "failed_requests": 0,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 262.5,
+    "throughput_ops_s_sd": 7.4,
+    "latency_ms_mean": 3.74,
+    "latency_ms_sd": 0.41,
+    "latency_ms_p50": 3.64,
+    "latency_ms_p95": 4.32,
+    "latency_ms_p99": 5.21,
+    "latency_trial_mean_sd_ms": 0.105,
+    "backend": "processes",
+    "netem_delay_ms": null,
+    "duration_s_per_trial": 15.0,
+    "host": "etzalon-B560M-HDV-M-2",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpus": 12
+   },
+   {
+    "nodes": 5,
+    "clients": 4,
+    "trials": 5,
+    "requests_measured": 55394,
+    "failed_requests": 0,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 738.6,
+    "throughput_ops_s_sd": 30.4,
+    "latency_ms_mean": 5.33,
+    "latency_ms_sd": 0.95,
+    "latency_ms_p50": 5.18,
+    "latency_ms_p95": 6.92,
+    "latency_ms_p99": 8.66,
+    "latency_trial_mean_sd_ms": 0.217,
+    "backend": "processes",
+    "netem_delay_ms": null,
+    "duration_s_per_trial": 15.0,
+    "host": "etzalon-B560M-HDV-M-2",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpus": 12
+   },
+   {
+    "nodes": 5,
+    "clients": 16,
+    "trials": 5,
+    "requests_measured": 98584,
+    "failed_requests": 0,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 1314.5,
+    "throughput_ops_s_sd": 50.8,
+    "latency_ms_mean": 12.07,
+    "latency_ms_sd": 1.62,
+    "latency_ms_p50": 11.9,
+    "latency_ms_p95": 14.69,
+    "latency_ms_p99": 16.66,
+    "latency_trial_mean_sd_ms": 0.463,
+    "backend": "processes",
+    "netem_delay_ms": null,
+    "duration_s_per_trial": 15.0,
+    "host": "etzalon-B560M-HDV-M-2",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "cpus": 12
+   }
+  ]
+ },
+ "L2_leader_failover": {
+  "l2_lan": {
+   "N3": {
+    "trials": 35,
+    "timing": {
+     "heartbeat_ms": 50,
+     "election_min_ms": 300,
+     "election_max_ms": 600,
+     "rpc_timeout_ms": 250
+    },
+    "time_to_leader_ms": {
+     "n": 35,
+     "mean": 493.5,
+     "sd": 224.0,
+     "min": 301.7,
+     "p50": 432.7,
+     "p95": 927.9,
+     "p99": 1194.3,
+     "max": 1322.6
+    },
+    "time_to_leader_polled_ms": {
+     "n": 35,
+     "mean": 497.5,
+     "sd": 224.8,
+     "min": 304.9,
+     "p50": 437.0,
+     "p95": 932.9,
+     "p99": 1199.4,
+     "max": 1328.8
+    },
+    "time_to_commit_ms": {
+     "n": 35,
+     "mean": 505.3,
+     "sd": 224.3,
+     "min": 306.6,
+     "p50": 438.9,
+     "p95": 940.1,
+     "p99": 1208.7,
+     "max": 1337.5
+    },
+    "commits_failed": 0,
+    "term_gap_counts": {
+     "1": 29,
+     "2": 5,
+     "3": 1
+    },
+    "leader_times_inside_timeout_range": 29,
+    "above_range": 6,
+    "above_range_with_split_vote": 6,
+    "below_range": 0
+   },
+   "N5": {
+    "trials": 35,
+    "timing": {
+     "heartbeat_ms": 50,
+     "election_min_ms": 300,
+     "election_max_ms": 600,
+     "rpc_timeout_ms": 250
+    },
+    "time_to_leader_ms": {
+     "n": 35,
+     "mean": 379.9,
+     "sd": 85.7,
+     "min": 285.0,
+     "p50": 363.5,
+     "p95": 484.8,
+     "p99": 685.3,
+     "max": 773.1
+    },
+    "time_to_leader_polled_ms": {
+     "n": 35,
+     "mean": 385.0,
+     "sd": 85.9,
+     "min": 287.2,
+     "p50": 368.7,
+     "p95": 493.6,
+     "p99": 691.7,
+     "max": 777.0
+    },
+    "time_to_commit_ms": {
+     "n": 35,
+     "mean": 391.7,
+     "sd": 85.6,
+     "min": 292.0,
+     "p50": 377.1,
+     "p95": 494.8,
+     "p99": 697.0,
+     "max": 782.2
+    },
+    "commits_failed": 0,
+    "term_gap_counts": {
+     "1": 34,
+     "2": 1
+    },
+    "leader_times_inside_timeout_range": 32,
+    "above_range": 1,
+    "above_range_with_split_vote": 1,
+    "below_range": 2
+   }
+  },
+  "l2_fast": {
+   "N3": {
+    "trials": 30,
+    "timing": {
+     "heartbeat_ms": 30,
+     "election_min_ms": 150,
+     "election_max_ms": 300,
+     "rpc_timeout_ms": 250
+    },
+    "time_to_leader_ms": {
+     "n": 30,
+     "mean": 252.9,
+     "sd": 117.7,
+     "min": 156.1,
+     "p50": 219.0,
+     "p95": 463.7,
+     "p99": 598.6,
+     "max": 651.0
+    },
+    "time_to_leader_polled_ms": {
+     "n": 30,
+     "mean": 256.7,
+     "sd": 117.7,
+     "min": 157.5,
+     "p50": 220.7,
+     "p95": 467.4,
+     "p99": 602.3,
+     "max": 654.0
+    },
+    "time_to_commit_ms": {
+     "n": 30,
+     "mean": 264.6,
+     "sd": 117.6,
+     "min": 162.0,
+     "p50": 228.1,
+     "p95": 476.3,
+     "p99": 608.8,
+     "max": 661.0
+    },
+    "commits_failed": 0,
+    "term_gap_counts": {
+     "1": 24,
+     "2": 5,
+     "3": 1
+    },
+    "leader_times_inside_timeout_range": 24,
+    "above_range": 6,
+    "above_range_with_split_vote": 6,
+    "below_range": 0
+   },
+   "N5": {
+    "trials": 30,
+    "timing": {
+     "heartbeat_ms": 30,
+     "election_min_ms": 150,
+     "election_max_ms": 300,
+     "rpc_timeout_ms": 250
+    },
+    "time_to_leader_ms": {
+     "n": 30,
+     "mean": 188.0,
+     "sd": 24.0,
+     "min": 146.4,
+     "p50": 184.4,
+     "p95": 226.7,
+     "p99": 232.1,
+     "max": 233.7
+    },
+    "time_to_leader_polled_ms": {
+     "n": 30,
+     "mean": 193.0,
+     "sd": 23.9,
+     "min": 148.2,
+     "p50": 187.7,
+     "p95": 230.7,
+     "p99": 233.9,
+     "max": 234.9
+    },
+    "time_to_commit_ms": {
+     "n": 30,
+     "mean": 200.5,
+     "sd": 22.6,
+     "min": 162.7,
+     "p50": 196.5,
+     "p95": 234.4,
+     "p99": 238.4,
+     "max": 239.8
+    },
+    "commits_failed": 0,
+    "term_gap_counts": {
+     "1": 30
+    },
+    "leader_times_inside_timeout_range": 27,
+    "above_range": 0,
+    "above_range_with_split_vote": 0,
+    "below_range": 3
+   }
+  }
+ },
+ "L3_chaos_safety": {
+  "N3": {
+   "chaos_s": 180.0,
+   "majority_down_s": 30.0,
+   "clients": 4,
+   "counts": {
+    "kills": 76,
+    "leader_kills": 47,
+    "restarts": 76,
+    "max_down_during_chaos": 1,
+    "final_term": 151,
+    "requests_total": 21533,
+    "acknowledged": 21521,
+    "not_acknowledged": 12,
+    "not_acknowledged_but_committed_later": 0,
+    "duplicate_answers": 22,
+    "raft_log_length": 21573,
+    "chain_length": 21522,
+    "acknowledged_writes_missing_or_changed": 0,
+    "party_nonce_appearing_twice_in_chain": 0,
+    "replicas_with_identical_chain_head": 3,
+    "majority_down_requests_sent": 16,
+    "majority_down_requests_sent_and_acked_before_recovery": 0,
+    "majority_down_requests_sent_and_acked_after_recovery": 4,
+    "acks_received_while_majority_down_after_1s": 0,
+    "survivor_commit_index_min_max_during_majority_down": [
+     20754,
+     20754
+    ],
+    "first_ack_after_recovery_s": 0.8821671009063721
+   },
+   "ack_latency_ms_during_chaos": {
+    "n": 20423,
+    "mean": 14.65,
+    "sd": 88.57,
+    "min": 2.35,
+    "p50": 4.14,
+    "p95": 8.21,
+    "p99": 266.03,
+    "max": 2019.3
+   },
+   "unacknowledged_errors": {
+    "no_leader": 12
+   },
+   "audit_online_ok": true,
+   "audit_online_findings": 0,
+   "audit_online_entries_replayed": 21573,
+   "audit_online_chain_ok": true,
+   "audit_online_bad_signatures": 0,
+   "audit_online_refused_by_state_machine": {},
+   "audit_online_wall_ms": 3724.3,
+   "audit_offline_ok": true,
+   "audit_offline_findings": 0
+  },
+  "N5": {
+   "chaos_s": 300.0,
+   "majority_down_s": 30.0,
+   "clients": 4,
+   "counts": {
+    "kills": 134,
+    "leader_kills": 91,
+    "restarts": 134,
+    "max_down_during_chaos": 2,
+    "final_term": 215,
+    "requests_total": 31133,
+    "acknowledged": 31121,
+    "not_acknowledged": 12,
+    "not_acknowledged_but_committed_later": 0,
+    "duplicate_answers": 88,
+    "raft_log_length": 31258,
+    "chain_length": 31122,
+    "acknowledged_writes_missing_or_changed": 0,
+    "party_nonce_appearing_twice_in_chain": 0,
+    "replicas_with_identical_chain_head": 5,
+    "majority_down_requests_sent": 12,
+    "majority_down_requests_sent_and_acked_before_recovery": 0,
+    "majority_down_requests_sent_and_acked_after_recovery": 0,
+    "acks_received_while_majority_down_after_1s": 0,
+    "survivor_commit_index_min_max_during_majority_down": [
+     30430,
+     30440
+    ],
+    "first_ack_after_recovery_s": 0.7685046195983887
+   },
+   "ack_latency_ms_during_chaos": {
+    "n": 29986,
+    "mean": 19.37,
+    "sd": 100.95,
+    "min": 2.67,
+    "p50": 4.52,
+    "p95": 15.04,
+    "p99": 384.8,
+    "max": 2117.31
+   },
+   "unacknowledged_errors": {
+    "ClientConnectorError": 3,
+    "no_leader": 9
+   },
+   "audit_online_ok": true,
+   "audit_online_findings": 0,
+   "audit_online_entries_replayed": 31258,
+   "audit_online_chain_ok": true,
+   "audit_online_bad_signatures": 0,
+   "audit_online_refused_by_state_machine": {},
+   "audit_online_wall_ms": 5518.8,
+   "audit_offline_ok": true,
+   "audit_offline_findings": 0
+  }
+ },
+ "L4_tamper_and_forgery": {
+  "A_restart_attacks": {
+   "flip": {
+    "trials": 8,
+    "raft_noticed": 0,
+    "raft_accepted_new_commits_with_tampered_replica": 8,
+    "audit_flagged_exactly_the_tampered_replica_and_indices": 8,
+    "signature_of_tampered_version_valid": [
+     "False"
+    ],
+    "audit_wall_ms": {
+     "n": 8,
+     "mean": 20.9,
+     "sd": 14.8,
+     "min": 12.0,
+     "p50": 13.3,
+     "p95": 46.2,
+     "p99": 51.0,
+     "max": 52.2
+    },
+    "log_length": [
+     52
+    ]
+   },
+   "swap": {
+    "trials": 8,
+    "raft_noticed": 0,
+    "raft_accepted_new_commits_with_tampered_replica": 8,
+    "audit_flagged_exactly_the_tampered_replica_and_indices": 8,
+    "signature_of_tampered_version_valid": [
+     "True"
+    ],
+    "audit_wall_ms": {
+     "n": 8,
+     "mean": 22.7,
+     "sd": 8.2,
+     "min": 13.0,
+     "p50": 24.3,
+     "p95": 33.1,
+     "p99": 35.1,
+     "max": 35.6
+    },
+    "log_length": [
+     52
+    ]
+   },
+   "resign": {
+    "trials": 8,
+    "raft_noticed": 0,
+    "raft_accepted_new_commits_with_tampered_replica": 8,
+    "audit_flagged_exactly_the_tampered_replica_and_indices": 8,
+    "signature_of_tampered_version_valid": [
+     "True"
+    ],
+    "audit_wall_ms": {
+     "n": 8,
+     "mean": 21.4,
+     "sd": 16.7,
+     "min": 11.8,
+     "p50": 12.8,
+     "p95": 49.4,
+     "p99": 51.6,
+     "max": 52.1
+    },
+    "log_length": [
+     52
+    ]
+   }
+  },
+  "B_running_edit_detection": {
+   "trials": 20,
+   "audit_period_s": 1.0,
+   "correctly_attributed": 20,
+   "detection_latency_ms": {
+    "n": 20,
+    "mean": 557.4,
+    "sd": 267.7,
+    "min": 18.1,
+    "p50": 586.4,
+    "p95": 867.4,
+    "p99": 882.3,
+    "max": 886.0
+   },
+   "single_audit_duration_ms": {
+    "n": 69,
+    "mean": 18.2,
+    "sd": 13.2,
+    "min": 8.1,
+    "p50": 11.0,
+    "p95": 45.6,
+    "p99": 47.1,
+    "max": 47.6
+   }
+  },
+  "C_forgery_and_rules": {
+   "trials": 3,
+   "per_trial": [
+    {
+     "trial": 0,
+     "forged_via_api": {
+      "http": 403,
+      "error": "bad_signature",
+      "logged": false,
+      "log_length_unchanged": true,
+      "chain_unchanged": true
+     },
+     "edited_after_signing_via_api": {
+      "http": 403,
+      "error": "bad_signature"
+     },
+     "forged_injected_by_leader": {
+      "http": 200,
+      "raft_index": 8,
+      "state_machine_result": "bad_signature",
+      "refused_on_replicas": {
+       "n1": [
+        "bad_signature"
+       ],
+       "n2": [
+        "bad_signature"
+       ],
+       "n3": [
+        "bad_signature"
+       ]
+      },
+      "chain_unchanged": true,
+      "raft_log_grew": true,
+      "audit_ok": true,
+      "audit_refused_counts": {
+       "bad_signature": 1
+      }
+     },
+     "replay_same_request": {
+      "first": [
+       200,
+       6
+      ],
+      "second": [
+       200,
+       6,
+       true
+      ],
+      "chain_grew_by": 1
+     },
+     "reveal_wrong_digest": {
+      "http": 409,
+      "error": "reveal_mismatch"
+     },
+     "reveal_right_digest": {
+      "http": 200,
+      "ok": true
+     },
+     "commit_after_reveal": {
+      "http": 409,
+      "error": "late_commit"
+     },
+     "model_owner_tries_to_seal": {
+      "http": 403,
+      "error": "role_not_allowed"
+     },
+     "final_audit": {
+      "ok": true,
+      "refused": {
+       "bad_signature": 1,
+       "reveal_mismatch": 1,
+       "late_commit": 1
+      },
+      "accepted": 8
+     }
+    },
+    {
+     "trial": 1,
+     "forged_via_api": {
+      "http": 403,
+      "error": "bad_signature",
+      "logged": false,
+      "log_length_unchanged": true,
+      "chain_unchanged": true
+     },
+     "edited_after_signing_via_api": {
+      "http": 403,
+      "error": "bad_signature"
+     },
+     "forged_injected_by_leader": {
+      "http": 200,
+      "raft_index": 8,
+      "state_machine_result": "bad_signature",
+      "refused_on_replicas": {
+       "n1": [
+        "bad_signature"
+       ],
+       "n2": [
+        "bad_signature"
+       ],
+       "n3": [
+        "bad_signature"
+       ]
+      },
+      "chain_unchanged": true,
+      "raft_log_grew": true,
+      "audit_ok": true,
+      "audit_refused_counts": {
+       "bad_signature": 1
+      }
+     },
+     "replay_same_request": {
+      "first": [
+       200,
+       6
+      ],
+      "second": [
+       200,
+       6,
+       true
+      ],
+      "chain_grew_by": 1
+     },
+     "reveal_wrong_digest": {
+      "http": 409,
+      "error": "reveal_mismatch"
+     },
+     "reveal_right_digest": {
+      "http": 200,
+      "ok": true
+     },
+     "commit_after_reveal": {
+      "http": 409,
+      "error": "late_commit"
+     },
+     "model_owner_tries_to_seal": {
+      "http": 403,
+      "error": "role_not_allowed"
+     },
+     "final_audit": {
+      "ok": true,
+      "refused": {
+       "bad_signature": 1,
+       "reveal_mismatch": 1,
+       "late_commit": 1
+      },
+      "accepted": 8
+     }
+    },
+    {
+     "trial": 2,
+     "forged_via_api": {
+      "http": 403,
+      "error": "bad_signature",
+      "logged": false,
+      "log_length_unchanged": true,
+      "chain_unchanged": true
+     },
+     "edited_after_signing_via_api": {
+      "http": 403,
+      "error": "bad_signature"
+     },
+     "forged_injected_by_leader": {
+      "http": 200,
+      "raft_index": 8,
+      "state_machine_result": "bad_signature",
+      "refused_on_replicas": {
+       "n1": [
+        "bad_signature"
+       ],
+       "n2": [
+        "bad_signature"
+       ],
+       "n3": [
+        "bad_signature"
+       ]
+      },
+      "chain_unchanged": true,
+      "raft_log_grew": true,
+      "audit_ok": true,
+      "audit_refused_counts": {
+       "bad_signature": 1
+      }
+     },
+     "replay_same_request": {
+      "first": [
+       200,
+       6
+      ],
+      "second": [
+       200,
+       6,
+       true
+      ],
+      "chain_grew_by": 1
+     },
+     "reveal_wrong_digest": {
+      "http": 409,
+      "error": "reveal_mismatch"
+     },
+     "reveal_right_digest": {
+      "http": 200,
+      "ok": true
+     },
+     "commit_after_reveal": {
+      "http": 409,
+      "error": "late_commit"
+     },
+     "model_owner_tries_to_seal": {
+      "http": 403,
+      "error": "role_not_allowed"
+     },
+     "final_audit": {
+      "ok": true,
+      "refused": {
+       "bad_signature": 1,
+       "reveal_mismatch": 1,
+       "late_commit": 1
+      },
+      "accepted": 8
+     }
+    }
+   ]
+  },
+  "D_audit_cost": [
+   {
+    "log_entries": 1002,
+    "trials": 3,
+    "online_ms_mean": 179.7,
+    "online_ms_sd": 19.9,
+    "offline_ms_mean": 159.0,
+    "offline_ms_sd": 3.2
+   },
+   {
+    "log_entries": 5002,
+    "trials": 3,
+    "online_ms_mean": 839.7,
+    "online_ms_sd": 24.8,
+    "offline_ms_mean": 800.4,
+    "offline_ms_sd": 11.0
+   },
+   {
+    "log_entries": 20002,
+    "trials": 3,
+    "online_ms_mean": 3330.8,
+    "online_ms_sd": 112.9,
+    "offline_ms_mean": 3181.5,
+    "offline_ms_sd": 16.5
+   }
+  ]
+ },
+ "L5_cross_machine": {
+  "topology": {
+   "n1": "http://100.65.63.83:7811",
+   "n2": "http://100.65.63.83:7812",
+   "n3": "http://100.124.228.96:7813"
+  },
+  "laptop_nodes": [
+   "n3"
+  ],
+  "timing": {
+   "heartbeat_ms": 50,
+   "election_min_ms": 300,
+   "election_max_ms": 600,
+   "rpc_timeout_ms": 250
+  },
+  "ping_pc_to_laptop": [
+   "50 packets transmitted, 50 received, 0% packet loss, time 9833ms",
+   "rtt min/avg/max/mdev = 4.575/12.102/38.379/6.459 ms"
+  ],
+  "latency": [
+   {
+    "leader": "n1",
+    "leader_on": "pc",
+    "clients": 1,
+    "trials": 3,
+    "requests_measured": 13180,
+    "trials_with_leader_change": 1,
+    "throughput_ops_s_mean": 292.9,
+    "throughput_ops_s_sd": 6.0,
+    "latency_ms_mean": 3.35,
+    "latency_ms_sd": 4.67,
+    "latency_ms_p50": 3.28,
+    "latency_ms_p95": 3.58,
+    "without_leader_change": {
+     "trials": 2,
+     "requests_measured": 8891,
+     "throughput_ops_s_mean": 296.4,
+     "throughput_ops_s_sd": 0.2,
+     "latency_ms_mean": 3.31,
+     "latency_ms_sd": 0.31,
+     "latency_ms_p50": 3.28,
+     "latency_ms_p95": 3.58
+    }
+   },
+   {
+    "leader": "n1",
+    "leader_on": "pc",
+    "clients": 4,
+    "trials": 3,
+    "requests_measured": 34558,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 768.0,
+    "throughput_ops_s_sd": 0.3,
+    "latency_ms_mean": 5.13,
+    "latency_ms_sd": 1.12,
+    "latency_ms_p50": 5.12,
+    "latency_ms_p95": 6.17,
+    "without_leader_change": {
+     "trials": 3,
+     "requests_measured": 34558,
+     "throughput_ops_s_mean": 768.0,
+     "throughput_ops_s_sd": 0.3,
+     "latency_ms_mean": 5.13,
+     "latency_ms_sd": 1.12,
+     "latency_ms_p50": 5.12,
+     "latency_ms_p95": 6.17
+    }
+   },
+   {
+    "leader": "n3",
+    "leader_on": "laptop",
+    "clients": 1,
+    "trials": 3,
+    "requests_measured": 2086,
+    "trials_with_leader_change": 1,
+    "throughput_ops_s_mean": 46.4,
+    "throughput_ops_s_sd": 10.8,
+    "latency_ms_mean": 21.42,
+    "latency_ms_sd": 24.31,
+    "latency_ms_p50": 19.68,
+    "latency_ms_p95": 42.17,
+    "without_leader_change": {
+     "trials": 2,
+     "requests_measured": 1204,
+     "throughput_ops_s_mean": 40.1,
+     "throughput_ops_s_sd": 0.8,
+     "latency_ms_mean": 24.73,
+     "latency_ms_sd": 14.72,
+     "latency_ms_p50": 21.44,
+     "latency_ms_p95": 40.67
+    }
+   },
+   {
+    "leader": "n3",
+    "leader_on": "laptop",
+    "clients": 4,
+    "trials": 3,
+    "requests_measured": 6215,
+    "trials_with_leader_change": 0,
+    "throughput_ops_s_mean": 138.1,
+    "throughput_ops_s_sd": 5.9,
+    "latency_ms_mean": 28.87,
+    "latency_ms_sd": 11.26,
+    "latency_ms_p50": 26.23,
+    "latency_ms_p95": 45.4,
+    "without_leader_change": {
+     "trials": 3,
+     "requests_measured": 6215,
+     "throughput_ops_s_mean": 138.1,
+     "throughput_ops_s_sd": 5.9,
+     "latency_ms_mean": 28.87,
+     "latency_ms_sd": 11.26,
+     "latency_ms_p50": 26.23,
+     "latency_ms_p95": 45.4
+    }
+   }
+  ],
+  "final_cross_machine_audit": {
+   "ok": true,
+   "replicas_reachable": 3,
+   "entries_replayed": 63090,
+   "chain_length": 63059,
+   "chain_ok": true,
+   "n_findings": 0,
+   "duration_ms": 10789.1
+  },
+  "failover_trials": 20,
+  "failover_time_to_leader_polled_ms": {
+   "n": 20,
+   "mean": 554.6,
+   "sd": 372.5,
+   "min": 310.0,
+   "p50": 409.9,
+   "p95": 1042.1,
+   "p99": 1668.6,
+   "max": 1825.3
+  },
+  "failover_time_to_commit_ms": {
+   "n": 20,
+   "mean": 617.0,
+   "sd": 355.1,
+   "min": 323.8,
+   "p50": 525.6,
+   "p95": 1061.2,
+   "p99": 1693.7,
+   "max": 1851.8
+  },
+  "failover_by_killed_location": {
+   "pc": {
+    "n": 14,
+    "time_to_commit_ms": {
+     "n": 14,
+     "mean": 622.3,
+     "sd": 418.1,
+     "min": 323.8,
+     "p50": 466.9,
+     "p95": 1310.9,
+     "p99": 1743.6,
+     "max": 1851.8
+    }
+   },
+   "laptop": {
+    "n": 6,
+    "time_to_commit_ms": {
+     "n": 6,
+     "mean": 604.5,
+     "sd": 156.4,
+     "min": 534.1,
+     "p50": 541.6,
+     "p95": 829.5,
+     "p99": 904.9,
+     "max": 923.7
+    }
+   }
+  }
+ }
+}

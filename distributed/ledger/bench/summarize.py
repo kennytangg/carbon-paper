@@ -296,20 +296,38 @@ def l5():
         pooled = [v for x in rs for v in x["latencies_ms"]]
         ps = stats(pooled)
         tp = stats(x["throughput_ops_s"] for x in rs)
+        clean = [x for x in rs if not x["leader_changed"]]
+        pc_ = stats(v for x in clean for v in x["latencies_ms"])
+        tc = stats(x["throughput_ops_s"] for x in clean)
         lat.append({"leader": leader, "leader_on": "laptop" if leader in rec["laptop_nodes"] else "pc", "clients": c,
                     "trials": len(rs), "requests_measured": len(pooled),
                     "trials_with_leader_change": sum(1 for x in rs if x["leader_changed"]),
                     "throughput_ops_s_mean": r(tp["mean"], 1), "throughput_ops_s_sd": r(tp["sd"], 1),
                     "latency_ms_mean": r(ps["mean"]), "latency_ms_sd": r(ps["sd"]), "latency_ms_p50": r(ps["p50"]),
-                    "latency_ms_p95": r(ps["p95"])})
+                    "latency_ms_p95": r(ps["p95"]),
+                    "without_leader_change": {"trials": len(clean), "requests_measured": pc_["n"],
+                                              "throughput_ops_s_mean": r(tc.get("mean"), 1), "throughput_ops_s_sd": r(tc.get("sd"), 1),
+                                              "latency_ms_mean": r(pc_.get("mean")), "latency_ms_sd": r(pc_.get("sd")),
+                                              "latency_ms_p50": r(pc_.get("p50")), "latency_ms_p95": r(pc_.get("p95"))}})
     fs = rec.get("failover_summary", {})
     return {"topology": rec["topology"], "laptop_nodes": rec["laptop_nodes"], "timing": rec["timing"],
             "ping_pc_to_laptop": rec.get("ping_pc_to_laptop"), "latency": lat,
+            "final_cross_machine_audit": _final_audit(),
             "failover_trials": len(rec.get("failover", [])),
             "failover_time_to_leader_polled_ms": compact(fs.get("time_to_leader_seen_ms", {}), 1),
             "failover_time_to_commit_ms": compact(fs.get("time_to_commit_ms", {}), 1),
             "failover_by_killed_location": {k: {"n": v["n"], "time_to_commit_ms": compact(v["time_to_commit_ms"], 1)}
                                             for k, v in fs.get("by_location", {}).items()}}
+
+
+def _final_audit():
+    f = RESULTS / "l5_cross_machine" / "final_audit.json"
+    if not f.exists():
+        return None
+    a = json.loads(f.read_text())
+    return {"ok": a["ok"], "replicas_reachable": a["replicas_reachable"], "entries_replayed": a["reference"]["entries_checked"],
+            "chain_length": a["reference"]["chain_length"], "chain_ok": a["reference"]["chain_ok"],
+            "n_findings": a["n_findings"], "duration_ms": r(a["duration_ms"], 1)}
 
 
 def main() -> None:
