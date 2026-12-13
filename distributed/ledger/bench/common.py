@@ -114,3 +114,21 @@ async def current_leader(session, urls: Dict[str, str], timeout: float = 20.0, e
                 return top
         await asyncio.sleep(0.01)
     raise TimeoutError("no leader")
+
+
+async def wait_caught_up(session, urls: Dict[str, str], timeout: float = 120.0) -> Dict:
+    """Under load: wait until every node answers, a leader exists, and every node has applied at least
+    the commitIndex the leader had when this call started."""
+    deadline = time.monotonic() + timeout
+    target = None
+    last = {}
+    while time.monotonic() < deadline:
+        sts = await statuses(session, urls)
+        last = sts
+        leaders = [st for st in sts.values() if st and st["role"] == "leader"]
+        if leaders and target is None:
+            target = max(leaders, key=lambda st: st["term"])["commit_index"]
+        if target is not None and all(sts.values()) and leaders and all(st["last_applied"] >= target for st in sts.values()):
+            return sts
+        await asyncio.sleep(0.05)
+    raise TimeoutError(f"cluster did not catch up: {json.dumps(last, default=str)[:2000]}")
