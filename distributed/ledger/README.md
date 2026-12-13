@@ -27,7 +27,7 @@ history.
 |---|---|---|---|
 | Raft (ordering, replication) | crash faults (CFT): replicas stop and restart, messages are lost or delayed, never forged | every replica applies the same committed log in the same order; a committed entry survives any minority of crashes; with a majority down the ledger stops accepting writes instead of diverging | Raft's consistency check compares only `(index, term)`. It never looks at entry **content**, so an operator who edits an entry on their own replica's disk (keeping index and term) passes every AppendEntries check forever. A Byzantine replica can also lie in RPCs (claim terms, double-vote, send different entries to different followers). |
 | Ed25519 signatures (`crypto.py`, `blind_sm.py`) | any party or operator may be dishonest | a request can only come from the party whose registered key signed it; nobody can forge or alter another party's step; a request signed for one genesis cannot be replayed into another; a (party, nonce) is applied once | a party can of course sign a *different* request of its own (e.g. a model owner who also runs a replica re-signs a new digest for its own entry) |
-| SHA-256 hash chain + cross-replica audit (`audit.py`) | a minority of replica operators edit their own disks | any edit of committed content on a replica (even one with a valid signature, even a reorder of valid entries) shows up as a divergence from the other replicas, attributed to that replica and index; a forged edit of a signed field is caught even without comparison, because its signature fails on replay | it **detects**, it does not **prevent**. Attribution needs the honest copies to outnumber the tampered ones at that index (or the tampered copy to fail its signature). A colluding majority of operators can rewrite all their copies consistently; only receipts kept by clients or chain heads published outside the cluster would expose that. |
+| SHA-256 hash chain + cross-replica audit (`audit.py`) | a minority of replica operators edit their own disks | any edit of committed content on a replica (even one with a valid signature, even a reorder of valid entries) shows up as a divergence from the other replicas, attributed to that replica and index; an edit of a signed field also fails its signature on replay, so it can never become an accepted chain entry on any replica (on its own, though, it looks like a forged request that a leader proposed: naming the tampered replica needs another replica's copy) | it **detects**, it does not **prevent**. Attribution needs the honest copies to outnumber the tampered ones at that index (or the tampered copy to fail its signature). A colluding majority of operators can rewrite all their copies consistently; only receipts kept by clients or chain heads published outside the cluster would expose that. |
 
 So the system is **crash-fault tolerant for ordering and availability, and tamper-evident for
 content**. It is not Byzantine fault tolerant. Full BFT (for example PBFT, Castro and Liskov 1999)
@@ -64,7 +64,7 @@ replicas. Concretely, what a Byzantine operator can still do here, and what the 
 | `adapter.py` | `ReplicatedBlindLedger`, same method names as `BlindLedger` |
 | `Dockerfile`, `docker-entrypoint.sh` | container image; optional `tc netem` delay |
 | `tests/` | pytest suite (33 tests) |
-| `bench/` | experiment drivers L1 to L5 and `summarize.py` |
+| `bench/` | experiment drivers L1 to L5, host CPU samplers (`common.CpuSampler`, `hostcpu.py`), `summarize.py`, `run_all.sh` |
 
 ## 4. Raft as implemented
 
@@ -261,16 +261,21 @@ clients and replicas share the CPU.
 
 | Exp | Command | What a trial is |
 |---|---|---|
-| L1 processes | `python -m distributed.ledger.bench.l1_latency --out l1_proc --nodes 3 5 --clients 1 4 16 --trials 5` | fresh cluster, seal, then c client processes in closed loop for 2 s warm-up + 15 s measured |
+| L1 processes | `python -m distributed.ledger.bench.l1_latency --out l1_proc_r2 --nodes 3 5 --clients 1 4 16 --trials 5` (first run: `--out l1_proc`) | fresh cluster, seal, then c client processes in closed loop for 2 s warm-up + 15 s measured |
 | L1 docker | `python -m distributed.ledger.bench.l1_latency --out l1_docker_netem0 --backend docker --netem-ms 0 --trials 3` and `--out l1_docker_netem10 --netem-ms 10` | same, replicas in containers on one bridge network, `tc netem delay` on each container's egress (node-to-node RTT + 2 x delay, client RTT + 1 x delay) |
-| L2 | `python -m distributed.ledger.bench.l2_failover --out l2_lan --nodes 3 5 --trials 35` and `--out l2_fast --trials 30 --election-min 150 --election-max 300 --heartbeat 30` | converge, wait U(0.5, 1.5) s, SIGKILL the leader process, measure new leader and first commit, restart it |
+| L2 | `python -m distributed.ledger.bench.l2_failover --out l2_lan_r2 --nodes 3 5 --trials 35` and `--out l2_fast_r2 --trials 30 --election-min 150 --election-max 300 --heartbeat 30` (first runs: `l2_lan`, `l2_fast`) | converge, wait U(0.5, 1.5) s, SIGKILL the leader process, measure new leader and first commit, restart it |
 | L3 | `python -m distributed.ledger.bench.l3_chaos --out l3_chaos --nodes 5 --chaos-s 300 --majority-s 30 --seed 7` and `--nodes 3 --chaos-s 180 --seed 8` | one long run per N |
-| L4 | `python -m distributed.ledger.bench.l4_tamper --out l4_tamper` | parts A (8 trials per attack), B (20), C (3), D (3 per size) |
+| L4 | `python -m distributed.ledger.bench.l4_tamper --out l4_tamper` (part D re-run: `--parts d --suffix _r2`) | parts A (8 trials per attack), B (20), C (3), D (3 per size) |
 | L5 | see below | one cluster across two machines |
 
+The L1, L2 and L4 part D drivers record, once a second, the CPU used by processes that are not part of
+the experiment (`CpuSampler` in `bench/common.py`, Linux `/proc`); `bench/hostcpu.py` does the same with
+psutil on the laptop during L5.
+
 L5 (replicas on two machines over Tailscale): create the cluster once and copy the run directory
-(cluster.json and keys) to both machines, then start each machine's replicas and run the driver on
-the PC:
+(cluster.json and keys) to both machines, then start each machine's replicas, start
+`python -m distributed.ledger.bench.hostcpu --out laptop_cpu.json --seconds 1200` on the laptop, and run
+the driver on the PC (the re-run used `--out l5_cross_machine_r2` and a fresh cluster in `runs/l5r2`, ports 7821 to 7823):
 
 ```sh
 python -c "from distributed.ledger.cluster import make_cluster; make_cluster('distributed/ledger/runs/l5', 3, base_port=7811, node_hosts=['<PC tailscale ip>', '<PC tailscale ip>', '<laptop tailscale ip>'], name='carbon-blind-ledger-l5')"
@@ -285,53 +290,90 @@ python -m distributed.ledger.bench.l5_cross_machine --cluster distributed/ledger
 
 ## 10. Results (all measured; raw JSON next to `summary.json`)
 
-Means are given as mean +/- SD. Latency statistics pool every measured request of every trial;
-throughput mean and SD are across trials. Unless stated, all replicas and clients ran as separate
-processes on the one PC described in section 9 (so at c = 16 and N = 5, 21 Python processes share
-12 hardware threads; how much of the latency growth with c is CPU contention was not separated).
+Means are mean +/- SD. Latency statistics pool every measured request of every trial; throughput mean and SD
+are across trials. Unless stated, all replicas and clients ran as separate processes on the one PC described in
+section 9, so at c = 16 and N = 5, 21 Python processes share 12 hardware threads (how much of the latency growth
+with c is CPU contention was not separated).
 
-### L1 commit latency and throughput (processes, `l1_proc`, fsync on, fresh cluster per trial)
+**Measurement conditions.** The PC and the laptop are shared machines. The first runs (`l1_proc`, `l2_lan`,
+`l2_fast`, `l3_chaos`, `l4_tamper`, 00:58 to 01:25 WIB on 14 Dec 2026) overlapped another project's 8-worker
+job run on the same PC, and the first cross-machine run (`l5_cross_machine`) overlapped that project's workers
+on both machines; none of them recorded how much CPU other processes used. The performance experiments were
+therefore run again (`_r2` and the docker runs) with a sampler that records, once a second, the CPU used by
+processes that are not part of this experiment ("other CPU" below, in cores). The headline tables are the
+re-runs; the first runs are kept as replicates. Correctness results (L3, L4 parts A to C) do not depend on load.
 
-Latency = POST to committed-and-applied answer at the client (HTTP, replication to a majority with
-fsync, Ed25519 verification and state machine on the leader). Signing is excluded (measured
-0.091 ms on average per request, over 210 client processes).
+### L1 commit latency and throughput (processes, fsync on, fresh cluster per trial)
 
-| N | clients | trials | requests | throughput (req/s) | latency mean (ms) | p50 | p95 | failed |
-|---|---|---|---|---|---|---|---|---|
-| 3 | 1 | 5 | 23963 | 319.5 +/- 7.2 | 3.06 +/- 0.63 | 2.95 | 3.91 | 0 |
-| 3 | 4 | 5 | 68628 | 915.0 +/- 44.1 | 4.29 +/- 0.80 | 3.99 | 5.76 | 0 |
-| 3 | 16 | 5 | 117874 | 1571.7 +/- 53.8 | 10.08 +/- 1.67 | 9.82 | 12.68 | 0 |
-| 5 | 1 | 5 | 19690 | 262.5 +/- 7.4 | 3.74 +/- 0.41 | 3.64 | 4.32 | 0 |
-| 5 | 4 | 5 | 55394 | 738.6 +/- 30.4 | 5.33 +/- 0.95 | 5.18 | 6.92 | 0 |
-| 5 | 16 | 5 | 98584 | 1314.5 +/- 50.8 | 12.07 +/- 1.62 | 11.90 | 14.69 | 0 |
+Latency = POST to committed-and-applied answer at the client (HTTP, replication to a majority with fsync,
+Ed25519 verification and state machine on the leader). Signing is excluded (measured 0.091 ms per request on
+average over the 210 client processes of the first run).
 
-No trial had a leader change. Figure: `figures/l1_latency_throughput.png`.
-
-DOCKER_L1_PLACEHOLDER
-
-### L2 leader failover (SIGKILL of the leader process, `l2_lan` and `l2_fast`)
-
-time to leader = the new leader's own clock reading of when it won minus the moment the leader was
-killed (same host, same clock). time to commit = when a client that still believed in the old
-leader got its next append committed (it retries every 10 ms, skips a node for 1 s after a
-connection failure).
-
-| heartbeat / election timeout (ms) | N | trials | time to leader (ms) | p50 | p95 | time to commit (ms) | p50 | p95 | terms used (1 = no split vote) | inside / below / above the timeout range |
+| N | clients | trials | requests | throughput (req/s) | latency mean (ms) | p50 | p95 | failed | other CPU (cores, mean of trials / max sample) | first run: throughput, p50 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 50 / 300 to 600 | 3 | 35 | 493.5 +/- 224.0 | 432.7 | 927.9 | 505.3 +/- 224.3 | 438.9 | 940.1 | 1: 29, 2: 5, 3: 1 | 29 / 0 / 6 |
-| 50 / 300 to 600 | 5 | 35 | 379.9 +/- 85.7 | 363.5 | 484.8 | 391.7 +/- 85.6 | 377.1 | 494.8 | 1: 34, 2: 1 | 32 / 2 / 1 |
-| 30 / 150 to 300 | 3 | 30 | 252.9 +/- 117.7 | 219.0 | 463.7 | 264.6 +/- 117.6 | 228.1 | 476.3 | 1: 24, 2: 5, 3: 1 | 24 / 0 / 6 |
-| 30 / 150 to 300 | 5 | 30 | 188.0 +/- 24.0 | 184.4 | 226.7 | 200.5 +/- 22.6 | 196.5 | 234.4 | 1: 30 | 27 / 3 / 0 |
+| 3 | 1 | 5 | 24089 | 321.2 +/- 6.3 | 3.04 +/- 0.70 | 2.89 | 3.96 | 0 | 0.68 / 5.59 | 319.5 +/- 7.2, 2.95 |
+| 3 | 4 | 5 | 69629 | 928.4 +/- 21.3 | 4.23 +/- 0.79 | 3.98 | 5.47 | 0 | 0.62 / 5.48 | 915.0 +/- 44.1, 3.99 |
+| 3 | 16 | 5 | 116759 | 1556.8 +/- 36.7 | 10.18 +/- 1.89 | 9.88 | 12.98 | 0 | 0.98 / 6.51 | 1571.7 +/- 53.8, 9.82 |
+| 5 | 1 | 5 | 19828 | 264.4 +/- 3.9 | 3.71 +/- 0.46 | 3.62 | 4.20 | 0 | 0.57 / 4.21 | 262.5 +/- 7.4, 3.64 |
+| 5 | 4 | 5 | 56088 | 747.8 +/- 16.5 | 5.26 +/- 1.14 | 5.11 | 6.63 | 0 | 0.72 / 4.91 | 738.6 +/- 30.4, 5.18 |
+| 5 | 16 | 5 | 99704 | 1329.4 +/- 43.8 | 11.94 +/- 2.00 | 11.70 | 14.51 | 0 | 0.70 / 4.89 | 1314.5 +/- 50.8, 11.90 |
 
-Every client append after a failover committed (0 failures in 130 trials). Every trial that took
-longer than the maximum election timeout used more than one term (a split vote), and every split
-vote landed above the range; trials slightly below the range happen because a follower's timer
-starts at the last heartbeat it received before the kill, up to one heartbeat earlier. With N = 3
-only two candidates remain, and when their timers fire within one vote round trip they split the
-vote (6 of 35 and 6 of 30 trials); with N = 5 the earliest of four timers usually wins alone.
-Figure: `figures/l2_failover_vs_timeout.png`.
+Trials with a leader change: 0 (both runs). Both runs agree within a few percent. Figure:
+`figures/l1_latency_throughput.png` (re-run).
 
-### L3 safety under chaos (`l3_chaos`)
+**L1 in docker, with injected network delay.** Each replica in its own container on one bridge network;
+`tc netem delay` on every container's egress, so a replica-to-replica round trip gains 2 x delay and the
+client's round trip 1 x delay. Clients on the host through published ports. A commit therefore needs at
+least 3 x delay more than without netem (client to leader and back, leader to a follower and back).
+
+| netem delay | N | clients | trials | requests | throughput (req/s) | latency mean (ms) | p50 | p95 | failed | other CPU (cores) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 ms | 3 | 1 | 3 | 13409 | 298.0 +/- 2.9 | 3.28 +/- 0.65 | 3.48 | 3.94 | 0 | 0.37 |
+| 0 ms | 3 | 4 | 3 | 40751 | 905.6 +/- 31.9 | 4.33 +/- 0.80 | 4.00 | 5.80 | 0 | 0.51 |
+| 0 ms | 3 | 16 | 3 | 63570 | 1412.7 +/- 139.9 | 11.22 +/- 2.73 | 10.62 | 15.59 | 0 | 1.81 |
+| 0 ms | 5 | 1 | 3 | 11362 | 252.5 +/- 0.7 | 3.88 +/- 0.44 | 3.81 | 4.31 | 0 | 0.48 |
+| 0 ms | 5 | 4 | 3 | 32129 | 714.0 +/- 10.9 | 5.51 +/- 0.91 | 5.40 | 6.83 | 0 | 0.58 |
+| 0 ms | 5 | 16 | 3 | 56476 | 1255.0 +/- 30.8 | 12.65 +/- 1.89 | 12.44 | 15.15 | 0 | 0.50 |
+| 10 ms | 3 | 1 | 3 | 1269 | 28.2 +/- 0.5 | 35.29 +/- 2.69 | 33.71 | 40.48 | 0 | 0.79 |
+| 10 ms | 3 | 4 | 3 | 3982 | 88.5 +/- 0.9 | 45.04 +/- 2.13 | 44.27 | 49.77 | 0 | 0.74 |
+| 10 ms | 3 | 16 | 3 | 15988 | 355.3 +/- 2.4 | 44.94 +/- 2.36 | 44.46 | 48.01 | 0 | 0.62 |
+| 10 ms | 5 | 1 | 3 | 1243 | 27.6 +/- 0.4 | 36.07 +/- 2.55 | 34.76 | 41.69 | 0 | 1.02 |
+| 10 ms | 5 | 4 | 3 | 4020 | 89.3 +/- 0.8 | 44.62 +/- 1.94 | 44.12 | 49.40 | 0 | 0.73 |
+| 10 ms | 5 | 16 | 3 | 16072 | 357.2 +/- 0.8 | 44.68 +/- 2.67 | 44.27 | 46.69 | 0 | 0.58 |
+
+Trials with a leader change: 0. With 10 ms and one client the p50 (33.71 ms at N = 3) sits a few ms above
+the 30 ms floor. With 4 and 16 clients the p50 is about the same (44.27 and 44.46 ms) while throughput
+grows about four times (88.5 to 355.3 req/s): consistent with the design, where each
+follower has at most one AppendEntries in flight, so a request that arrives during a round trip waits for it and
+then leaves in the next batch with everything else that arrived. This decomposition was not measured directly.
+Figure: `figures/l1_docker_netem.png`.
+
+### L2 leader failover (SIGKILL of the leader process)
+
+time to leader = the new leader's own clock reading of when it won minus the moment the leader was killed
+(same host, same clock). time to commit = when a client that still believed in the old leader got its next
+append committed (it retries every 10 ms and skips a node for 1 s after a connection failure).
+
+| run | heartbeat / election timeout (ms) | N | trials | time to leader (ms) | p50 | p95 | time to commit (ms) | p50 | p95 | terms used (1 = no split vote) | inside / below / above the range | other CPU (cores) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| re-run | 50 / 300 to 600 | 3 | 35 | 402.4 +/- 105.1 | 383.5 | 518.5 | 410.9 +/- 105.8 | 389.2 | 530.7 | 1: 34, 2: 1 | 34 / 0 / 1 | 0.81 |
+| re-run | 50 / 300 to 600 | 5 | 35 | 369.0 +/- 97.3 | 348.8 | 459.8 | 380.8 +/- 98.4 | 366.0 | 470.8 | 1: 34, 2: 1 | 31 / 3 / 1 | 0.55 |
+| re-run | 30 / 150 to 300 | 3 | 30 | 245.3 +/- 99.5 | 214.2 | 437.0 | 255.5 +/- 100.1 | 224.0 | 450.2 | 1: 24, 2: 5, 3: 1 | 24 / 0 / 6 | 0.64 |
+| re-run | 30 / 150 to 300 | 5 | 30 | 194.5 +/- 57.9 | 181.6 | 312.1 | 205.0 +/- 58.0 | 190.8 | 325.3 | 1: 28, 2: 2 | 26 / 2 / 2 | 0.64 |
+| first | 50 / 300 to 600 | 3 | 35 | 493.5 +/- 224.0 | 432.7 | 927.9 | 505.3 +/- 224.3 | 438.9 | 940.1 | 1: 29, 2: 5, 3: 1 | 29 / 0 / 6 | n/a |
+| first | 50 / 300 to 600 | 5 | 35 | 379.9 +/- 85.7 | 363.5 | 484.8 | 391.7 +/- 85.6 | 377.1 | 494.8 | 1: 34, 2: 1 | 32 / 2 / 1 | n/a |
+| first | 30 / 150 to 300 | 3 | 30 | 252.9 +/- 117.7 | 219.0 | 463.7 | 264.6 +/- 117.6 | 228.1 | 476.3 | 1: 24, 2: 5, 3: 1 | 24 / 0 / 6 | n/a |
+| first | 30 / 150 to 300 | 5 | 30 | 188.0 +/- 24.0 | 184.4 | 226.7 | 200.5 +/- 22.6 | 196.5 | 234.4 | 1: 30 | 27 / 3 / 0 | n/a |
+
+Over all 260 trials, 0 client appends failed after a failover. 23 of the 23 trials
+that took longer than the maximum election timeout used more than one term (a split vote); 23 trials had a
+split vote in total, so 0 split votes finished inside the range. Trials slightly below the range happen because a follower's timer starts at the last
+heartbeat it received before the kill, up to one heartbeat earlier. With N = 3 only two candidates remain, and
+when their timers fire within one vote round trip they split the vote; how often that happened varied between
+runs (LAN profile: 6 of 35 trials in the first run, 1 of 35 in the re-run). Figure:
+`figures/l2_failover_vs_timeout.png` (re-run).
+
+### L3 safety under chaos (`l3_chaos`, first run; correctness counts)
 
 | | N = 5 | N = 3 |
 |---|---|---|
@@ -344,26 +386,27 @@ Figure: `figures/l2_failover_vs_timeout.png`.
 | retries answered as duplicates (applied once) | 88 | 22 |
 | Raft log length / chain length at the end | 31258 / 31122 | 21573 / 21522 |
 | replicas with an identical chain head | 5 of 5 | 3 of 3 |
-| majority down (30 s): requests sent / acknowledged before recovery | 12 / **0** | 16 / **0** |
-| survivors' commitIndex during the majority-down phase (min, max over samples) | 30430, 30440 (n1 and n2 differed by 10 and neither moved) | 20754, 20754 |
+| majority down (30 s): requests sent / acknowledged before the majority returned | 12 / **0** | 16 / **0** |
+| survivors' commitIndex during that phase (min, max over all samples) | 30430, 30440 | 20754, 20754 |
 | first acknowledgement after the majority returned | 0.77 s | 0.88 s |
-| online audit (all replicas): findings / entries replayed / chain ok / bad signatures | 0 / 31258 / yes / 0 | 0 / 21573 / yes / 0 |
+| online audit: findings / entries replayed / chain ok / bad signatures | 0 / 31258 / yes / 0 | 0 / 21573 / yes / 0 |
 | offline audit of the data directories | ok, 0 findings | ok, 0 findings |
 | ack latency during chaos (ms): mean +/- SD, p50, p95 | 19.37 +/- 100.95, 4.52, 15.04 | 14.65 +/- 88.57, 4.14, 8.21 |
 
-The 12 unacknowledged requests in each run are exactly the ones sent while the majority was down
-that gave up after their 10 s retry budget (errors: `no_leader`, plus 3 connection errors at N = 5);
-none of them was committed later. In the N = 3 run, 4 more requests sent during that phase were
-still retrying when the majority returned and were acknowledged after recovery. Terms grew to 215
-and 151 because candidates without a majority keep timing out and incrementing the term (there is
-no pre-vote). Figure: `figures/l3_chaos_timeline_n5.png` (the commit rate falls during the run; a
-plausible cause, not measured, is that every restarted replica replays and re-verifies its whole
-log because there are no snapshots).
+Distinct commitIndex values each survivor reported during the majority-down phase (119 and
+120 samples, every 0.25 s): N = 5 n1: 30440; n2: 30430; N = 3 n3: 20754. At N = 5 the two survivors differ
+because one had already learned the leader's last commitIndex and the other had not. The unacknowledged requests are
+exactly the ones sent while the majority was down that used up their 10 s retry budget (errors: no_leader 9, ClientConnectorError 3 at
+N = 5; no_leader 12 at N = 3); none of them was committed later. In the N = 3 run,
+4 requests sent during that phase were still retrying when the majority returned and were
+acknowledged after it. Terms grew to 215 and 151 because candidates without a majority keep timing out and
+incrementing the term (there is no pre-vote). Figure: `figures/l3_chaos_timeline_n5.png`; the commit rate falls
+during the run (a plausible cause, not measured, is that every restarted replica replays and re-verifies its whole
+log because there are no snapshots). The ack latencies were taken under the overlapping load described above.
 
-### L4 tampering and forgery (`l4_tamper`, 3 replicas, about 52 log entries per trial)
+### L4 tampering and forgery (`l4_tamper`, 3 replicas, 52 log entries per trial in part A)
 
-Part A, a follower's disk edited while it is stopped, then restarted (8 trials per attack, fresh
-cluster each):
+Part A, a follower's disk edited while it is stopped, then restarted (8 trials per attack, fresh cluster each):
 
 | attack | Raft noticed | 10 new commits accepted with the tampered replica in the cluster | audit named exactly that replica and those indices | tampered copy's signature | audit wall time (ms) |
 |---|---|---|---|---|---|
@@ -372,13 +415,13 @@ cluster each):
 | operator who is that model owner re-signs a new digest | 0 of 8 | 8 of 8 | 8 of 8 | valid | 21.4 +/- 16.7 (p50 12.8) |
 
 "Raft noticed" means any of: a commit failed, the replica did not reach the leader's commitIndex, a
-safety-violation counter, or an error in the replica's log. Swap and re-sign pass signature checks;
-only the comparison with the other replicas exposes them.
+safety-violation counter, or an error in the replica's log. Swap and re-sign pass signature checks; only the
+comparison with the other replicas exposes them.
 
-Part B, a follower's disk edited while it runs, external auditor every 1 s: 20 of 20 detected and
-attributed to the right replica (findings `content_divergence` and `disk_differs_from_memory`);
-detection latency 557.4 +/- 267.7 ms (p50 586.4, p95 867.4, min 18.1, max 886.0), consistent with
-the 1 s polling period plus one audit (single audit 18.2 +/- 13.2 ms over 69 audits).
+Part B, a follower's disk edited while it runs, external auditor every 1 s: 20 of 20
+detected and attributed to the right replica (findings `content_divergence` and `disk_differs_from_memory`);
+detection latency 557.4 +/- 267.7 ms (p50 586.4, p95 867.4, min 18.1, max 886.0),
+consistent with the polling period plus one audit (single audit 18.2 +/- 13.2 ms over 69 audits).
 
 Part C, forgery and protocol rules (3 trials, identical outcome in each):
 
@@ -386,45 +429,78 @@ Part C, forgery and protocol rules (3 trials, identical outcome in each):
 |---|---|
 | request signed with an unregistered key, claiming to be m01, via the API | 403 `bad_signature`, not logged, log and chain unchanged |
 | valid request whose body was edited after signing | 403 `bad_signature` |
-| the same forged request injected into the Raft log by the leader (`/admin/inject`) | committed at Raft index 8, refused with `bad_signature` by the state machine on all 3 replicas, chain unchanged; audit ok with `refused_by_state_machine: {bad_signature: 1}` |
+| the same forged request injected into the Raft log by the leader (`/admin/inject`) | committed at Raft index 8, refused with `bad_signature` by the state machine on all 3 replicas, chain unchanged; audit ok with `refused_by_state_machine: {"bad_signature": 1}` |
 | replay of an accepted request (same nonce) | 200 with `duplicate: true` and the original seq; chain grew by 1 in total, not 2 |
 | reveal with a wrong digest | 409 `reveal_mismatch` |
 | reveal with the right digest, then a model owner commits | 200, then 409 `late_commit` |
 | model owner tries to seal | 403 `role_not_allowed` |
 
-Part D, audit wall time vs log length (3 replicas, 3 runs each): 1002 entries 179.7 +/- 19.9 ms
-online, 159.0 +/- 3.2 ms offline; 5002 entries 839.7 +/- 24.8 / 800.4 +/- 11.0 ms; 20002 entries
-3330.8 +/- 112.9 / 3181.5 +/- 16.5 ms. Roughly linear, about 0.17 ms per entry. The offline audit
-(no HTTP) is within 5 % of the online one, so the time is local work (hashing every line, replaying
-the reference log with signature verification); the split between those was not profiled.
+(All 3 trials identical: True.)
 
-### L5 one cluster across two machines (`l5_cross_machine`)
+Part D, audit wall time vs log length (3 replicas, 3 runs each):
 
-n1 and n2 on the PC, n3 on the laptop (Windows 11), connected over Tailscale; ping PC to laptop
-4.6 / 12.1 / 38.4 ms (min / avg / max, 50 packets). Clients on the PC, 15 s windows, LAN timing
-profile. With 2 of 3 replicas on the PC, where the leader sits decides what a commit costs:
+| log entries | online audit (ms) | offline audit (ms) | other CPU (cores) | first run: online, offline (ms) |
+|---|---|---|---|---|
+| 1002 | 175.6 +/- 19.8 | 157.9 +/- 0.9 | n/a | 179.7, 159.0 |
+| 5002 | 837.6 +/- 34.1 | 799.9 +/- 9.5 | 0.29 | 839.7, 800.4 |
+| 20002 | 3462.7 +/- 46.6 | 3246.7 +/- 11.2 | 0.75 | 3330.8, 3181.5 |
 
-| leader on | clients | windows | windows with a leader change | throughput (req/s) | latency mean (ms) | p50 | p95 |
-|---|---|---|---|---|---|---|---|
-| PC (n1) | 1 | 3 | 1 | 292.9 +/- 6.0 | 3.35 +/- 4.67 | 3.28 | 3.58 |
-| PC (n1) | 4 | 3 | 0 | 768.0 +/- 0.3 | 5.13 +/- 1.12 | 5.12 | 6.17 |
-| laptop (n3) | 1 | 3 | 1 | 46.4 +/- 10.8 | 21.42 +/- 24.31 | 19.68 | 42.17 |
-| laptop (n3) | 4 | 3 | 0 | 138.1 +/- 5.9 | 28.87 +/- 11.26 | 26.23 | 45.40 |
+n/a: that measurement finished within one 1 s sampling period, so no sample was taken. Roughly linear in the
+log length. The offline audit (no HTTP) takes about as long as the online one, so the
+time is local work (hashing every line, replaying the reference log with signature verification); the split
+between those was not profiled.
 
-In one laptop-leader window with 1 client the leadership moved to the PC mid-window (its p50 fell
-to 3.6 ms), so that row mixes placements; without that window: 2 windows, 1204 requests,
-24.73 +/- 14.72 ms, p50 21.44, p95 40.67, 40.1 +/- 0.8 req/s. The cause of the two mid-window
-leader changes was not instrumented. Failover across machines (20 SIGKILLs of the leader through
-the machines' control APIs, 14 on the PC, 6 on the laptop): time until the driver saw a new leader
-554.6 +/- 372.5 ms (p50 409.9, p95 1042.1), until the next commit 617.0 +/- 355.1 ms (p50 525.6,
-p95 1061.2); all 20 commits succeeded. Times start just before the kill request to the machine's
-control API (that request took 17 to 32 ms to the laptop). In 5 of the 6 laptop-leader kills the
-client needed 2 attempts and committed at 534 to 547 ms although a new leader existed after 310 to
-433 ms: its first attempt went to the dead laptop replica and ended only at the client's 0.5 s
-connect timeout (consistent with the Windows firewall dropping, rather than refusing, connections to
-a closed port; not verified separately). After the run the
-cross-machine audit replayed 63090 entries with 0 findings, chain ok, all 3 replicas identical
-(10.8 s, including transfer from the laptop).
+### L5 one cluster across two machines
+
+n1 and n2 on the PC, n3 on the laptop (Windows 11, 16 logical CPUs), connected over Tailscale; clients on the PC,
+15 s windows, LAN timing profile. With 2 of 3 replicas on the PC, where the leader sits decides what a commit
+costs: a PC leader reaches a majority without leaving the PC; a laptop leader needs a Tailscale round trip for
+every commit. Ping PC to laptop during the re-run: rtt min/avg/max/mdev = 4.475/7.163/16.389/2.385 ms.
+The laptop was busy with other sessions' work throughout (other CPU 5.28 cores on average, up to
+15.15, of 16).
+
+Re-run (`l5_cross_machine_r2`, fresh cluster):
+
+| leader on | clients | windows | windows with a leader change | throughput (req/s) | latency mean (ms) | p50 | p95 | other CPU PC / laptop (cores) |
+|---|---|---|---|---|---|---|---|---|
+| pc (n1) | 1 | 3 | 0 | 293.2 +/- 2.8 | 3.34 +/- 0.48 | 3.27 | 3.87 | 0.63 / 5.04 |
+| pc (n1) | 4 | 3 | 0 | 757.2 +/- 0.9 | 5.21 +/- 1.15 | 5.28 | 6.29 | 0.55 / 5.23 |
+| laptop (n3) | 1 | 3 | 1 | 135.8 +/- 139.3 | 7.29 +/- 7.48 | 3.36 | 19.07 | 0.65 / 5.02 |
+| laptop (n3) | 4 | 3 | 0 | 201.7 +/- 8.4 | 19.71 +/- 5.49 | 18.20 | 27.92 | 0.50 / 5.13 |
+
+Without the 1 window(s) with a leader change (laptop leader, 1 client(s)): 2 windows,
+1662 requests, 17.96 +/- 7.03 ms, p50 16.65, p95 23.05.
+
+Failover across machines (20 SIGKILLs of the leader through the machines' control APIs;
+15 on the PC, 5 on the laptop): time until the driver saw a new leader 430.5 +/- 162.1 ms (p50 393.1,
+p95 863.6), until the next commit 485.0 +/- 150.4 ms (p50 430.4, p95 875.7); 20 of 20 commits
+succeeded. Commit after a laptop-leader kill: p50 540.0 ms; after a PC-leader kill: p50 409.7 ms.
+In all 5 laptop-leader kills the client needed 2 to 3 attempts and committed at 532 to 548 ms although
+a new leader was seen after 195 to 480 ms: its first attempt went to the dead laptop replica and ended only
+at the client's 0.5 s connect timeout (consistent with the Windows firewall dropping, rather than refusing,
+connections to a closed port; not verified separately). On Linux a refused connection fails at once, so after a
+PC-leader kill the client committed 0 to 25 ms after the driver first saw the new leader.
+Times start just before the kill request to the machine's control API; that request took 12 to 52 ms.
+After the run the cross-machine audit replayed 70791 entries: ok = True, 0 findings,
+chain ok = True, 3 of 3 replicas reachable (11.5 s).
+
+First run (`l5_cross_machine`, overlapped another project's workers on both machines, other CPU not recorded):
+
+| leader on | clients | windows | windows with a leader change | throughput (req/s) | latency mean (ms) | p50 | p95 | other CPU PC / laptop (cores) |
+|---|---|---|---|---|---|---|---|---|
+| pc (n1) | 1 | 3 | 1 | 292.9 +/- 6.0 | 3.35 +/- 4.67 | 3.28 | 3.58 | n/a / n/a |
+| pc (n1) | 4 | 3 | 0 | 768.0 +/- 0.3 | 5.13 +/- 1.12 | 5.12 | 6.17 | n/a / n/a |
+| laptop (n3) | 1 | 3 | 1 | 46.4 +/- 10.8 | 21.42 +/- 24.31 | 19.68 | 42.17 | n/a / n/a |
+| laptop (n3) | 4 | 3 | 0 | 138.1 +/- 5.9 | 28.87 +/- 11.26 | 26.23 | 45.40 | n/a / n/a |
+
+In its laptop-leader window with a leader change the leadership moved to the PC mid-window (p50 fell to 3.6 ms).
+Failover (20 trials): new leader seen after 554.6 +/- 372.5 ms, next commit after 617.0 +/- 355.1 ms, all committed; in 5 of
+its 6 laptop-leader kills the same 0.5 s connect-timeout pattern appears (2 attempts, commit at 534 to 547 ms).
+Its final audit replayed 63090 entries with 0 findings.
+
+In both runs the laptop leader was deposed during some windows (1 of 6 laptop-leader windows in each run); the
+cause was not instrumented. The laptop was heavily loaded by other work, and a leader whose heartbeats arrive
+later than a follower's election timeout is replaced by design.
 
 ## 11. What was not done, and known limitations
 
@@ -441,4 +517,11 @@ cross-machine audit replayed 63090 entries with 0 findings, chain ok, all 3 repl
   can lie in its answers. Its value is that honest replicas cannot be silently outvoted on content
   they hold, and that forged content fails its signature anywhere it is replayed.
 * Only one cross-machine topology (2 + 1 over Tailscale) was run; the third machine available (the
-  production VPS) was deliberately not used for benchmarks.
+  production VPS) was deliberately not used for benchmarks. The laptop replica ran on a machine that other
+  work kept busy (about 5 of 16 logical CPUs on average during the re-run), so laptop-side numbers include that.
+* Both machines were shared with another project's experiments. The first runs did not record external CPU;
+  the re-runs did. L3 and L4 parts A to C (correctness counts) were not re-run. A first docker attempt that
+  overlapped the other project's runs was stopped after 11 of 18 trials and discarded unreported; the docker
+  numbers above come from a complete later run with external CPU recorded.
+* Raw request-level latencies are kept for L1 and L5; L3 keeps every client request in
+  `l3_chaos/n*_client_requests.jsonl.gz`.

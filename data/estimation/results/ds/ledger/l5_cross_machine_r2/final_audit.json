@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "checked_at": 1797189790.5789766,
+  "duration_ms": 11512.47,
+  "genesis_hash": "3ce4b5770c3c0e623ef244bfb3fb4bd0aebcf588d8d23b907668f3805bd91929",
+  "replicas_total": 3,
+  "replicas_reachable": 3,
+  "max_commit_index": 70791,
+  "indices_divergent": [],
+  "replicas": {
+    "n1": {
+      "reachable": true,
+      "source": "http",
+      "commit_index": 70791,
+      "last_applied": 70792,
+      "genesis_ok": true,
+      "divergent_indices": [],
+      "first_divergence": null,
+      "disk_matches_memory": true,
+      "memory_chain_ok": true
+    },
+    "n2": {
+      "reachable": true,
+      "source": "http",
+      "commit_index": 70791,
+      "last_applied": 70791,
+      "genesis_ok": true,
+      "divergent_indices": [],
+      "first_divergence": null,
+      "disk_matches_memory": true,
+      "memory_chain_ok": true
+    },
+    "n3": {
+      "reachable": true,
+      "source": "http",
+      "commit_index": 70791,
+      "last_applied": 70791,
+      "genesis_ok": true,
+      "divergent_indices": [],
+      "first_divergence": null,
+      "disk_matches_memory": true,
+      "memory_chain_ok": true
+    }
+  },
+  "reference": {
+    "replica": "n1",
+    "entries_checked": 70791,
+    "chain_length": 70764,
+    "chain_head": "bb8c8d0282412a9c81c1cfcb52600c239a8c83ebd65960c26d830764a3934985",
+    "chain_ok": true,
+    "first_bad_seq": null,
+    "unparseable": [],
+    "refused_by_state_machine": {},
+    "bad_signature_indices": [],
+    "accepted": 70764
+  },
+  "findings": [],
+  "n_findings": 0,
+  "unresolved": [],
+  "tampered_replicas": []
+}

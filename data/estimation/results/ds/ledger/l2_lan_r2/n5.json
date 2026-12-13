@@ -1,0 +1,1618 @@
+{
+ "experiment": "L2",
+ "nodes": 5,
+ "trials": 35,
+ "profile": "lan",
+ "timing": {
+  "heartbeat_ms": 50,
+  "election_min_ms": 300,
+  "election_max_ms": 600,
+  "rpc_timeout_ms": 250
+ },
+ "kill": "SIGKILL of the leader's OS process",
+ "time_to_leader_ms": {
+  "n": 35,
+  "mean": 369.0013272421701,
+  "sd": 97.27978350715362,
+  "min": 275.3446102142334,
+  "p50": 348.7555980682373,
+  "p95": 459.76436138153076,
+  "p99": 725.5956220626817,
+  "max": 861.720085144043
+ },
+ "time_to_leader_seen_ms": {
+  "n": 35,
+  "mean": 372.86623546055387,
+  "sd": 96.97398772145975,
+  "min": 280.02119064331055,
+  "p50": 355.5121421813965,
+  "p95": 463.2351875305176,
+  "p99": 728.3819293975816,
+  "max": 864.3326759338379
+ },
+ "time_to_commit_ms": {
+  "n": 35,
+  "mean": 380.8395794459752,
+  "sd": 98.39782736097239,
+  "min": 285.7048511505127,
+  "p50": 365.97442626953125,
+  "p95": 470.7904815673828,
+  "p99": 740.6549644470201,
+  "max": 879.4569969177246
+ },
+ "commits_failed": 0,
+ "term_gap_counts": {
+  "1": 34,
+  "2": 1
+ },
+ "final_status": {
+  "n1": {
+   "id": "n1",
+   "role": "follower",
+   "term": 37,
+   "leader": "n4",
+   "voted_for": "n4",
+   "commit_index": 72,
+   "last_applied": 72,
+   "log_length": 72,
+   "last_log_term": 37,
+   "persisted_index": 72,
+   "last_heartbeat": 1797188215.391221,
+   "role_since": 1797188212.3362138,
+   "cluster_size": 5,
+   "stats": {
+    "elections_started": 0,
+    "votes_granted": 2,
+    "append_rpcs": 0,
+    "append_failures": 0,
+    "entries_appended_as_follower": 6,
+    "truncations": 0,
+    "safety_violations": 0
+   },
+   "node": "n1",
+   "url": "http://127.0.0.1:7501",
+   "chain_length": 36,
+   "chain_head": "9477eb35f454ebd9542ff5b9346ee9522b6443abaca17edabe6ab59415df6d80",
+   "genesis_hash": "74219b4e7e04b6e96150ca39496c525f7d0281b047cfc760ddfff3e133a79562",
+   "epochs": 1,
+   "state_machine": {
+    "noop": 36,
+    "accepted:seal_right_grid": 1,
+    "accepted:commit_left_grid": 35
+   },
+   "started_at": 1797188212.3362274,
+   "now": 1797188215.3929274,
+   "timing": {
+    "heartbeat_ms": 50,
+    "election_min_ms": 300,
+    "election_max_ms": 600,
+    "rpc_timeout_ms": 250
+   },
+   "admin": false,
+   "last_audit": null
+  },
+  "n2": {
+   "id": "n2",
+   "role": "follower",
+   "term": 37,
+   "leader": "n4",
+   "voted_for": "n4",
+   "commit_index": 72,
+   "last_applied": 72,
+   "log_length": 72,
+   "last_log_term": 37,
+   "persisted_index": 72,
+   "last_heartbeat": 1797188215.3914964,
+   "role_since": 1797188213.852013,
+   "cluster_size": 5,
+   "stats": {
+    "elections_started": 0,
+    "votes_granted": 1,
+    "append_rpcs": 0,
+    "append_failures": 0,
+    "entries_appended_as_follower": 4,
+    "truncations": 0,
+    "safety_violations": 0
+   },
+   "node": "n2",
+   "url": "http://127.0.0.1:7502",
+   "chain_length": 36,
+   "chain_head": "9477eb35f454ebd9542ff5b9346ee9522b6443abaca17edabe6ab59415df6d80",
+   "genesis_hash": "74219b4e7e04b6e96150ca39496c525f7d0281b047cfc760ddfff3e133a79562",
+   "epochs": 1,
+   "state_machine": {
+    "noop": 36,
+    "accepted:seal_right_grid": 1,
+    "accepted:commit_left_grid": 35
+   },
+   "started_at": 1797188213.8520303,
+   "now": 1797188215.3930092,
+   "timing": {
+    "heartbeat_ms": 50,
+    "election_min_ms": 300,
+    "election_max_ms": 600,
+    "rpc_timeout_ms": 250
+   },
+   "admin": false,
+   "last_audit": null
+  },
+  "n3": {
+   "id": "n3",
+   "role": "follower",
+   "term": 37,
+   "leader": "n4",
+   "voted_for": null,
+   "commit_index": 72,
+   "last_applied": 72,
+   "log_length": 72,
+   "last_log_term": 37,
+   "persisted_index": 72,
+   "last_heartbeat": 1797188215.3814666,
+   "role_since": 1797188215.3534522,
+   "cluster_size": 5,
+   "stats": {
+    "elections_started": 0,
+    "votes_granted": 0,
+    "append_rpcs": 0,
+    "append_failures": 0,
+    "entries_appended_as_follower": 2,
+    "truncations": 0,
+    "safety_violations": 0
+   },
+   "node": "n3",
+   "url": "http://127.0.0.1:7503",
+   "chain_length": 36,
+   "chain_head": "9477eb35f454ebd9542ff5b9346ee9522b6443abaca17edabe6ab59415df6d80",
+   "genesis_hash": "74219b4e7e04b6e96150ca39496c525f7d0281b047cfc760ddfff3e133a79562",
+   "epochs": 1,
+   "state_machine": {
+    "noop": 36,
+    "accepted:seal_right_grid": 1,
+    "accepted:commit_left_grid": 35
+   },
+   "started_at": 1797188215.353466,
+   "now": 1797188215.3940651,
+   "timing": {
+    "heartbeat_ms": 50,
+    "election_min_ms": 300,
+    "election_max_ms": 600,
+    "rpc_timeout_ms": 250
+   },
+   "admin": false,
+   "last_audit": null
+  },
+  "n4": {
+   "id": "n4",
+   "role": "leader",
+   "term": 37,
+   "leader": "n4",
+   "voted_for": "n4",
+   "commit_index": 72,
+   "last_applied": 72,
+   "log_length": 72,
+   "last_log_term": 37,
+   "persisted_index": 72,
+   "last_heartbeat": 1797188214.7527015,
+   "role_since": 1797188215.1757529,
+   "cluster_size": 5,
+   "stats": {
+    "elections_started": 1,
+    "votes_granted": 2,
+    "append_rpcs": 23,
+    "append_failures": 4,
+    "entries_appended_as_follower": 6,
+    "truncations": 0,
+    "safety_violations": 0
+   },
+   "peers": {
+    "n1": {
+     "next_index": 73,
+     "match_index": 72,
+     "last_ack_ms_ago": 2.5
+    },
+    "n2": {
+     "next_index": 73,
+     "match_index": 72,
+     "last_ack_ms_ago": 2.2
+    },
+    "n3": {
+     "next_index": 73,
+     "match_index": 72,
+     "last_ack_ms_ago": 13.0
+    },
+    "n5": {
+     "next_index": 73,
+     "match_index": 72,
+     "last_ack_ms_ago": 2.4
+    }
+   },
+   "node": "n4",
+   "url": "http://127.0.0.1:7504",
+   "chain_length": 36,
+   "chain_head": "9477eb35f454ebd9542ff5b9346ee9522b6443abaca17edabe6ab59415df6d80",
+   "genesis_hash": "74219b4e7e04b6e96150ca39496c525f7d0281b047cfc760ddfff3e133a79562",
+   "epochs": 1,
+   "state_machine": {
+    "noop": 36,
+    "accepted:seal_right_grid": 1,
+    "accepted:commit_left_grid": 35
+   },
+   "started_at": 1797188211.1052272,
+   "now": 1797188215.3934095,
+   "timing": {
+    "heartbeat_ms": 50,
+    "election_min_ms": 300,
+    "election_max_ms": 600,
+    "rpc_timeout_ms": 250
+   },
+   "admin": false,
+   "last_audit": null
+  },
+  "n5": {
+   "id": "n5",
+   "role": "follower",
+   "term": 37,
+   "leader": "n4",
+   "voted_for": "n4",
+   "commit_index": 72,
+   "last_applied": 72,
+   "log_length": 72,
+   "last_log_term": 37,
+   "persisted_index": 72,
+   "last_heartbeat": 1797188215.391359,
+   "role_since": 1797188201.8678021,
+   "cluster_size": 5,
+   "stats": {
+    "elections_started": 0,
+    "votes_granted": 8,
+    "append_rpcs": 0,
+    "append_failures": 0,
+    "entries_appended_as_follower": 18,
+    "truncations": 0,
+    "safety_violations": 0
+   },
+   "node": "n5",
+   "url": "http://127.0.0.1:7505",
+   "chain_length": 36,
+   "chain_head": "9477eb35f454ebd9542ff5b9346ee9522b6443abaca17edabe6ab59415df6d80",
+   "genesis_hash": "74219b4e7e04b6e96150ca39496c525f7d0281b047cfc760ddfff3e133a79562",
+   "epochs": 1,
+   "state_machine": {
+    "noop": 36,
+    "accepted:seal_right_grid": 1,
+    "accepted:commit_left_grid": 35
+   },
+   "started_at": 1797188201.8678143,
+   "now": 1797188215.3935797,
+   "timing": {
+    "heartbeat_ms": 50,
+    "election_min_ms": 300,
+    "election_max_ms": 600,
+    "rpc_timeout_ms": 250
+   },
+   "admin": false,
+   "last_audit": null
+  }
+ },
+ "host": {
+  "hostname": "etzalon-B560M-HDV-M-2",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "cpus": 12,
+  "machine": "x86_64",
+  "git_commit": "3aec0e82ffa7d7bf854fd047bdae54e1c9110cba+cpu-sampler",
+  "aiohttp": "3.14.5",
+  "cryptography": "51.0.1",
+  "cpu_model": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+  "loadavg_at_start": [
+   "1.42",
+   "3.28",
+   "3.17"
+  ]
+ },
+ "trials_raw": [
+  {
+   "trial": 0,
+   "nodes": 5,
+   "killed": "n5",
+   "old_term": 1,
+   "new_leader": "n3",
+   "new_term": 2,
+   "term_gap": 1,
+   "t_kill": 1797188158.1063309,
+   "new_leader_role_since": 1797188158.41707,
+   "t_leader_seen": 1797188158.4220874,
+   "t_commit_ok": 1797188158.4281323,
+   "time_to_leader_ms": 310.73904037475586,
+   "time_to_leader_seen_ms": 315.75655937194824,
+   "time_to_commit_ms": 321.80142402648926,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 4,
+    "seq": 1,
+    "error": null,
+    "attempts": 28,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.858176078293654
+  },
+  {
+   "trial": 1,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 2,
+   "new_leader": "n1",
+   "new_term": 3,
+   "term_gap": 1,
+   "t_kill": 1797188160.0031404,
+   "new_leader_role_since": 1797188160.351896,
+   "t_leader_seen": 1797188160.3586526,
+   "t_commit_ok": 1797188160.3780499,
+   "time_to_leader_ms": 348.7555980682373,
+   "time_to_leader_seen_ms": 355.5121421813965,
+   "time_to_commit_ms": 374.9094009399414,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 6,
+    "seq": 2,
+    "error": null,
+    "attempts": 32,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.6909933199773466
+  },
+  {
+   "trial": 2,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 3,
+   "new_leader": "n3",
+   "new_term": 4,
+   "term_gap": 1,
+   "t_kill": 1797188161.8550417,
+   "new_leader_role_since": 1797188162.1303864,
+   "t_leader_seen": 1797188162.135063,
+   "t_commit_ok": 1797188162.1407466,
+   "time_to_leader_ms": 275.3446102142334,
+   "time_to_leader_seen_ms": 280.02119064331055,
+   "time_to_commit_ms": 285.7048511505127,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 8,
+    "seq": 3,
+    "error": null,
+    "attempts": 27,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5925566101339141
+  },
+  {
+   "trial": 3,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 4,
+   "new_leader": "n2",
+   "new_term": 5,
+   "term_gap": 1,
+   "t_kill": 1797188163.3615577,
+   "new_leader_role_since": 1797188163.725659,
+   "t_leader_seen": 1797188163.7314165,
+   "t_commit_ok": 1797188163.734773,
+   "time_to_leader_ms": 364.1011714935303,
+   "time_to_leader_seen_ms": 369.8587417602539,
+   "time_to_commit_ms": 373.2151985168457,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 10,
+    "seq": 4,
+    "error": null,
+    "attempts": 35,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5031498262914477
+  },
+  {
+   "trial": 4,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 5,
+   "new_leader": "n3",
+   "new_term": 6,
+   "term_gap": 1,
+   "t_kill": 1797188164.98562,
+   "new_leader_role_since": 1797188165.333227,
+   "t_leader_seen": 1797188165.3360794,
+   "t_commit_ok": 1797188165.3484395,
+   "time_to_leader_ms": 347.606897354126,
+   "time_to_leader_seen_ms": 350.45933723449707,
+   "time_to_commit_ms": 362.8194332122803,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 12,
+    "seq": 5,
+    "error": null,
+    "attempts": 34,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.553020103246454
+  },
+  {
+   "trial": 5,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 6,
+   "new_leader": "n2",
+   "new_term": 7,
+   "term_gap": 1,
+   "t_kill": 1797188166.7425828,
+   "new_leader_role_since": 1797188167.0504553,
+   "t_leader_seen": 1797188167.0570235,
+   "t_commit_ok": 1797188167.0592954,
+   "time_to_leader_ms": 307.8725337982178,
+   "time_to_leader_seen_ms": 314.4407272338867,
+   "time_to_commit_ms": 316.7126178741455,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 14,
+    "seq": 6,
+    "error": null,
+    "attempts": 29,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.3902212017813088
+  },
+  {
+   "trial": 6,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 7,
+   "new_leader": "n4",
+   "new_term": 8,
+   "term_gap": 1,
+   "t_kill": 1797188168.6568305,
+   "new_leader_role_since": 1797188169.0143456,
+   "t_leader_seen": 1797188169.020136,
+   "t_commit_ok": 1797188169.0207837,
+   "time_to_leader_ms": 357.5150966644287,
+   "time_to_leader_seen_ms": 363.30556869506836,
+   "time_to_commit_ms": 363.9531135559082,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 16,
+    "seq": 7,
+    "error": null,
+    "attempts": 31,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5545599714514318
+  },
+  {
+   "trial": 7,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 8,
+   "new_leader": "n1",
+   "new_term": 9,
+   "term_gap": 1,
+   "t_kill": 1797188169.939085,
+   "new_leader_role_since": 1797188170.3296998,
+   "t_leader_seen": 1797188170.3335109,
+   "t_commit_ok": 1797188170.3404186,
+   "time_to_leader_ms": 390.61474800109863,
+   "time_to_leader_seen_ms": 394.4258689880371,
+   "time_to_commit_ms": 401.3335704803467,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 18,
+    "seq": 8,
+    "error": null,
+    "attempts": 33,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.6805005355788554
+  },
+  {
+   "trial": 8,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 9,
+   "new_leader": "n3",
+   "new_term": 10,
+   "term_gap": 1,
+   "t_kill": 1797188171.5245156,
+   "new_leader_role_since": 1797188171.8337226,
+   "t_leader_seen": 1797188171.8371022,
+   "t_commit_ok": 1797188171.8430345,
+   "time_to_leader_ms": 309.2069625854492,
+   "time_to_leader_seen_ms": 312.58654594421387,
+   "time_to_commit_ms": 318.51887702941895,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 20,
+    "seq": 9,
+    "error": null,
+    "attempts": 30,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.6408363467274105
+  },
+  {
+   "trial": 9,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 10,
+   "new_leader": "n4",
+   "new_term": 11,
+   "term_gap": 1,
+   "t_kill": 1797188173.0105684,
+   "new_leader_role_since": 1797188173.3579285,
+   "t_leader_seen": 1797188173.3625193,
+   "t_commit_ok": 1797188173.3633683,
+   "time_to_leader_ms": 347.36013412475586,
+   "time_to_leader_seen_ms": 351.95088386535645,
+   "time_to_commit_ms": 352.7998924255371,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 22,
+    "seq": 10,
+    "error": null,
+    "attempts": 33,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4885046450463115
+  },
+  {
+   "trial": 10,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 11,
+   "new_leader": "n2",
+   "new_term": 12,
+   "term_gap": 1,
+   "t_kill": 1797188174.635451,
+   "new_leader_role_since": 1797188174.935546,
+   "t_leader_seen": 1797188174.9402285,
+   "t_commit_ok": 1797188174.9425886,
+   "time_to_leader_ms": 300.0948429107666,
+   "time_to_leader_seen_ms": 304.7773838043213,
+   "time_to_commit_ms": 307.13748931884766,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 24,
+    "seq": 11,
+    "error": null,
+    "attempts": 28,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4703512514103827
+  },
+  {
+   "trial": 11,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 12,
+   "new_leader": "n5",
+   "new_term": 13,
+   "term_gap": 1,
+   "t_kill": 1797188176.2606044,
+   "new_leader_role_since": 1797188176.6730328,
+   "t_leader_seen": 1797188176.6789153,
+   "t_commit_ok": 1797188176.6882446,
+   "time_to_leader_ms": 412.4283790588379,
+   "time_to_leader_seen_ms": 418.31088066101074,
+   "time_to_commit_ms": 427.6401996612549,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 26,
+    "seq": 12,
+    "error": null,
+    "attempts": 36,
+    "via": "n5",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5524526757113708
+  },
+  {
+   "trial": 12,
+   "nodes": 5,
+   "killed": "n5",
+   "old_term": 13,
+   "new_leader": "n4",
+   "new_term": 14,
+   "term_gap": 1,
+   "t_kill": 1797188177.5086854,
+   "new_leader_role_since": 1797188177.8316257,
+   "t_leader_seen": 1797188177.8353033,
+   "t_commit_ok": 1797188177.846372,
+   "time_to_leader_ms": 322.9403495788574,
+   "time_to_leader_seen_ms": 326.617956161499,
+   "time_to_commit_ms": 337.68653869628906,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 28,
+    "seq": 13,
+    "error": null,
+    "attempts": 32,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4798017312071307
+  },
+  {
+   "trial": 13,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 14,
+   "new_leader": "n2",
+   "new_term": 16,
+   "term_gap": 2,
+   "t_kill": 1797188179.5066164,
+   "new_leader_role_since": 1797188180.3683364,
+   "t_leader_seen": 1797188180.370949,
+   "t_commit_ok": 1797188180.3860734,
+   "time_to_leader_ms": 861.720085144043,
+   "time_to_leader_seen_ms": 864.3326759338379,
+   "time_to_commit_ms": 879.4569969177246,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 30,
+    "seq": 14,
+    "error": null,
+    "attempts": 80,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.46368519557334165
+  },
+  {
+   "trial": 14,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 16,
+   "new_leader": "n5",
+   "new_term": 17,
+   "term_gap": 1,
+   "t_kill": 1797188181.2815452,
+   "new_leader_role_since": 1797188181.5983124,
+   "t_leader_seen": 1797188181.6036537,
+   "t_commit_ok": 1797188181.612402,
+   "time_to_leader_ms": 316.76721572875977,
+   "time_to_leader_seen_ms": 322.10850715637207,
+   "time_to_commit_ms": 330.8568000793457,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 32,
+    "seq": 15,
+    "error": null,
+    "attempts": 31,
+    "via": "n5",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5284794963850566
+  },
+  {
+   "trial": 15,
+   "nodes": 5,
+   "killed": "n5",
+   "old_term": 17,
+   "new_leader": "n2",
+   "new_term": 18,
+   "term_gap": 1,
+   "t_kill": 1797188183.1624753,
+   "new_leader_role_since": 1797188183.5090184,
+   "t_leader_seen": 1797188183.5111513,
+   "t_commit_ok": 1797188183.5284498,
+   "time_to_leader_ms": 346.5430736541748,
+   "time_to_leader_seen_ms": 348.6759662628174,
+   "time_to_commit_ms": 365.97442626953125,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 34,
+    "seq": 16,
+    "error": null,
+    "attempts": 31,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5974240583142091
+  },
+  {
+   "trial": 16,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 18,
+   "new_leader": "n1",
+   "new_term": 19,
+   "term_gap": 1,
+   "t_kill": 1797188184.517568,
+   "new_leader_role_since": 1797188184.8941953,
+   "t_leader_seen": 1797188184.8962967,
+   "t_commit_ok": 1797188184.905492,
+   "time_to_leader_ms": 376.62720680236816,
+   "time_to_leader_seen_ms": 378.72862815856934,
+   "time_to_commit_ms": 387.9239559173584,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 36,
+    "seq": 17,
+    "error": null,
+    "attempts": 33,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.866805782059638
+  },
+  {
+   "trial": 17,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 19,
+   "new_leader": "n4",
+   "new_term": 20,
+   "term_gap": 1,
+   "t_kill": 1797188186.0745733,
+   "new_leader_role_since": 1797188186.4821794,
+   "t_leader_seen": 1797188186.4833467,
+   "t_commit_ok": 1797188186.494342,
+   "time_to_leader_ms": 407.6061248779297,
+   "time_to_leader_seen_ms": 408.77342224121094,
+   "time_to_commit_ms": 419.7688102722168,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 38,
+    "seq": 18,
+    "error": null,
+    "attempts": 38,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.38493171288066497
+  },
+  {
+   "trial": 18,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 20,
+   "new_leader": "n1",
+   "new_term": 21,
+   "term_gap": 1,
+   "t_kill": 1797188187.9508126,
+   "new_leader_role_since": 1797188188.4121666,
+   "t_leader_seen": 1797188188.4135153,
+   "t_commit_ok": 1797188188.4220283,
+   "time_to_leader_ms": 461.35401725769043,
+   "time_to_leader_seen_ms": 462.70275115966797,
+   "time_to_commit_ms": 471.21572494506836,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 40,
+    "seq": 19,
+    "error": null,
+    "attempts": 43,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.43917934002739395
+  },
+  {
+   "trial": 19,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 21,
+   "new_leader": "n3",
+   "new_term": 22,
+   "term_gap": 1,
+   "t_kill": 1797188190.090987,
+   "new_leader_role_since": 1797188190.4767692,
+   "t_leader_seen": 1797188190.4786258,
+   "t_commit_ok": 1797188190.4856157,
+   "time_to_leader_ms": 385.78224182128906,
+   "time_to_leader_seen_ms": 387.63880729675293,
+   "time_to_commit_ms": 394.62876319885254,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 42,
+    "seq": 20,
+    "error": null,
+    "attempts": 37,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.46817615833793913
+  },
+  {
+   "trial": 20,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 22,
+   "new_leader": "n4",
+   "new_term": 23,
+   "term_gap": 1,
+   "t_kill": 1797188191.555983,
+   "new_leader_role_since": 1797188191.8438945,
+   "t_leader_seen": 1797188191.8472834,
+   "t_commit_ok": 1797188191.8522356,
+   "time_to_leader_ms": 287.91141510009766,
+   "time_to_leader_seen_ms": 291.30029678344727,
+   "time_to_commit_ms": 296.2524890899658,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 44,
+    "seq": 21,
+    "error": null,
+    "attempts": 28,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4483479712067975
+  },
+  {
+   "trial": 21,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 23,
+   "new_leader": "n1",
+   "new_term": 24,
+   "term_gap": 1,
+   "t_kill": 1797188192.6806498,
+   "new_leader_role_since": 1797188193.0196707,
+   "t_leader_seen": 1797188193.0209198,
+   "t_commit_ok": 1797188193.034849,
+   "time_to_leader_ms": 339.0209674835205,
+   "time_to_leader_seen_ms": 340.2700424194336,
+   "time_to_commit_ms": 354.1991710662842,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 46,
+    "seq": 22,
+    "error": null,
+    "attempts": 31,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5123262497086725
+  },
+  {
+   "trial": 22,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 24,
+   "new_leader": "n5",
+   "new_term": 25,
+   "term_gap": 1,
+   "t_kill": 1797188194.2348897,
+   "new_leader_role_since": 1797188194.56448,
+   "t_leader_seen": 1797188194.5665045,
+   "t_commit_ok": 1797188194.5741384,
+   "time_to_leader_ms": 329.5903205871582,
+   "time_to_leader_seen_ms": 331.61473274230957,
+   "time_to_commit_ms": 339.2486572265625,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 48,
+    "seq": 23,
+    "error": null,
+    "attempts": 29,
+    "via": "n5",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.7211089606458567
+  },
+  {
+   "trial": 23,
+   "nodes": 5,
+   "killed": "n5",
+   "old_term": 25,
+   "new_leader": "n3",
+   "new_term": 26,
+   "term_gap": 1,
+   "t_kill": 1797188196.0615673,
+   "new_leader_role_since": 1797188196.361778,
+   "t_leader_seen": 1797188196.3651314,
+   "t_commit_ok": 1797188196.3728888,
+   "time_to_leader_ms": 300.21071434020996,
+   "time_to_leader_seen_ms": 303.56407165527344,
+   "time_to_commit_ms": 311.321496963501,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 50,
+    "seq": 24,
+    "error": null,
+    "attempts": 28,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.6276557140548146
+  },
+  {
+   "trial": 24,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 26,
+   "new_leader": "n4",
+   "new_term": 27,
+   "term_gap": 1,
+   "t_kill": 1797188197.9576814,
+   "new_leader_role_since": 1797188198.2457478,
+   "t_leader_seen": 1797188198.2486222,
+   "t_commit_ok": 1797188198.2561975,
+   "time_to_leader_ms": 288.0663871765137,
+   "time_to_leader_seen_ms": 290.9407615661621,
+   "time_to_commit_ms": 298.51603507995605,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 52,
+    "seq": 25,
+    "error": null,
+    "attempts": 28,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.48307824401346244
+  },
+  {
+   "trial": 25,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 27,
+   "new_leader": "n5",
+   "new_term": 28,
+   "term_gap": 1,
+   "t_kill": 1797188199.439198,
+   "new_leader_role_since": 1797188199.8167894,
+   "t_leader_seen": 1797188199.8226812,
+   "t_commit_ok": 1797188199.8276975,
+   "time_to_leader_ms": 377.5913715362549,
+   "time_to_leader_seen_ms": 383.4831714630127,
+   "time_to_commit_ms": 388.49949836730957,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 54,
+    "seq": 26,
+    "error": null,
+    "attempts": 36,
+    "via": "n5",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.37925281980543746
+  },
+  {
+   "trial": 26,
+   "nodes": 5,
+   "killed": "n5",
+   "old_term": 28,
+   "new_leader": "n4",
+   "new_term": 29,
+   "term_gap": 1,
+   "t_kill": 1797188201.2335835,
+   "new_leader_role_since": 1797188201.6926665,
+   "t_leader_seen": 1797188201.698061,
+   "t_commit_ok": 1797188201.7041917,
+   "time_to_leader_ms": 459.08308029174805,
+   "time_to_leader_seen_ms": 464.4775390625,
+   "time_to_commit_ms": 470.6082344055176,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 56,
+    "seq": 27,
+    "error": null,
+    "attempts": 44,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.5430495900025132
+  },
+  {
+   "trial": 27,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 29,
+   "new_leader": "n2",
+   "new_term": 30,
+   "term_gap": 1,
+   "t_kill": 1797188203.2661812,
+   "new_leader_role_since": 1797188203.639356,
+   "t_leader_seen": 1797188203.6429942,
+   "t_commit_ok": 1797188203.6492696,
+   "time_to_leader_ms": 373.17466735839844,
+   "time_to_leader_seen_ms": 376.8129348754883,
+   "time_to_commit_ms": 383.0883502960205,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 58,
+    "seq": 28,
+    "error": null,
+    "attempts": 36,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4149442740141622
+  },
+  {
+   "trial": 28,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 30,
+   "new_leader": "n1",
+   "new_term": 31,
+   "term_gap": 1,
+   "t_kill": 1797188205.1918564,
+   "new_leader_role_since": 1797188205.5830328,
+   "t_leader_seen": 1797188205.5883813,
+   "t_commit_ok": 1797188205.5954797,
+   "time_to_leader_ms": 391.1764621734619,
+   "time_to_leader_seen_ms": 396.52490615844727,
+   "time_to_commit_ms": 403.6233425140381,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 60,
+    "seq": 29,
+    "error": null,
+    "attempts": 35,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.6724170545833814
+  },
+  {
+   "trial": 29,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 31,
+   "new_leader": "n2",
+   "new_term": 32,
+   "term_gap": 1,
+   "t_kill": 1797188206.7350144,
+   "new_leader_role_since": 1797188207.1168988,
+   "t_leader_seen": 1797188207.120643,
+   "t_commit_ok": 1797188207.1279893,
+   "time_to_leader_ms": 381.8843364715576,
+   "time_to_leader_seen_ms": 385.62846183776855,
+   "time_to_commit_ms": 392.974853515625,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 62,
+    "seq": 30,
+    "error": null,
+    "attempts": 34,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.6536269147427654
+  },
+  {
+   "trial": 30,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 32,
+   "new_leader": "n4",
+   "new_term": 33,
+   "term_gap": 1,
+   "t_kill": 1797188208.7807639,
+   "new_leader_role_since": 1797188209.1538532,
+   "t_leader_seen": 1797188209.1591504,
+   "t_commit_ok": 1797188209.1740127,
+   "time_to_leader_ms": 373.0893135070801,
+   "time_to_leader_seen_ms": 378.3864974975586,
+   "time_to_commit_ms": 393.2487964630127,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 64,
+    "seq": 31,
+    "error": null,
+    "attempts": 31,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.7555668498235543
+  },
+  {
+   "trial": 31,
+   "nodes": 5,
+   "killed": "n4",
+   "old_term": 33,
+   "new_leader": "n1",
+   "new_term": 34,
+   "term_gap": 1,
+   "t_kill": 1797188210.5909934,
+   "new_leader_role_since": 1797188210.9304655,
+   "t_leader_seen": 1797188210.933638,
+   "t_commit_ok": 1797188210.9435997,
+   "time_to_leader_ms": 339.47205543518066,
+   "time_to_leader_seen_ms": 342.64469146728516,
+   "time_to_commit_ms": 352.60629653930664,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 66,
+    "seq": 32,
+    "error": null,
+    "attempts": 33,
+    "via": "n1",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4764263609273437
+  },
+  {
+   "trial": 32,
+   "nodes": 5,
+   "killed": "n1",
+   "old_term": 34,
+   "new_leader": "n2",
+   "new_term": 35,
+   "term_gap": 1,
+   "t_kill": 1797188211.8475502,
+   "new_leader_role_since": 1797188212.1668077,
+   "t_leader_seen": 1797188212.172201,
+   "t_commit_ok": 1797188212.1771946,
+   "time_to_leader_ms": 319.2574977874756,
+   "time_to_leader_seen_ms": 324.65076446533203,
+   "time_to_commit_ms": 329.64444160461426,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 68,
+    "seq": 33,
+    "error": null,
+    "attempts": 30,
+    "via": "n2",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.41128509785837764
+  },
+  {
+   "trial": 33,
+   "nodes": 5,
+   "killed": "n2",
+   "old_term": 35,
+   "new_leader": "n3",
+   "new_term": 36,
+   "term_gap": 1,
+   "t_kill": 1797188213.2866235,
+   "new_leader_role_since": 1797188213.6739395,
+   "t_leader_seen": 1797188213.677023,
+   "t_commit_ok": 1797188213.6793416,
+   "time_to_leader_ms": 387.3159885406494,
+   "time_to_leader_seen_ms": 390.3994560241699,
+   "time_to_commit_ms": 392.7180767059326,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 70,
+    "seq": 34,
+    "error": null,
+    "attempts": 36,
+    "via": "n3",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.49141427039931534
+  },
+  {
+   "trial": 34,
+   "nodes": 5,
+   "killed": "n3",
+   "old_term": 36,
+   "new_leader": "n4",
+   "new_term": 37,
+   "term_gap": 1,
+   "t_kill": 1797188214.7585313,
+   "new_leader_role_since": 1797188215.1757529,
+   "t_leader_seen": 1797188215.1771667,
+   "t_commit_ok": 1797188215.1873088,
+   "time_to_leader_ms": 417.2215461730957,
+   "time_to_leader_seen_ms": 418.63536834716797,
+   "time_to_commit_ms": 428.77745628356934,
+   "commit_result": {
+    "ok": true,
+    "status": 200,
+    "index": 72,
+    "seq": 35,
+    "error": null,
+    "attempts": 40,
+    "via": "n4",
+    "duplicate": null
+   },
+   "other_cores_mean_around_failover": 0.4913248050239194
+  }
+ ],
+ "host_cpu_during_run": {
+  "enabled": true,
+  "period_s": 1.0,
+  "n": 58,
+  "other_cores_mean": 0.5542934893517177,
+  "other_cores_max": 1.042195856568778,
+  "ledger_cores_mean": 0.2861482608055703
+ },
+ "host_cpu_samples": [
+  {
+   "t": 1797188157.4743292,
+   "ledger_cores": 1.146674799616353,
+   "other_cores": 1.0310437273861328,
+   "loadavg1": 2.5
+  },
+  {
+   "t": 1797188158.4957988,
+   "ledger_cores": 0.2545431308461508,
+   "other_cores": 0.6853084292011752,
+   "loadavg1": 2.5
+  },
+  {
+   "t": 1797188159.5090432,
+   "ledger_cores": 0.2171103395415132,
+   "other_cores": 0.6809369740165641,
+   "loadavg1": 2.5
+  },
+  {
+   "t": 1797188160.5217912,
+   "ledger_cores": 0.4344533141025026,
+   "other_cores": 0.7010496659381292,
+   "loadavg1": 2.37
+  },
+  {
+   "t": 1797188161.5339513,
+   "ledger_cores": 0.1975962604647806,
+   "other_cores": 0.661947472557015,
+   "loadavg1": 2.37
+  },
+  {
+   "t": 1797188162.5470252,
+   "ledger_cores": 0.3158736589952081,
+   "other_cores": 0.5231657477108134,
+   "loadavg1": 2.37
+  },
+  {
+   "t": 1797188163.5620377,
+   "ledger_cores": 0.1182242488470762,
+   "other_cores": 0.43348891243927945,
+   "loadavg1": 2.37
+  },
+  {
+   "t": 1797188164.5750716,
+   "ledger_cores": 0.30601141750806704,
+   "other_cores": 0.5527948187242502,
+   "loadavg1": 2.18
+  },
+  {
+   "t": 1797188165.5872722,
+   "ledger_cores": 0.33589898543097085,
+   "other_cores": 0.5532453877686578,
+   "loadavg1": 2.18
+  },
+  {
+   "t": 1797188166.599176,
+   "ledger_cores": 0.06917743307436462,
+   "other_cores": 0.39529961756779786,
+   "loadavg1": 2.18
+  },
+  {
+   "t": 1797188167.61178,
+   "ledger_cores": 0.3160145936367752,
+   "other_cores": 0.38514278599481977,
+   "loadavg1": 2.18
+  },
+  {
+   "t": 1797188168.6589105,
+   "ledger_cores": 0.07640386943131862,
+   "other_cores": 0.4488727329089969,
+   "loadavg1": 2.18
+  },
+  {
+   "t": 1797188169.7039278,
+   "ledger_cores": 0.48800880738677116,
+   "other_cores": 0.6602472099938668,
+   "loadavg1": 2.01
+  },
+  {
+   "t": 1797188170.7171214,
+   "ledger_cores": 0.5132281800073223,
+   "other_cores": 0.7007538611638439,
+   "loadavg1": 2.01
+  },
+  {
+   "t": 1797188171.7327178,
+   "ledger_cores": 0.14769432381837078,
+   "other_cores": 0.7187790425827377,
+   "loadavg1": 2.01
+  },
+  {
+   "t": 1797188172.7466943,
+   "ledger_cores": 0.3155928699204079,
+   "other_cores": 0.5029761364356501,
+   "loadavg1": 2.01
+  },
+  {
+   "t": 1797188173.759264,
+   "ledger_cores": 0.3061464117367951,
+   "other_cores": 0.474033153656973,
+   "loadavg1": 2.01
+  },
+  {
+   "t": 1797188174.7742991,
+   "ledger_cores": 0.08866821834408865,
+   "other_cores": 0.49260121302271476,
+   "loadavg1": 2.09
+  },
+  {
+   "t": 1797188175.7868412,
+   "ledger_cores": 0.2962795917009736,
+   "other_cores": 0.44441938755146043,
+   "loadavg1": 2.09
+  },
+  {
+   "t": 1797188176.8012633,
+   "ledger_cores": 0.44360997573444255,
+   "other_cores": 0.6604859638712811,
+   "loadavg1": 2.09
+  },
+  {
+   "t": 1797188177.817562,
+   "ledger_cores": 0.1869574047135479,
+   "other_cores": 0.3739148094270958,
+   "loadavg1": 2.09
+  },
+  {
+   "t": 1797188178.8298607,
+   "ledger_cores": 0.2568320714243511,
+   "other_cores": 0.40500442032301515,
+   "loadavg1": 2.09
+  },
+  {
+   "t": 1797188179.8464925,
+   "ledger_cores": 0.15738682857950478,
+   "other_cores": 0.4229771018074191,
+   "loadavg1": 1.92
+  },
+  {
+   "t": 1797188180.8587778,
+   "ledger_cores": 0.37538270972639387,
+   "other_cores": 0.5630740645895908,
+   "loadavg1": 1.92
+  },
+  {
+   "t": 1797188181.8711452,
+   "ledger_cores": 0.3457194497263658,
+   "other_cores": 0.4938849281805226,
+   "loadavg1": 1.92
+  },
+  {
+   "t": 1797188182.8842268,
+   "ledger_cores": 0.049356118537051,
+   "other_cores": 0.5034324090779201,
+   "loadavg1": 1.92
+  },
+  {
+   "t": 1797188183.896615,
+   "ledger_cores": 0.47411362803462725,
+   "other_cores": 0.6914157075504981,
+   "loadavg1": 1.92
+  },
+  {
+   "t": 1797188184.9137084,
+   "ledger_cores": 0.275297018716281,
+   "other_cores": 1.042195856568778,
+   "loadavg1": 1.85
+  },
+  {
+   "t": 1797188185.9274623,
+   "ledger_cores": 0.23674720631082052,
+   "other_cores": 0.41430761104393593,
+   "loadavg1": 1.85
+  },
+  {
+   "t": 1797188186.939925,
+   "ledger_cores": 0.3950620163526601,
+   "other_cores": 0.355555814717394,
+   "loadavg1": 1.85
+  },
+  {
+   "t": 1797188187.9535713,
+   "ledger_cores": 0.06905798867725933,
+   "other_cores": 0.5130022016024979,
+   "loadavg1": 1.85
+  },
+  {
+   "t": 1797188188.9662817,
+   "ledger_cores": 0.3949799767051784,
+   "other_cores": 0.36535647845229,
+   "loadavg1": 1.85
+  },
+  {
+   "t": 1797188189.9799385,
+   "ledger_cores": 0.05919173438186556,
+   "other_cores": 0.4439380078639918,
+   "loadavg1": 1.7
+  },
+  {
+   "t": 1797188190.9953678,
+   "ledger_cores": 0.3348417299920828,
+   "other_cores": 0.49241430881188647,
+   "loadavg1": 1.7
+  },
+  {
+   "t": 1797188192.009509,
+   "ledger_cores": 0.2958158294646648,
+   "other_cores": 0.40428163360170855,
+   "loadavg1": 1.7
+  },
+  {
+   "t": 1797188193.0250285,
+   "ledger_cores": 0.21663744520546033,
+   "other_cores": 0.6203708658156364,
+   "loadavg1": 1.7
+  },
+  {
+   "t": 1797188194.0511987,
+   "ledger_cores": 0.28260557234951694,
+   "other_cores": 0.7016414210056973,
+   "loadavg1": 1.7
+  },
+  {
+   "t": 1797188195.0639043,
+   "ledger_cores": 0.39497413348587534,
+   "other_cores": 0.7405765002860163,
+   "loadavg1": 1.8
+  },
+  {
+   "t": 1797188196.0825286,
+   "ledger_cores": 0.06872021754779892,
+   "other_cores": 0.500675870705392,
+   "loadavg1": 1.8
+  },
+  {
+   "t": 1797188197.0954523,
+   "ledger_cores": 0.3356661879982031,
+   "other_cores": 0.6417147711730352,
+   "loadavg1": 1.8
+  },
+  {
+   "t": 1797188198.1101475,
+   "ledger_cores": 0.06898564174723004,
+   "other_cores": 0.5124647672651373,
+   "loadavg1": 1.8
+  },
+  {
+   "t": 1797188199.1269033,
+   "ledger_cores": 0.33439588608251014,
+   "other_cores": 0.2950551936022148,
+   "loadavg1": 1.8
+  },
+  {
+   "t": 1797188200.1410437,
+   "ledger_cores": 0.3549833203470588,
+   "other_cores": 0.4634504460086601,
+   "loadavg1": 1.74
+  },
+  {
+   "t": 1797188201.1533947,
+   "ledger_cores": 0.12841148990030976,
+   "other_cores": 0.7803467463172671,
+   "loadavg1": 1.74
+  },
+  {
+   "t": 1797188202.167357,
+   "ledger_cores": 0.345204360615212,
+   "other_cores": 0.30575243368775923,
+   "loadavg1": 1.74
+  },
+  {
+   "t": 1797188203.1795232,
+   "ledger_cores": 0.08891302396564307,
+   "other_cores": 0.44456511982821534,
+   "loadavg1": 1.74
+  },
+  {
+   "t": 1797188204.1916478,
+   "ledger_cores": 0.32604290078470766,
+   "other_cores": 0.385323428200109,
+   "loadavg1": 1.74
+  },
+  {
+   "t": 1797188205.2081084,
+   "ledger_cores": 0.0590297569864343,
+   "other_cores": 0.7083570838372116,
+   "loadavg1": 1.68
+  },
+  {
+   "t": 1797188206.229331,
+   "ledger_cores": 0.5385574829711587,
+   "other_cores": 0.6364770253295512,
+   "loadavg1": 1.68
+  },
+  {
+   "t": 1797188207.2430944,
+   "ledger_cores": 0.38471022591298826,
+   "other_cores": 0.6707768041559795,
+   "loadavg1": 1.68
+  },
+  {
+   "t": 1797188208.2557032,
+   "ledger_cores": 0.16788205638684436,
+   "other_cores": 0.7505315462000101,
+   "loadavg1": 1.68
+  },
+  {
+   "t": 1797188209.26806,
+   "ledger_cores": 0.46426365210407305,
+   "other_cores": 0.7606021534470985,
+   "loadavg1": 1.68
+  },
+  {
+   "t": 1797188210.2963161,
+   "ledger_cores": 0.22370999483913465,
+   "other_cores": 0.573864769369954,
+   "loadavg1": 1.54
+  },
+  {
+   "t": 1797188211.3253665,
+   "ledger_cores": 0.3789879524847334,
+   "other_cores": 0.3789879524847334,
+   "loadavg1": 1.54
+  },
+  {
+   "t": 1797188212.3397045,
+   "ledger_cores": 0.32529364503681607,
+   "other_cores": 0.4435822432320219,
+   "loadavg1": 1.54
+  },
+  {
+   "t": 1797188213.3550005,
+   "ledger_cores": 0.09849373675960989,
+   "other_cores": 0.6599080362893862,
+   "loadavg1": 1.54
+  },
+  {
+   "t": 1797188214.3800514,
+   "ledger_cores": 0.3707525316765378,
+   "other_cores": 0.3707525316765378,
+   "loadavg1": 1.54
+  },
+  {
+   "t": 1797188215.393192,
+   "ledger_cores": 0.34542577004831504,
+   "other_cores": 0.611897078371301,
+   "loadavg1": 1.42
+  }
+ ]
+}
