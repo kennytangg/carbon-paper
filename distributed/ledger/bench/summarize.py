@@ -249,6 +249,10 @@ def l3():
             "audit_online_refused_by_state_machine": rec["audit_online"]["reference"].get("refused_by_state_machine"),
             "audit_online_wall_ms": r(rec["audit_online_wall_ms"], 1),
             "audit_offline_ok": rec["audit_offline"]["ok"], "audit_offline_findings": rec["audit_offline"]["n_findings"],
+            "majority_down_survivor_commit_index_values": {
+                k: sorted({row["commit"][k] for row in rec["majority_down_trace"] if row["commit"][k] is not None})
+                for k in rec["majority_down_trace"][0]["commit"]},
+            "majority_down_samples": len(rec["majority_down_trace"]),
         }
     return out
 
