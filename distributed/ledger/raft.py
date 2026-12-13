@@ -108,7 +108,8 @@ class RaftNode:
         self.role = FOLLOWER
         self.leader_id: Optional[str] = None
         self.role_since = time.time()
-        self.last_heartbeat: Optional[float] = None     # wall clock of last accepted AppendEntries
+        # wall clock of the last AppendEntries this node accepted (follower) or got answered (leader)
+        self.last_heartbeat: Optional[float] = None
         self.next_index: Dict[str, int] = {}
         self.match_index: Dict[str, int] = {}
         self.last_ack: Dict[str, float] = {}             # monotonic send time of the last answered RPC
@@ -374,6 +375,7 @@ class RaftNode:
                 await self._persist_meta()
                 return
             self.last_ack[peer] = sent
+            self.last_heartbeat = time.time()   # leader: last time a follower answered AppendEntries
             if resp.get("success"):
                 m = int(resp["match_index"])
                 self.next_index[peer] = m + 1
