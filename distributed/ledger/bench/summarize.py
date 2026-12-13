@@ -127,6 +127,9 @@ def l2(dirname):
             "time_to_commit_ms": compact(rec["time_to_commit_ms"], 1),
             "commits_failed": rec["commits_failed"], "term_gap_counts": rec["term_gap_counts"],
             "leader_times_inside_timeout_range": within,
+            "above_range": sum(1 for t in trials if t["time_to_leader_ms"] > rec["timing"]["election_max_ms"]),
+            "above_range_with_split_vote": sum(1 for t in trials if t["time_to_leader_ms"] > rec["timing"]["election_max_ms"] and t["term_gap"] > 1),
+            "below_range": sum(1 for t in trials if t["time_to_leader_ms"] < rec["timing"]["election_min_ms"]),
             "_raw_leader": [t["time_to_leader_ms"] for t in trials],
             "_raw_commit": [t["time_to_commit_ms"] for t in trials if t["time_to_commit_ms"] is not None],
         }
@@ -150,16 +153,23 @@ def fig_l2(l2s):
         ax.axvspan(lo, hi, color=BAND, alpha=0.6, lw=0)
         ax.text((lo + hi) / 2, 0.98, f"election timeout\n{lo} to {hi} ms", transform=ax.get_xaxis_transform(),
                 ha="center", va="top", fontsize=7, color=INK2)
+        ymax = 0
         for (key, v), col in zip(sorted(data.items()), (BLUE, ORANGE)):
-            ax.hist(v["_raw_leader"], bins=bins, histtype="step", lw=2, color=col,
-                    label=f"{key[0]} = {key[1:]}  (n = {v['trials']}, median {v['time_to_leader_ms']['p50']:.0f} ms)")
+            cnt, _, _ = ax.hist(v["_raw_leader"], bins=bins, histtype="step", lw=2, color=col,
+                                label=f"{key[0]} = {key[1:]}  (n = {v['trials']}, median {v['time_to_leader_ms']['p50']:.0f} ms)")
+            ymax = max(ymax, max(cnt))
+        ax.set_ylim(0, ymax * 1.45)
+        above = sum(v["above_range"] for v in data.values())
+        above_split = sum(v["above_range_with_split_vote"] for v in data.values())
+        ax.text(0.98, 0.52, f"{above_split} of the {above} trials above the range\nhad a split vote (term +2 or +3)",
+                transform=ax.transAxes, ha="right", va="top", fontsize=7, color=INK2)
         ax.spines[["top", "right"]].set_visible(False)
         ax.spines[["left", "bottom"]].set_color(INK2)
         ax.tick_params(colors=INK2, labelsize=8)
         ax.set_xlabel("SIGKILL of leader to new leader elected (ms)", color=INK2, fontsize=8)
         ax.set_ylabel("trials", color=INK2, fontsize=8)
         ax.set_title(f"Failover, heartbeat {tm['heartbeat_ms']} ms", fontsize=9, color=INK, loc="left")
-        ax.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.8), labelcolor=INK)
+        ax.legend(frameon=False, fontsize=7, loc="upper right", bbox_to_anchor=(1.0, 0.78), labelcolor=INK)
         ax.set_xlim(0, top)
     fig.tight_layout()
     FIG.mkdir(parents=True, exist_ok=True)

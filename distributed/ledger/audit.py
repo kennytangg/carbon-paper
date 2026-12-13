@@ -205,7 +205,8 @@ async def analyze(genesis: Dict[str, Any], views: Dict[str, Dict[str, Any]],
         for lo in range(1, upto + 1, PAGE):
             records.update(await fetch_records(ref_rid, list(range(lo, min(upto, lo + PAGE - 1) + 1))))
         for i in reps[ref_rid].get("divergent_indices", []):  # patch with the reference version
-            holder = next((rid for rid, v in live.items() if v["commit_index"] >= i and v["disk_hashes"][i - 1] == ref_hash.get(i)), None)
+            holder = next((rid for rid, v in live.items() if v["commit_index"] >= i and len(v["disk_hashes"]) >= i
+                           and v["disk_hashes"][i - 1] == ref_hash.get(i)), None)
             if holder:
                 records.update(await fetch_records(holder, [i]))
         sm = BlindStateMachine(genesis)
