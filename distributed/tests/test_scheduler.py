@@ -104,3 +104,13 @@ def test_ring_moves_only_the_dead_workers_buckets():
     after = {w: [k for _, ks in q.buckets for k in ks] for w, q in s.queues.items()}
     for w in after:
         assert set(before[w]) <= set(after[w]), "survivors keep their own buckets"
+
+
+def test_failed_attempt_is_retried_on_another_worker():
+    for policy in ("tile", "ring", "lpt", "affinity"):
+        by_key, order, workers, s = _setup(policy=policy)
+        w = workers[0]
+        k = s.take(w, 1)[0]
+        s.requeue_elsewhere(k, w)
+        holders = [x for x in workers if any(k in ks for _, ks in s.queues[x].buckets)]
+        assert holders and holders[0] != w and len(holders) == 1

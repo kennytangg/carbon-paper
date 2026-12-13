@@ -575,7 +575,7 @@ class Coordinator:
             job.state[key] = "pending"
             job.c["requeued_failed"] += 1
             if job.sched:
-                job.sched.requeue(key, wid)
+                job.sched.requeue_elsewhere(key, wid)
             self.events.publish("retry", job=job.id, key=key[:12], worker=wid, attempts=job.attempts[key])
             self._notify_work()
         return jresp({"status": "failed" if final else "requeued", "attempts": job.attempts[key]})

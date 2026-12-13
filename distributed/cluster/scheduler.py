@@ -197,6 +197,23 @@ class Scheduler:
         else:
             self._replace(self.bucket_of.get(key, "requeue"), [key], front=True)
 
+    def requeue_elsewhere(self, key: str, failed_on: str) -> None:
+        """A failed attempt goes to a different live worker when there is one.
+
+        A retry on the same process can fail again at once (the real backend's GDAL/HTTP layer caches the failed
+        read per process), so static and affinity placement send it to the failing worker's successor on the
+        surviving ring (tile, ring, affinity) or to the least loaded other worker (lpt).
+        """
+        others = [w for w in self.live if w != failed_on]
+        if self.policy == "queue" or not others:
+            self.requeue(key, failed_on)
+            return
+        if self.policy == "lpt":
+            w = min(others, key=lambda i: (self.queues[i].cost, i))
+        else:
+            w = Ring(others).owner(self.bucket_of.get(key, "requeue"))
+        self.queues[w].push_front("retry", [key], self.cost)
+
     def take(self, wid: str, n: int = 1) -> List[str]:
         out: List[str] = []
         if self.policy == "queue":
