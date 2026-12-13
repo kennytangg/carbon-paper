@@ -261,6 +261,32 @@ def main() -> None:
                       f"{fmt(r['throughput_tasks_per_s'], 2)} | {fmt(r['lambda_busy'], 3)} | {fmt(r['done_pc'], 0)} | "
                       f"{fmt(r['done_laptop'], 0)} | {fmt(r['failed'], 0)} |")
 
+    tvr = load("trace_vs_real.json")
+    if tvr:
+        g = defaultdict(list)
+        for t in tvr["trials"]:
+            g[(t["set"], t["workers"], t["policy"])].append(t["makespan_unscaled_s"])
+        real_rows = summary.get("e3_real", {}).get("rows", {})
+        rows = {}
+        for (name, w, p), v in g.items():
+            if name == "calibration":
+                real = ms([cal["job"]["makespan_s"]]) if cal else None
+            else:
+                real = real_rows.get(f"{p}|{w}", {}).get("makespan_s")
+            pred = ms(v)
+            rows[f"{name}|{p}|{w}"] = {"set": name, "workers": w, "policy": p, "trace_prediction_s": pred,
+                                       "real_s": real,
+                                       "ratio_trace_over_real": round(pred["mean"] / real["mean"], 3) if real and real.get("mean") else None}
+        summary["files"]["trace_vs_real"] = "trace_vs_real.json (TRACE replay of the real task sets, unscaled seconds)"
+        summary["trace_vs_real"] = rows
+        md.append("\n## Trace model against the real runs (same task sets, makespan in unscaled seconds)\n")
+        md.append("| task set | workers | policy | trace prediction (n=5) | real measured | trace / real |")
+        md.append("|---|---|---|---|---|---|")
+        for r in rows.values():
+            md.append(f"| {r['set']} | {r['workers']} | {r['policy']} | {fmt(r['trace_prediction_s'], 0)} | "
+                      f"{fmt(r['real_s'], 0) if r['real_s'] else 'n/a'} (n={r['real_s']['n'] if r['real_s'] else 0}) | "
+                      f"{r['ratio_trace_over_real']} |")
+
     comp = load("compose_run.json")
     if comp:
         ts = comp["trials"]
