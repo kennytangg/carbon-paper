@@ -1,0 +1,1272 @@
+{
+ "experiment": "e4_multinode_trace",
+ "workload": "trace",
+ "scale": 0.002,
+ "trace_model": "trace_model.json",
+ "multi_node": true,
+ "nodes": {
+  "coordinator": "home PC over Tailscale 100.65.63.83:8711",
+  "pc_workers": 4,
+  "laptop_workers": 4
+ },
+ "env_laptop": {
+  "host": "DESKTOP-90HQL2B",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "cpus": 16,
+  "time": "2026-12-14T01:31:50+0700",
+  "code_rev": "ba7b330"
+ },
+ "trials": [
+  {
+   "trial": 0,
+   "seed": 4000,
+   "policy": "affinity",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 29.6334,
+   "throughput_tasks_per_s": 69.2462,
+   "lambda_busy": 1.0492,
+   "scene_hit_rate": 0.8538,
+   "steal_events": 22,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 980,
+     "busy_s": 106.902,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1072,
+     "busy_s": 116.746,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 26.5949,
+     "done": 260,
+     "hits": 225,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 26.1781,
+     "done": 287,
+     "hits": 258,
+     "misses": 29,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 27.053,
+     "done": 211,
+     "hits": 164,
+     "misses": 47,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 27.0762,
+     "done": 222,
+     "hits": 188,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 29.1275,
+     "done": 279,
+     "hits": 239,
+     "misses": 40,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 29.1293,
+     "done": 327,
+     "hits": 273,
+     "misses": 54,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 29.1577,
+     "done": 258,
+     "hits": 219,
+     "misses": 39,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 29.3318,
+     "done": 208,
+     "hits": 186,
+     "misses": 22,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 22,
+    "stolen_tasks": 527,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 32.81
+  },
+  {
+   "trial": 0,
+   "seed": 4000,
+   "policy": "queue",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 31.6041,
+   "throughput_tasks_per_s": 64.9283,
+   "lambda_busy": 1.0552,
+   "scene_hit_rate": 0.5565,
+   "steal_events": 0,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 941,
+     "busy_s": 112.496,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1111,
+     "busy_s": 124.966,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 27.8863,
+     "done": 246,
+     "hits": 131,
+     "misses": 115,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 28.1417,
+     "done": 243,
+     "hits": 133,
+     "misses": 110,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 28.2949,
+     "done": 232,
+     "hits": 125,
+     "misses": 107,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 28.1729,
+     "done": 220,
+     "hits": 124,
+     "misses": 96,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 31.1612,
+     "done": 272,
+     "hits": 157,
+     "misses": 115,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 31.2483,
+     "done": 281,
+     "hits": 159,
+     "misses": 122,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 31.2342,
+     "done": 298,
+     "hits": 176,
+     "misses": 122,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 31.3224,
+     "done": 260,
+     "hits": 137,
+     "misses": 123,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 0,
+    "stolen_tasks": 0,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 36.42
+  },
+  {
+   "trial": 1,
+   "seed": 4001,
+   "policy": "affinity",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 28.0509,
+   "throughput_tasks_per_s": 73.1528,
+   "lambda_busy": 1.0685,
+   "scene_hit_rate": 0.8533,
+   "steal_events": 21,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 973,
+     "busy_s": 97.692,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1079,
+     "busy_s": 110.718,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 23.8514,
+     "done": 255,
+     "hits": 221,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 24.6743,
+     "done": 268,
+     "hits": 234,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 25.0778,
+     "done": 217,
+     "hits": 177,
+     "misses": 40,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 24.0886,
+     "done": 233,
+     "hits": 197,
+     "misses": 36,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 27.6737,
+     "done": 252,
+     "hits": 217,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 27.5852,
+     "done": 383,
+     "hits": 332,
+     "misses": 51,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 27.8345,
+     "done": 240,
+     "hits": 192,
+     "misses": 48,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 27.6241,
+     "done": 204,
+     "hits": 181,
+     "misses": 23,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 21,
+    "stolen_tasks": 561,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 32.24
+  },
+  {
+   "trial": 1,
+   "seed": 4001,
+   "policy": "queue",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 29.6974,
+   "throughput_tasks_per_s": 69.097,
+   "lambda_busy": 1.0527,
+   "scene_hit_rate": 0.5609,
+   "steal_events": 0,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 960,
+     "busy_s": 106.16,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1092,
+     "busy_s": 117.161,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 26.2124,
+     "done": 277,
+     "hits": 167,
+     "misses": 110,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 26.6737,
+     "done": 226,
+     "hits": 127,
+     "misses": 99,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 26.5329,
+     "done": 227,
+     "hits": 110,
+     "misses": 117,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 26.7413,
+     "done": 230,
+     "hits": 113,
+     "misses": 117,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 29.3867,
+     "done": 236,
+     "hits": 133,
+     "misses": 103,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 29.2948,
+     "done": 303,
+     "hits": 185,
+     "misses": 118,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 29.2585,
+     "done": 277,
+     "hits": 152,
+     "misses": 125,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 29.2212,
+     "done": 276,
+     "hits": 164,
+     "misses": 112,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 0,
+    "stolen_tasks": 0,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 33.51
+  },
+  {
+   "trial": 2,
+   "seed": 4002,
+   "policy": "affinity",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 28.2726,
+   "throughput_tasks_per_s": 72.579,
+   "lambda_busy": 1.0576,
+   "scene_hit_rate": 0.8548,
+   "steal_events": 17,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 1012,
+     "busy_s": 100.541,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1040,
+     "busy_s": 111.021,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 25.3096,
+     "done": 234,
+     "hits": 201,
+     "misses": 33,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 25.4297,
+     "done": 275,
+     "hits": 246,
+     "misses": 29,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 25.137,
+     "done": 222,
+     "hits": 175,
+     "misses": 47,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 24.6644,
+     "done": 281,
+     "hits": 247,
+     "misses": 34,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 27.6988,
+     "done": 268,
+     "hits": 229,
+     "misses": 39,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 27.6434,
+     "done": 310,
+     "hits": 253,
+     "misses": 57,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 27.9698,
+     "done": 252,
+     "hits": 217,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 27.7094,
+     "done": 210,
+     "hits": 186,
+     "misses": 24,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 17,
+    "stolen_tasks": 526,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 32.05
+  },
+  {
+   "trial": 2,
+   "seed": 4002,
+   "policy": "queue",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 30.8666,
+   "throughput_tasks_per_s": 66.4795,
+   "lambda_busy": 1.0629,
+   "scene_hit_rate": 0.5551,
+   "steal_events": 0,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 917,
+     "busy_s": 106.579,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1135,
+     "busy_s": 119.849,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 26.3785,
+     "done": 254,
+     "hits": 129,
+     "misses": 125,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 27.3481,
+     "done": 205,
+     "hits": 98,
+     "misses": 107,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 25.7489,
+     "done": 249,
+     "hits": 142,
+     "misses": 107,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 27.104,
+     "done": 209,
+     "hits": 99,
+     "misses": 110,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 30.0363,
+     "done": 281,
+     "hits": 170,
+     "misses": 111,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 29.865,
+     "done": 310,
+     "hits": 191,
+     "misses": 119,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 29.864,
+     "done": 246,
+     "hits": 136,
+     "misses": 110,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 30.0837,
+     "done": 298,
+     "hits": 174,
+     "misses": 124,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 0,
+    "stolen_tasks": 0,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 36.36
+  },
+  {
+   "trial": 3,
+   "seed": 4003,
+   "policy": "affinity",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 29.1696,
+   "throughput_tasks_per_s": 70.3472,
+   "lambda_busy": 1.0605,
+   "scene_hit_rate": 0.8543,
+   "steal_events": 17,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 1030,
+     "busy_s": 102.088,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1022,
+     "busy_s": 114.3,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 25.7052,
+     "done": 284,
+     "hits": 248,
+     "misses": 36,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 25.0874,
+     "done": 283,
+     "hits": 254,
+     "misses": 29,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 25.2442,
+     "done": 261,
+     "hits": 218,
+     "misses": 43,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 26.0517,
+     "done": 202,
+     "hits": 167,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 28.5038,
+     "done": 250,
+     "hits": 209,
+     "misses": 41,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 28.5225,
+     "done": 315,
+     "hits": 268,
+     "misses": 47,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 28.6852,
+     "done": 258,
+     "hits": 209,
+     "misses": 49,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 28.589,
+     "done": 199,
+     "hits": 180,
+     "misses": 19,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 17,
+    "stolen_tasks": 500,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 32.76
+  },
+  {
+   "trial": 3,
+   "seed": 4003,
+   "policy": "queue",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 30.7521,
+   "throughput_tasks_per_s": 66.7272,
+   "lambda_busy": 1.0577,
+   "scene_hit_rate": 0.5609,
+   "steal_events": 0,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 922,
+     "busy_s": 109.275,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1130,
+     "busy_s": 120.907,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 26.7543,
+     "done": 231,
+     "hits": 120,
+     "misses": 111,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 27.7175,
+     "done": 213,
+     "hits": 104,
+     "misses": 109,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 27.3946,
+     "done": 224,
+     "hits": 119,
+     "misses": 105,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 27.4089,
+     "done": 254,
+     "hits": 146,
+     "misses": 108,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 30.1682,
+     "done": 268,
+     "hits": 148,
+     "misses": 120,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 30.4325,
+     "done": 266,
+     "hits": 146,
+     "misses": 120,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 30.1228,
+     "done": 308,
+     "hits": 197,
+     "misses": 111,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 30.1833,
+     "done": 288,
+     "hits": 171,
+     "misses": 117,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 0,
+    "stolen_tasks": 0,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 34.31
+  },
+  {
+   "trial": 4,
+   "seed": 4004,
+   "policy": "affinity",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 28.2311,
+   "throughput_tasks_per_s": 72.6858,
+   "lambda_busy": 1.0691,
+   "scene_hit_rate": 0.8582,
+   "steal_events": 21,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 973,
+     "busy_s": 97.819,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1079,
+     "busy_s": 110.327,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 23.9347,
+     "done": 255,
+     "hits": 220,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 24.5352,
+     "done": 254,
+     "hits": 224,
+     "misses": 30,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 24.6644,
+     "done": 245,
+     "hits": 197,
+     "misses": 48,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 24.6846,
+     "done": 219,
+     "hits": 184,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 27.5541,
+     "done": 256,
+     "hits": 221,
+     "misses": 35,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 27.4117,
+     "done": 370,
+     "hits": 322,
+     "misses": 48,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 27.8164,
+     "done": 248,
+     "hits": 208,
+     "misses": 40,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 27.5448,
+     "done": 205,
+     "hits": 185,
+     "misses": 20,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 21,
+    "stolen_tasks": 536,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 31.73
+  },
+  {
+   "trial": 4,
+   "seed": 4004,
+   "policy": "queue",
+   "n_tasks": 2052,
+   "auth_enforced": true,
+   "makespan_s": 29.9147,
+   "throughput_tasks_per_s": 68.5951,
+   "lambda_busy": 1.0677,
+   "scene_hit_rate": 0.5697,
+   "steal_events": 0,
+   "done": 2052,
+   "failed": 0,
+   "by_node": {
+    "laptop": {
+     "workers": 4,
+     "done": 861,
+     "busy_s": 103.807,
+     "hosts": [
+      "DESKTOP-90HQL2B"
+     ]
+    },
+    "pc": {
+     "workers": 4,
+     "done": 1191,
+     "busy_s": 118.19,
+     "hosts": [
+      "etzalon-B560M-HDV-M-2"
+     ]
+    }
+   },
+   "per_worker": {
+    "lap00": {
+     "busy_s": 26.3151,
+     "done": 197,
+     "hits": 105,
+     "misses": 92,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap01": {
+     "busy_s": 26.0724,
+     "done": 220,
+     "hits": 111,
+     "misses": 109,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap02": {
+     "busy_s": 25.2504,
+     "done": 226,
+     "hits": 118,
+     "misses": 108,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "lap03": {
+     "busy_s": 26.1694,
+     "done": 218,
+     "hits": 109,
+     "misses": 109,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc00": {
+     "busy_s": 29.5884,
+     "done": 324,
+     "hits": 202,
+     "misses": 122,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc01": {
+     "busy_s": 29.6272,
+     "done": 281,
+     "hits": 171,
+     "misses": 110,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc02": {
+     "busy_s": 29.5128,
+     "done": 268,
+     "hits": 148,
+     "misses": 120,
+     "duplicates": 0,
+     "failures": 0
+    },
+    "pc03": {
+     "busy_s": 29.462,
+     "done": 318,
+     "hits": 205,
+     "misses": 113,
+     "duplicates": 0,
+     "failures": 0
+    }
+   },
+   "worker_hosts": {
+    "lap00": "DESKTOP-90HQL2B",
+    "lap01": "DESKTOP-90HQL2B",
+    "lap02": "DESKTOP-90HQL2B",
+    "lap03": "DESKTOP-90HQL2B",
+    "pc00": "etzalon-B560M-HDV-M-2",
+    "pc01": "etzalon-B560M-HDV-M-2",
+    "pc02": "etzalon-B560M-HDV-M-2",
+    "pc03": "etzalon-B560M-HDV-M-2"
+   },
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 0,
+    "stolen_tasks": 0,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "wall_s": 35.24
+  }
+ ]
+}

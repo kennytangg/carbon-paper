@@ -212,3 +212,35 @@ def test_replay_reconciles_with_store(tmp_path: Path):
     coord = Coordinator(tmp_path, lease_ttl=30)
     assert coord.jobs[jid].state[key] == "done" and coord.jobs[jid].digests[key] == dg
     assert coord.boot["reconcile"]["found"] == 1
+
+
+def test_dashboard_state_events_and_token(tmp_path: Path):
+    async def go():
+        coord = Coordinator(tmp_path, lease_ttl=5, token="s3cret")
+        c = await _client(coord)
+        auth = {"Authorization": "Bearer s3cret"}
+        try:
+            assert (await c.get("/api/state")).status == 401
+            assert (await c.get("/healthz")).status == 200
+            resp = await c.get("/api/events?token=s3cret")  # EventSource cannot set headers
+            assert resp.status == 200 and resp.headers["Content-Type"].startswith("text/event-stream")
+            r = await c.post("/api/workers/register", headers=auth,
+                             json={"worker_id": "A", "host": "t", "capacity": 2, "incarnation": "i"})
+            assert r.status == 200
+            buf = b""
+            while b"worker_registered" not in buf:
+                buf += await asyncio.wait_for(resp.content.readany(), 5)
+            frame = buf.decode().split("event: worker_registered\n", 1)[1]
+            ev = json.loads(frame.split("data: ", 1)[1].split("\n", 1)[0])
+            assert ev["worker"] == "A" and ev["capacity"] == 2 and "seq" in ev and "t" in ev
+            resp.close()
+            await c.post("/api/admin/jobs", headers=auth, json={"tasks": make_tasks(3), "policy": "affinity",
+                                                                "workload": trace_workload()})
+            st = await (await c.get("/api/state", headers=auth)).json()
+            assert st["coordinator"]["auth"] is True and st["active_job"]
+            assert st["workers"][0]["id"] == "A" and st["workers"][0]["alive"]
+            job = st["jobs"][0]
+            assert job["n_tasks"] == 12 and job["pending"] == 12 and job["queues"] == {"A": 12}
+        finally:
+            await c.close()
+    run(go())

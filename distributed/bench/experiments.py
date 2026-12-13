@@ -75,9 +75,10 @@ def run_grid(name: str, out: Path, workers: List[int], policies: List[str], tria
             if (trial, w, p) in done:
                 continue
             workload = {"kind": "real"} if real else trace_spec(seed, scale)
-            params = {"cost_model": cm, "label": f"{name} t{trial} w{w} {p}"}
+            policy, _, steal = p.partition(":")  # "affinity:bucket" = affinity stealing one bucket at a time
+            params = {"cost_model": cm, "label": f"{name} t{trial} w{w} {p}", "steal": steal or "half"}
             t0 = time.time()
-            r = one_run(run_root / f"{name}_t{trial}_w{w}_{p}", w, tasks, p, workload, params, coord_args,
+            r = one_run(run_root / f"{name}_t{trial}_w{w}_{p.replace(':', '-')}", w, tasks, policy, workload, params, coord_args,
                         ["--scene-cache", "32"], timeout=4 * 3600 if real else 1800,
                         collect_executions=collect_executions)
             rec = record(r, trial=trial, seed=seed, workers=w, policy=p)
