@@ -1,0 +1,2116 @@
+{
+ "experiment": "e2_faults_docker",
+ "workload": "trace",
+ "scale": 0.002,
+ "trace_model": "trace_model.json",
+ "env": {
+  "host": "etzalon-B560M-HDV-M-2",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "cpus": 12,
+  "time": "2026-12-14T02:58:02+0700",
+  "code_rev": "ba7b330"
+ },
+ "n_workers": 16,
+ "coordinator_args": [
+  "--lease-ttl",
+  "1.0",
+  "--heartbeat",
+  "0.25",
+  "--sweep",
+  "0.05"
+ ],
+ "kill_method": "docker kill (SIGKILL)",
+ "trials": [
+  {
+   "trial": 0,
+   "seed": 2000,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.2924,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 154.3744,
+   "lambda_busy": 1.0241,
+   "scene_hit_rate": 0.8338,
+   "steal_events": 32,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 32,
+    "stolen_tasks": 655,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.017,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4155,
+    "bytes": 1539441,
+    "fsync": "batch",
+    "fsyncs": 276
+   }
+  },
+  {
+   "trial": 0,
+   "seed": 2000,
+   "policy": "affinity",
+   "scenario": "kill1",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w06",
+     "at": 0.464,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 13.636,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 150.4836,
+   "lambda_busy": 1.0541,
+   "scene_hit_rate": 0.8314,
+   "steal_events": 31,
+   "counters": {
+    "leases": 2053,
+    "reissued_leases": 1,
+    "reissued_started": 1,
+    "requeued_expired": 1,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 31,
+    "stolen_tasks": 709,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 84
+   },
+   "duplicate_executions": 1,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w06",
+     "t_kill": 1797191911.8079104,
+     "method": "docker kill",
+     "detect_s": 0.8959,
+     "declared_dead_s": 0.8959,
+     "first_lease_expiry_s": 0.8975,
+     "first_relet_s": 0.9648,
+     "last_relet_s": 0.9648,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 84
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w06",
+     "t_kill": 1797191911.8079104,
+     "at": 0.464,
+     "progress_at_kill": 0.4649,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w06",
+     "t": 1797191912.7037833,
+     "moved": 84
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.157,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4158,
+    "bytes": 1540045,
+    "fsync": "batch",
+    "fsyncs": 285
+   },
+   "baseline_makespan_s": 13.2924,
+   "extra_makespan_s": 0.3436,
+   "extra_makespan_pct": 2.585,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 0,
+   "seed": 2000,
+   "policy": "affinity",
+   "scenario": "kill25",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w12",
+     "at": 0.501,
+     "method": "docker kill"
+    },
+    {
+     "target": "w07",
+     "at": 0.589,
+     "method": "docker kill"
+    },
+    {
+     "target": "w05",
+     "at": 0.307,
+     "method": "docker kill"
+    },
+    {
+     "target": "w10",
+     "at": 0.529,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 15.4273,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 133.0106,
+   "lambda_busy": 1.1876,
+   "scene_hit_rate": 0.8275,
+   "steal_events": 28,
+   "counters": {
+    "leases": 2056,
+    "reissued_leases": 4,
+    "reissued_started": 2,
+    "requeued_expired": 4,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 28,
+    "stolen_tasks": 736,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 233
+   },
+   "duplicate_executions": 4,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w05",
+     "t_kill": 1797191928.80403,
+     "method": "docker kill",
+     "detect_s": 1.0138,
+     "declared_dead_s": 1.0138,
+     "first_lease_expiry_s": 1.0218,
+     "first_relet_s": 1.0272,
+     "last_relet_s": 1.0272,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 50
+    },
+    {
+     "target": "w12",
+     "t_kill": 1797191931.6581411,
+     "method": "docker kill",
+     "detect_s": 0.9642,
+     "declared_dead_s": 0.9642,
+     "first_lease_expiry_s": 0.9657,
+     "first_relet_s": 1.2646,
+     "last_relet_s": 1.2646,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 105
+    },
+    {
+     "target": "w10",
+     "t_kill": 1797191931.9508464,
+     "method": "docker kill",
+     "detect_s": 0.9772,
+     "declared_dead_s": 0.9772,
+     "first_lease_expiry_s": 0.9784,
+     "first_relet_s": 1.0565,
+     "last_relet_s": 1.0565,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 43
+    },
+    {
+     "target": "w07",
+     "t_kill": 1797191932.5618844,
+     "method": "docker kill",
+     "detect_s": 1.025,
+     "declared_dead_s": 1.025,
+     "first_lease_expiry_s": 1.0262,
+     "first_relet_s": 1.4968,
+     "last_relet_s": 1.4968,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 35
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w05",
+     "t_kill": 1797191928.80403,
+     "at": 0.307,
+     "progress_at_kill": 0.307,
+     "method": "docker kill"
+    },
+    {
+     "target": "w12",
+     "t_kill": 1797191931.6581411,
+     "at": 0.501,
+     "progress_at_kill": 0.5044,
+     "method": "docker kill"
+    },
+    {
+     "target": "w10",
+     "t_kill": 1797191931.9508464,
+     "at": 0.529,
+     "progress_at_kill": 0.5297,
+     "method": "docker kill"
+    },
+    {
+     "target": "w07",
+     "t_kill": 1797191932.5618844,
+     "at": 0.589,
+     "progress_at_kill": 0.5902,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w05",
+     "t": 1797191929.8178337,
+     "moved": 50
+    },
+    {
+     "worker": "w12",
+     "t": 1797191932.6223876,
+     "moved": 105
+    },
+    {
+     "worker": "w10",
+     "t": 1797191932.9280248,
+     "moved": 43
+    },
+    {
+     "worker": "w07",
+     "t": 1797191933.5869277,
+     "moved": 35
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 20.863,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4167,
+    "bytes": 1541616,
+    "fsync": "batch",
+    "fsyncs": 316
+   },
+   "baseline_makespan_s": 13.2924,
+   "extra_makespan_s": 2.1349,
+   "extra_makespan_pct": 16.061,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 0,
+   "seed": 2000,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.261,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.444,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 142.0662,
+   "lambda_busy": 1.0343,
+   "scene_hit_rate": 0.8353,
+   "steal_events": 33,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 33,
+    "stolen_tasks": 881,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191949.3215973,
+     "method": "docker kill",
+     "t_ready": 1797191950.3076496,
+     "downtime_s": 0.9861,
+     "replay_s": 0.0572,
+     "replayed_records": 1140,
+     "first_done_after_restart_s": 1.1816
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191949.3215973,
+     "t_spawn": 1797191949.679858,
+     "t_ready_harness": 1797191950.3173745,
+     "at": 0.261,
+     "progress_at_kill": 0.2622,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 20.029,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 3018,
+    "bytes": 1539857,
+    "fsync": "batch",
+    "fsyncs": 189
+   },
+   "baseline_makespan_s": 13.2924,
+   "extra_makespan_s": 1.1516,
+   "extra_makespan_pct": 8.664,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 2001,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.7275,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 149.481,
+   "lambda_busy": 1.0278,
+   "scene_hit_rate": 0.8309,
+   "steal_events": 33,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 33,
+    "stolen_tasks": 690,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.378,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4156,
+    "bytes": 1539512,
+    "fsync": "batch",
+    "fsyncs": 283
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 2001,
+   "policy": "affinity",
+   "scenario": "kill1",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w13",
+     "at": 0.375,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.0748,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 145.7922,
+   "lambda_busy": 1.0638,
+   "scene_hit_rate": 0.8343,
+   "steal_events": 38,
+   "counters": {
+    "leases": 2053,
+    "reissued_leases": 1,
+    "reissued_started": 1,
+    "requeued_expired": 1,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 38,
+    "stolen_tasks": 775,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 97
+   },
+   "duplicate_executions": 1,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w13",
+     "t_kill": 1797191990.0949433,
+     "method": "docker kill",
+     "detect_s": 1.0596,
+     "declared_dead_s": 1.0596,
+     "first_lease_expiry_s": 1.0673,
+     "first_relet_s": 1.3324,
+     "last_relet_s": 1.3324,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 97
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w13",
+     "t_kill": 1797191990.0949433,
+     "at": 0.375,
+     "progress_at_kill": 0.3787,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w13",
+     "t": 1797191991.1545296,
+     "moved": 97
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.62,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4165,
+    "bytes": 1540615,
+    "fsync": "batch",
+    "fsyncs": 293
+   },
+   "baseline_makespan_s": 13.7275,
+   "extra_makespan_s": 0.3473,
+   "extra_makespan_pct": 2.53,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 2001,
+   "policy": "affinity",
+   "scenario": "kill25",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w10",
+     "at": 0.425,
+     "method": "docker kill"
+    },
+    {
+     "target": "w04",
+     "at": 0.493,
+     "method": "docker kill"
+    },
+    {
+     "target": "w07",
+     "at": 0.579,
+     "method": "docker kill"
+    },
+    {
+     "target": "w08",
+     "at": 0.422,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 15.7468,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 130.3121,
+   "lambda_busy": 1.1871,
+   "scene_hit_rate": 0.8216,
+   "steal_events": 34,
+   "counters": {
+    "leases": 2056,
+    "reissued_leases": 4,
+    "reissued_started": 2,
+    "requeued_expired": 4,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 34,
+    "stolen_tasks": 774,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 249
+   },
+   "duplicate_executions": 4,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w08",
+     "t_kill": 1797192010.4354184,
+     "method": "docker kill",
+     "detect_s": 1.0493,
+     "declared_dead_s": 1.0493,
+     "first_lease_expiry_s": 1.0506,
+     "first_relet_s": 1.1044,
+     "last_relet_s": 1.1044,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 59
+    },
+    {
+     "target": "w10",
+     "t_kill": 1797192010.5781293,
+     "method": "docker kill",
+     "detect_s": 0.8477,
+     "declared_dead_s": 0.8477,
+     "first_lease_expiry_s": 0.8556,
+     "first_relet_s": 1.1123,
+     "last_relet_s": 1.1123,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 54
+    },
+    {
+     "target": "w04",
+     "t_kill": 1797192011.5174882,
+     "method": "docker kill",
+     "detect_s": 1.0367,
+     "declared_dead_s": 1.0367,
+     "first_lease_expiry_s": 1.0379,
+     "first_relet_s": 1.1225,
+     "last_relet_s": 1.1225,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 49
+    },
+    {
+     "target": "w07",
+     "t_kill": 1797192012.9051628,
+     "method": "docker kill",
+     "detect_s": 0.9205,
+     "declared_dead_s": 0.9205,
+     "first_lease_expiry_s": 0.926,
+     "first_relet_s": 1.1447,
+     "last_relet_s": 1.1447,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 87
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w08",
+     "t_kill": 1797192010.4354184,
+     "at": 0.422,
+     "progress_at_kill": 0.4245,
+     "method": "docker kill"
+    },
+    {
+     "target": "w10",
+     "t_kill": 1797192010.5781293,
+     "at": 0.425,
+     "progress_at_kill": 0.4327,
+     "method": "docker kill"
+    },
+    {
+     "target": "w04",
+     "t_kill": 1797192011.5174882,
+     "at": 0.493,
+     "progress_at_kill": 0.4932,
+     "method": "docker kill"
+    },
+    {
+     "target": "w07",
+     "t_kill": 1797192012.9051628,
+     "at": 0.579,
+     "progress_at_kill": 0.5804,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w10",
+     "t": 1797192011.4258509,
+     "moved": 54
+    },
+    {
+     "worker": "w08",
+     "t": 1797192011.4847152,
+     "moved": 59
+    },
+    {
+     "worker": "w04",
+     "t": 1797192012.554156,
+     "moved": 49
+    },
+    {
+     "worker": "w07",
+     "t": 1797192013.8256776,
+     "moved": 87
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 21.161,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4173,
+    "bytes": 1542140,
+    "fsync": "batch",
+    "fsyncs": 324
+   },
+   "baseline_makespan_s": 13.7275,
+   "extra_makespan_s": 2.0193,
+   "extra_makespan_pct": 14.71,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 2001,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.368,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.7371,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 139.2403,
+   "lambda_busy": 1.0406,
+   "scene_hit_rate": 0.8236,
+   "steal_events": 39,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 39,
+    "stolen_tasks": 1074,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192030.8247943,
+     "method": "docker kill",
+     "t_ready": 1797192031.758708,
+     "downtime_s": 0.9339,
+     "replay_s": 0.0577,
+     "replayed_records": 1584,
+     "first_done_after_restart_s": 1.017
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192030.8247943,
+     "t_spawn": 1797192031.1490371,
+     "t_ready_harness": 1797192031.7652185,
+     "at": 0.368,
+     "progress_at_kill": 0.3728,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 20.308,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 2580,
+    "bytes": 1540337,
+    "fsync": "batch",
+    "fsyncs": 171
+   },
+   "baseline_makespan_s": 13.7275,
+   "extra_makespan_s": 1.0096,
+   "extra_makespan_pct": 7.355,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 2002,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.2525,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 154.8388,
+   "lambda_busy": 1.0217,
+   "scene_hit_rate": 0.8324,
+   "steal_events": 30,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 30,
+    "stolen_tasks": 691,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 18.805,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4153,
+    "bytes": 1539282,
+    "fsync": "batch",
+    "fsyncs": 276
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 2002,
+   "policy": "affinity",
+   "scenario": "kill1",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w12",
+     "at": 0.316,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 13.8205,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 148.4756,
+   "lambda_busy": 1.064,
+   "scene_hit_rate": 0.8304,
+   "steal_events": 33,
+   "counters": {
+    "leases": 2053,
+    "reissued_leases": 1,
+    "reissued_started": 1,
+    "requeued_expired": 1,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 33,
+    "stolen_tasks": 703,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 146
+   },
+   "duplicate_executions": 1,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w12",
+     "t_kill": 1797192069.2101564,
+     "method": "docker kill",
+     "detect_s": 0.9121,
+     "declared_dead_s": 0.9121,
+     "first_lease_expiry_s": 0.919,
+     "first_relet_s": 1.1555,
+     "last_relet_s": 1.1555,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 146
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w12",
+     "t_kill": 1797192069.2101564,
+     "at": 0.316,
+     "progress_at_kill": 0.3173,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w12",
+     "t": 1797192070.122241,
+     "moved": 146
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.407,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4160,
+    "bytes": 1540247,
+    "fsync": "batch",
+    "fsyncs": 285
+   },
+   "baseline_makespan_s": 13.2525,
+   "extra_makespan_s": 0.568,
+   "extra_makespan_pct": 4.286,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 2002,
+   "policy": "affinity",
+   "scenario": "kill25",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w00",
+     "at": 0.214,
+     "method": "docker kill"
+    },
+    {
+     "target": "w04",
+     "at": 0.356,
+     "method": "docker kill"
+    },
+    {
+     "target": "w02",
+     "at": 0.486,
+     "method": "docker kill"
+    },
+    {
+     "target": "w06",
+     "at": 0.346,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 16.1315,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 127.2049,
+   "lambda_busy": 1.2387,
+   "scene_hit_rate": 0.8343,
+   "steal_events": 25,
+   "counters": {
+    "leases": 2056,
+    "reissued_leases": 4,
+    "reissued_started": 2,
+    "requeued_expired": 4,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 25,
+    "stolen_tasks": 636,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 261
+   },
+   "duplicate_executions": 4,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w00",
+     "t_kill": 1797192087.3989625,
+     "method": "docker kill",
+     "detect_s": 0.9194,
+     "declared_dead_s": 0.9194,
+     "first_lease_expiry_s": 0.9235,
+     "first_relet_s": 1.6128,
+     "last_relet_s": 1.6128,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 26
+    },
+    {
+     "target": "w06",
+     "t_kill": 1797192088.9172003,
+     "method": "docker kill",
+     "detect_s": 0.83,
+     "declared_dead_s": 0.83,
+     "first_lease_expiry_s": 0.8313,
+     "first_relet_s": 1.1495,
+     "last_relet_s": 1.1495,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 100
+    },
+    {
+     "target": "w04",
+     "t_kill": 1797192089.087155,
+     "method": "docker kill",
+     "detect_s": 1.0189,
+     "declared_dead_s": 1.0189,
+     "first_lease_expiry_s": 1.0201,
+     "first_relet_s": 1.0983,
+     "last_relet_s": 1.0983,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 66
+    },
+    {
+     "target": "w02",
+     "t_kill": 1797192091.135672,
+     "method": "docker kill",
+     "detect_s": 0.9593,
+     "declared_dead_s": 0.9593,
+     "first_lease_expiry_s": 0.9651,
+     "first_relet_s": 1.1498,
+     "last_relet_s": 1.1498,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 69
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w00",
+     "t_kill": 1797192087.3989625,
+     "at": 0.214,
+     "progress_at_kill": 0.2173,
+     "method": "docker kill"
+    },
+    {
+     "target": "w06",
+     "t_kill": 1797192088.9172003,
+     "at": 0.346,
+     "progress_at_kill": 0.3489,
+     "method": "docker kill"
+    },
+    {
+     "target": "w04",
+     "t_kill": 1797192089.087155,
+     "at": 0.356,
+     "progress_at_kill": 0.3582,
+     "method": "docker kill"
+    },
+    {
+     "target": "w02",
+     "t_kill": 1797192091.135672,
+     "at": 0.486,
+     "progress_at_kill": 0.4883,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w00",
+     "t": 1797192088.318397,
+     "moved": 26
+    },
+    {
+     "worker": "w06",
+     "t": 1797192089.7472084,
+     "moved": 100
+    },
+    {
+     "worker": "w04",
+     "t": 1797192090.106076,
+     "moved": 66
+    },
+    {
+     "worker": "w02",
+     "t": 1797192092.094951,
+     "moved": 69
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 21.477,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4164,
+    "bytes": 1541401,
+    "fsync": "batch",
+    "fsyncs": 331
+   },
+   "baseline_makespan_s": 13.2525,
+   "extra_makespan_s": 2.879,
+   "extra_makespan_pct": 21.724,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 2002,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.362,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.2796,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 143.7011,
+   "lambda_busy": 1.0326,
+   "scene_hit_rate": 0.8255,
+   "steal_events": 40,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 40,
+    "stolen_tasks": 994,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192110.5971904,
+     "method": "docker kill",
+     "t_ready": 1797192111.5318828,
+     "downtime_s": 0.9347,
+     "replay_s": 0.057,
+     "replayed_records": 1539,
+     "first_done_after_restart_s": 1.0914
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192110.5971904,
+     "t_spawn": 1797192110.926702,
+     "t_ready_harness": 1797192111.5430365,
+     "at": 0.362,
+     "progress_at_kill": 0.3626,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.896,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 2626,
+    "bytes": 1540459,
+    "fsync": "batch",
+    "fsyncs": 171
+   },
+   "baseline_makespan_s": 13.2525,
+   "extra_makespan_s": 1.0271,
+   "extra_makespan_pct": 7.75,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 2003,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.6221,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 150.6374,
+   "lambda_busy": 1.0205,
+   "scene_hit_rate": 0.8319,
+   "steal_events": 36,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 36,
+    "stolen_tasks": 702,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.215,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4159,
+    "bytes": 1539726,
+    "fsync": "batch",
+    "fsyncs": 282
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 2003,
+   "policy": "affinity",
+   "scenario": "kill1",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w01",
+     "at": 0.442,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.1692,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 144.8215,
+   "lambda_busy": 1.0559,
+   "scene_hit_rate": 0.8289,
+   "steal_events": 33,
+   "counters": {
+    "leases": 2053,
+    "reissued_leases": 1,
+    "reissued_started": 0,
+    "requeued_expired": 1,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 33,
+    "stolen_tasks": 776,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 90
+   },
+   "duplicate_executions": 1,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w01",
+     "t_kill": 1797192151.1174402,
+     "method": "docker kill",
+     "detect_s": 1.0321,
+     "declared_dead_s": 1.0321,
+     "first_lease_expiry_s": 1.0368,
+     "first_relet_s": 1.3525,
+     "last_relet_s": 1.3525,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 90
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w01",
+     "t_kill": 1797192151.1174402,
+     "at": 0.442,
+     "progress_at_kill": 0.4498,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w01",
+     "t": 1797192152.149525,
+     "moved": 90
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.677,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4160,
+    "bytes": 1540257,
+    "fsync": "batch",
+    "fsyncs": 293
+   },
+   "baseline_makespan_s": 13.6221,
+   "extra_makespan_s": 0.5471,
+   "extra_makespan_pct": 4.016,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 2003,
+   "policy": "affinity",
+   "scenario": "kill25",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w01",
+     "at": 0.298,
+     "method": "docker kill"
+    },
+    {
+     "target": "w05",
+     "at": 0.572,
+     "method": "docker kill"
+    },
+    {
+     "target": "w11",
+     "at": 0.445,
+     "method": "docker kill"
+    },
+    {
+     "target": "w03",
+     "at": 0.567,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 16.193,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 126.7215,
+   "lambda_busy": 1.2126,
+   "scene_hit_rate": 0.8275,
+   "steal_events": 26,
+   "counters": {
+    "leases": 2056,
+    "reissued_leases": 4,
+    "reissued_started": 0,
+    "requeued_expired": 4,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 26,
+    "stolen_tasks": 715,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 175
+   },
+   "duplicate_executions": 4,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w01",
+     "t_kill": 1797192168.8801477,
+     "method": "docker kill",
+     "detect_s": 1.0496,
+     "declared_dead_s": 1.0496,
+     "first_lease_expiry_s": 1.0562,
+     "first_relet_s": 1.0994,
+     "last_relet_s": 1.0994,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 106
+    },
+    {
+     "target": "w11",
+     "t_kill": 1797192170.8321133,
+     "method": "docker kill",
+     "detect_s": 1.0488,
+     "declared_dead_s": 1.0488,
+     "first_lease_expiry_s": 1.0502,
+     "first_relet_s": 1.1024,
+     "last_relet_s": 1.1024,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 46
+    },
+    {
+     "target": "w03",
+     "t_kill": 1797192172.8436458,
+     "method": "docker kill",
+     "detect_s": 0.9719,
+     "declared_dead_s": 0.9719,
+     "first_lease_expiry_s": 0.9776,
+     "first_relet_s": 1.1823,
+     "last_relet_s": 1.1823,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 14
+    },
+    {
+     "target": "w05",
+     "t_kill": 1797192172.975679,
+     "method": "docker kill",
+     "detect_s": 1.0477,
+     "declared_dead_s": 1.0477,
+     "first_lease_expiry_s": 1.049,
+     "first_relet_s": 1.144,
+     "last_relet_s": 1.144,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 9
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w01",
+     "t_kill": 1797192168.8801477,
+     "at": 0.298,
+     "progress_at_kill": 0.2982,
+     "method": "docker kill"
+    },
+    {
+     "target": "w11",
+     "t_kill": 1797192170.8321133,
+     "at": 0.445,
+     "progress_at_kill": 0.4469,
+     "method": "docker kill"
+    },
+    {
+     "target": "w03",
+     "t_kill": 1797192172.8436458,
+     "at": 0.567,
+     "progress_at_kill": 0.5677,
+     "method": "docker kill"
+    },
+    {
+     "target": "w05",
+     "t_kill": 1797192172.975679,
+     "at": 0.572,
+     "progress_at_kill": 0.577,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w01",
+     "t": 1797192169.92975,
+     "moved": 106
+    },
+    {
+     "worker": "w11",
+     "t": 1797192171.8809228,
+     "moved": 46
+    },
+    {
+     "worker": "w03",
+     "t": 1797192173.8155618,
+     "moved": 14
+    },
+    {
+     "worker": "w05",
+     "t": 1797192174.0233812,
+     "moved": 9
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 21.586,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4165,
+    "bytes": 1541474,
+    "fsync": "batch",
+    "fsyncs": 326
+   },
+   "baseline_makespan_s": 13.6221,
+   "extra_makespan_s": 2.5709,
+   "extra_makespan_pct": 18.873,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 2003,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.599,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.4849,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 141.6645,
+   "lambda_busy": 1.0287,
+   "scene_hit_rate": 0.8221,
+   "steal_events": 40,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 40,
+    "stolen_tasks": 1030,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192195.6862934,
+     "method": "docker kill",
+     "t_ready": 1797192196.6360617,
+     "downtime_s": 0.9498,
+     "replay_s": 0.0641,
+     "replayed_records": 2505,
+     "first_done_after_restart_s": 0.9919
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192195.6862934,
+     "t_spawn": 1797192196.0101585,
+     "t_ready_harness": 1797192196.6463094,
+     "at": 0.599,
+     "progress_at_kill": 0.5994,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 21.279,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 1660,
+    "bytes": 1540455,
+    "fsync": "batch",
+    "fsyncs": 109
+   },
+   "baseline_makespan_s": 13.6221,
+   "extra_makespan_s": 0.8628,
+   "extra_makespan_pct": 6.334,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 2004,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.5656,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 151.2646,
+   "lambda_busy": 1.035,
+   "scene_hit_rate": 0.825,
+   "steal_events": 35,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 35,
+    "stolen_tasks": 702,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.127,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4158,
+    "bytes": 1539710,
+    "fsync": "batch",
+    "fsyncs": 275
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 2004,
+   "policy": "affinity",
+   "scenario": "kill1",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w08",
+     "at": 0.331,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 13.9788,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 146.7937,
+   "lambda_busy": 1.0659,
+   "scene_hit_rate": 0.8241,
+   "steal_events": 35,
+   "counters": {
+    "leases": 2053,
+    "reissued_leases": 1,
+    "reissued_started": 0,
+    "requeued_expired": 1,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 35,
+    "stolen_tasks": 721,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 40
+   },
+   "duplicate_executions": 1,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w08",
+     "t_kill": 1797192231.2150555,
+     "method": "docker kill",
+     "detect_s": 0.9199,
+     "declared_dead_s": 0.9199,
+     "first_lease_expiry_s": 0.9282,
+     "first_relet_s": 1.0525,
+     "last_relet_s": 1.0525,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 40
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w08",
+     "t_kill": 1797192231.2150555,
+     "at": 0.331,
+     "progress_at_kill": 0.3314,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w08",
+     "t": 1797192232.134992,
+     "moved": 40
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 19.53,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4162,
+    "bytes": 1540356,
+    "fsync": "batch",
+    "fsyncs": 289
+   },
+   "baseline_makespan_s": 13.5656,
+   "extra_makespan_s": 0.4132,
+   "extra_makespan_pct": 3.046,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 2004,
+   "policy": "affinity",
+   "scenario": "kill25",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "w10",
+     "at": 0.549,
+     "method": "docker kill"
+    },
+    {
+     "target": "w02",
+     "at": 0.412,
+     "method": "docker kill"
+    },
+    {
+     "target": "w04",
+     "at": 0.355,
+     "method": "docker kill"
+    },
+    {
+     "target": "w05",
+     "at": 0.512,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 15.6472,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 131.142,
+   "lambda_busy": 1.2011,
+   "scene_hit_rate": 0.8309,
+   "steal_events": 26,
+   "counters": {
+    "leases": 2056,
+    "reissued_leases": 4,
+    "reissued_started": 3,
+    "requeued_expired": 4,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 26,
+    "stolen_tasks": 720,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 263
+   },
+   "duplicate_executions": 4,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "w04",
+     "t_kill": 1797192251.1152723,
+     "method": "docker kill",
+     "detect_s": 1.0388,
+     "declared_dead_s": 1.0388,
+     "first_lease_expiry_s": 1.042,
+     "first_relet_s": 1.0986,
+     "last_relet_s": 1.0986,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 66
+    },
+    {
+     "target": "w02",
+     "t_kill": 1797192251.937596,
+     "method": "docker kill",
+     "detect_s": 0.9784,
+     "declared_dead_s": 0.9784,
+     "first_lease_expiry_s": 0.9798,
+     "first_relet_s": 1.153,
+     "last_relet_s": 1.153,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 80
+    },
+    {
+     "target": "w05",
+     "t_kill": 1797192253.4337952,
+     "method": "docker kill",
+     "detect_s": 0.8548,
+     "declared_dead_s": 0.8548,
+     "first_lease_expiry_s": 0.8561,
+     "first_relet_s": 5.0005,
+     "last_relet_s": 5.0005,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 59
+    },
+    {
+     "target": "w10",
+     "t_kill": 1797192253.7765892,
+     "method": "docker kill",
+     "detect_s": 0.969,
+     "declared_dead_s": 0.969,
+     "first_lease_expiry_s": 0.9701,
+     "first_relet_s": 0.9709,
+     "last_relet_s": 0.9709,
+     "orphaned_leases": 1,
+     "orphaned_queued_moved": 58
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "w04",
+     "t_kill": 1797192251.1152723,
+     "at": 0.355,
+     "progress_at_kill": 0.3582,
+     "method": "docker kill"
+    },
+    {
+     "target": "w02",
+     "t_kill": 1797192251.937596,
+     "at": 0.412,
+     "progress_at_kill": 0.4157,
+     "method": "docker kill"
+    },
+    {
+     "target": "w05",
+     "t_kill": 1797192253.4337952,
+     "at": 0.512,
+     "progress_at_kill": 0.5141,
+     "method": "docker kill"
+    },
+    {
+     "target": "w10",
+     "t_kill": 1797192253.7765892,
+     "at": 0.549,
+     "progress_at_kill": 0.5492,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [
+    {
+     "worker": "w04",
+     "t": 1797192252.154112,
+     "moved": 66
+    },
+    {
+     "worker": "w02",
+     "t": 1797192252.9159799,
+     "moved": 80
+    },
+    {
+     "worker": "w05",
+     "t": 1797192254.2885945,
+     "moved": 59
+    },
+    {
+     "worker": "w10",
+     "t": 1797192254.7455666,
+     "moved": 58
+    }
+   ],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 21.045,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 4165,
+    "bytes": 1541458,
+    "fsync": "batch",
+    "fsyncs": 322
+   },
+   "baseline_makespan_s": 13.5656,
+   "extra_makespan_s": 2.0816,
+   "extra_makespan_pct": 15.345,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 2004,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.453,
+     "method": "docker kill"
+    }
+   ],
+   "makespan_s": 14.4645,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 141.8642,
+   "lambda_busy": 1.036,
+   "scene_hit_rate": 0.8168,
+   "steal_events": 41,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 41,
+    "stolen_tasks": 1106,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192273.374884,
+     "method": "docker kill",
+     "t_ready": 1797192274.3318613,
+     "downtime_s": 0.957,
+     "replay_s": 0.0612,
+     "replayed_records": 1915,
+     "first_done_after_restart_s": 0.9995
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797192273.374884,
+     "t_spawn": 1797192273.713212,
+     "t_ready_harness": 1797192274.3505542,
+     "at": 0.453,
+     "progress_at_kill": 0.4547,
+     "method": "docker kill"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 20.007,
+   "wal": {
+    "path": "/data/coord/wal.jsonl",
+    "records": 2251,
+    "bytes": 1540526,
+    "fsync": "batch",
+    "fsyncs": 147
+   },
+   "baseline_makespan_s": 13.5656,
+   "extra_makespan_s": 0.8989,
+   "extra_makespan_pct": 6.626,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  }
+ ]
+}

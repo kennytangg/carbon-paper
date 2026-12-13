@@ -1,0 +1,731 @@
+{
+ "experiment": "e2_faults_coord",
+ "workload": "trace",
+ "scale": 0.002,
+ "trace_model": "trace_model.json",
+ "env": {
+  "host": "etzalon-B560M-HDV-M-2",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "cpus": 12,
+  "time": "2026-12-14T02:42:31+0700",
+  "code_rev": "ba7b330"
+ },
+ "n_workers": 16,
+ "coordinator_args": [
+  "--lease-ttl",
+  "1.0",
+  "--heartbeat",
+  "0.25",
+  "--sweep",
+  "0.05"
+ ],
+ "kill_method": "SIGKILL (Popen.kill)",
+ "trials": [
+  {
+   "trial": 0,
+   "seed": 2000,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.2056,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 155.3886,
+   "lambda_busy": 1.0288,
+   "scene_hit_rate": 0.8353,
+   "steal_events": 31,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 31,
+    "stolen_tasks": 653,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 13.87,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t0_affinity_none_None/coord/wal.jsonl",
+    "records": 4154,
+    "bytes": 1568397,
+    "fsync": "batch",
+    "fsyncs": 262
+   }
+  },
+  {
+   "trial": 0,
+   "seed": 2000,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.261,
+     "method": "SIGKILL"
+    }
+   ],
+   "makespan_s": 13.3803,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 153.3599,
+   "lambda_busy": 1.0141,
+   "scene_hit_rate": 0.8319,
+   "steal_events": 34,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 34,
+    "stolen_tasks": 884,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797190969.1211996,
+     "method": "SIGKILL",
+     "t_ready": 1797190969.3137558,
+     "downtime_s": 0.1926,
+     "replay_s": 0.0377,
+     "replayed_records": 1134,
+     "first_done_after_restart_s": 0.1942
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797190969.1211996,
+     "t_spawn": 1797190969.1247516,
+     "t_ready_harness": 1797190969.3277752,
+     "at": 0.261,
+     "progress_at_kill": 0.2675,
+     "method": "SIGKILL"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.044,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t0_affinity_coord_None/coord/wal.jsonl",
+    "records": 3025,
+    "bytes": 1568883,
+    "fsync": "batch",
+    "fsyncs": 187
+   },
+   "baseline_makespan_s": 13.2056,
+   "extra_makespan_s": 0.1747,
+   "extra_makespan_pct": 1.323,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 2001,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.6636,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 150.1795,
+   "lambda_busy": 1.0331,
+   "scene_hit_rate": 0.8314,
+   "steal_events": 37,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 37,
+    "stolen_tasks": 696,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.313,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t1_affinity_none_None/coord/wal.jsonl",
+    "records": 4160,
+    "bytes": 1568826,
+    "fsync": "batch",
+    "fsyncs": 271
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 2001,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.368,
+     "method": "SIGKILL"
+    }
+   ],
+   "makespan_s": 13.9399,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 147.2036,
+   "lambda_busy": 1.0293,
+   "scene_hit_rate": 0.8231,
+   "steal_events": 44,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 44,
+    "stolen_tasks": 1084,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797190998.7733936,
+     "method": "SIGKILL",
+     "t_ready": 1797190998.9817173,
+     "downtime_s": 0.2083,
+     "replay_s": 0.04,
+     "replayed_records": 1556,
+     "first_done_after_restart_s": 0.2169
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797190998.7733936,
+     "t_spawn": 1797190998.7789989,
+     "t_ready_harness": 1797190998.9826837,
+     "at": 0.368,
+     "progress_at_kill": 0.3699,
+     "method": "SIGKILL"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.642,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t1_affinity_coord_None/coord/wal.jsonl",
+    "records": 2613,
+    "bytes": 1569695,
+    "fsync": "batch",
+    "fsyncs": 172
+   },
+   "baseline_makespan_s": 13.6636,
+   "extra_makespan_s": 0.2763,
+   "extra_makespan_pct": 2.022,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 2002,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.1778,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 155.7161,
+   "lambda_busy": 1.0247,
+   "scene_hit_rate": 0.8309,
+   "steal_events": 38,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 38,
+    "stolen_tasks": 700,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 13.817,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t2_affinity_none_None/coord/wal.jsonl",
+    "records": 4161,
+    "bytes": 1568857,
+    "fsync": "batch",
+    "fsyncs": 263
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 2002,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.362,
+     "method": "SIGKILL"
+    }
+   ],
+   "makespan_s": 13.5009,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 151.99,
+   "lambda_busy": 1.0316,
+   "scene_hit_rate": 0.827,
+   "steal_events": 39,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 39,
+    "stolen_tasks": 999,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191026.896114,
+     "method": "SIGKILL",
+     "t_ready": 1797191027.1340628,
+     "downtime_s": 0.2379,
+     "replay_s": 0.0398,
+     "replayed_records": 1525,
+     "first_done_after_restart_s": 0.2584
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191026.896114,
+     "t_spawn": 1797191026.9066753,
+     "t_ready_harness": 1797191027.15174,
+     "at": 0.362,
+     "progress_at_kill": 0.3626,
+     "method": "SIGKILL"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.212,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t2_affinity_coord_None/coord/wal.jsonl",
+    "records": 2639,
+    "bytes": 1569364,
+    "fsync": "batch",
+    "fsyncs": 168
+   },
+   "baseline_makespan_s": 13.1778,
+   "extra_makespan_s": 0.3231,
+   "extra_makespan_pct": 2.452,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 2003,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.5283,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 151.6819,
+   "lambda_busy": 1.0207,
+   "scene_hit_rate": 0.8309,
+   "steal_events": 36,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 36,
+    "stolen_tasks": 707,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.17,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t3_affinity_none_None/coord/wal.jsonl",
+    "records": 4159,
+    "bytes": 1568696,
+    "fsync": "batch",
+    "fsyncs": 269
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 2003,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.599,
+     "method": "SIGKILL"
+    }
+   ],
+   "makespan_s": 13.5998,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 150.8842,
+   "lambda_busy": 1.0202,
+   "scene_hit_rate": 0.8241,
+   "steal_events": 36,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 36,
+    "stolen_tasks": 1026,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191058.818563,
+     "method": "SIGKILL",
+     "t_ready": 1797191059.0262048,
+     "downtime_s": 0.2076,
+     "replay_s": 0.0458,
+     "replayed_records": 2507,
+     "first_done_after_restart_s": 0.2346
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191058.818563,
+     "t_spawn": 1797191058.8224614,
+     "t_ready_harness": 1797191059.045928,
+     "at": 0.599,
+     "progress_at_kill": 0.6014,
+     "method": "SIGKILL"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.3,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t3_affinity_coord_None/coord/wal.jsonl",
+    "records": 1654,
+    "bytes": 1569045,
+    "fsync": "batch",
+    "fsyncs": 105
+   },
+   "baseline_makespan_s": 13.5283,
+   "extra_makespan_s": 0.0715,
+   "extra_makespan_pct": 0.529,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 2004,
+   "policy": "affinity",
+   "scenario": "none",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [],
+   "makespan_s": 13.5471,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 151.4715,
+   "lambda_busy": 1.0366,
+   "scene_hit_rate": 0.8255,
+   "steal_events": 34,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 34,
+    "stolen_tasks": 701,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [],
+   "kills_harness": [],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.214,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t4_affinity_none_None/coord/wal.jsonl",
+    "records": 4157,
+    "bytes": 1568606,
+    "fsync": "batch",
+    "fsyncs": 265
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 2004,
+   "policy": "affinity",
+   "scenario": "coord",
+   "ttl": null,
+   "fsync": "batch",
+   "plan": [
+    {
+     "target": "coordinator",
+     "at": 0.453,
+     "method": "SIGKILL"
+    }
+   ],
+   "makespan_s": 13.7009,
+   "done": 2052,
+   "failed": 0,
+   "throughput_tasks_per_s": 149.7709,
+   "lambda_busy": 1.0316,
+   "scene_hit_rate": 0.8177,
+   "steal_events": 42,
+   "counters": {
+    "leases": 2052,
+    "reissued_leases": 0,
+    "reissued_started": 0,
+    "requeued_expired": 0,
+    "requeued_failed": 0,
+    "requeued_restart": 0,
+    "duplicate_uploads": 0,
+    "duplicate_conflicts": 0,
+    "steal_events": 42,
+    "stolen_tasks": 1119,
+    "reconciled_done": 0,
+    "reconciled_lost": 0,
+    "reused_results": 0,
+    "orphaned_requeued": 0
+   },
+   "duplicate_executions": 0,
+   "duplicate_completions": 0,
+   "kills": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191085.1614287,
+     "method": "SIGKILL",
+     "t_ready": 1797191085.3627279,
+     "downtime_s": 0.2013,
+     "replay_s": 0.0421,
+     "replayed_records": 1903,
+     "first_done_after_restart_s": 0.2111
+    }
+   ],
+   "kills_harness": [
+    {
+     "target": "coordinator",
+     "t_kill": 1797191085.1614287,
+     "t_spawn": 1797191085.1651092,
+     "t_ready_harness": 1797191085.3684738,
+     "at": 0.453,
+     "progress_at_kill": 0.4542,
+     "method": "SIGKILL"
+    }
+   ],
+   "worker_deaths": [],
+   "vs_reference": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   },
+   "wall_s": 14.335,
+   "wal": {
+    "path": "/tmp/ds-A/coord_t4_affinity_coord_None/coord/wal.jsonl",
+    "records": 2264,
+    "bytes": 1569546,
+    "fsync": "batch",
+    "fsyncs": 146
+   },
+   "baseline_makespan_s": 13.5471,
+   "extra_makespan_s": 0.1538,
+   "extra_makespan_pct": 1.135,
+   "vs_fault_free": {
+    "n_common": 2052,
+    "n_mismatch": 0,
+    "only_here": 0,
+    "only_in_ref": 0,
+    "identical": true
+   }
+  }
+ ]
+}
