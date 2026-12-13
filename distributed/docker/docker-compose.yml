@@ -1,0 +1,26 @@
+# Coordinator + N worker containers on one Docker host.
+#   docker build -f distributed/docker/Dockerfile -t ds-cluster .          (from the repo root)
+#   docker compose -f distributed/docker/docker-compose.yml up -d --scale worker=8
+#   python -m distributed.cluster submit --coordinator http://127.0.0.1:8700 --policy affinity --wait
+# Set DS_BIND to a Tailscale IP to let workers on other machines join, and DS_TOKEN to require a token.
+name: ds
+services:
+  coordinator:
+    image: ds-cluster
+    command: ["coordinator", "--host", "0.0.0.0", "--port", "8700", "--data-dir", "/data/coord",
+              "--lease-ttl", "${DS_LEASE_TTL:-3}", "--heartbeat", "${DS_HEARTBEAT:-1}", "--fsync", "${DS_FSYNC:-batch}"]
+    ports:
+      - "${DS_BIND:-127.0.0.1}:8700:8700"
+    volumes:
+      - "${DS_DATA:-./ds-data}:/data"
+    environment:
+      - DS_TOKEN
+  worker:
+    image: ds-cluster
+    command: ["worker", "--coordinator", "http://coordinator:8700", "--capacity", "${DS_CAPACITY:-1}"]
+    environment:
+      - DS_TOKEN
+    depends_on:
+      - coordinator
+    deploy:
+      replicas: 4

@@ -1,0 +1,9 @@
+# distributed/cluster (coordinator, worker, harness)
+aiohttp>=3.9
+# tests
+pytest>=8
+# real workload only (estimation.backends.pc)
+numpy
+rasterio
+pystac-client
+planetary-computer
