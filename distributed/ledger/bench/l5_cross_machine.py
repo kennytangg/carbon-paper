@@ -28,8 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 import aiohttp  # noqa: E402
 
-from distributed.ledger.bench.common import (RESULTS, current_leader, host_info, save_json, stats,  # noqa: E402
-                                             statuses, wait_converged)
+from distributed.ledger.bench.common import (RESULTS, CpuSampler, current_leader, host_info, save_json,  # noqa: E402
+                                             stats, statuses, wait_converged)
 from distributed.ledger.client import LedgerClient, Party  # noqa: E402
 from distributed.ledger.cluster import load_cluster  # noqa: E402
 from distributed.ledger.launcher import REPO_ROOT  # noqa: E402
@@ -74,6 +74,7 @@ async def latency_windows(args, s, cfg, urls, control, placement, c, trials, out
         clients = [json.loads(f.read_text()) for f in files]
         lat = [x for cr in clients for x in cr["latencies_ms"]]
         rec = {"placement_wanted": placement, "placement_ok": ok, "leader": ld["id"], "clients": c, "trial": t,
+               "window": [start_at + 2.0, start_at + 2.0 + args.duration],
                "leader_changed": any(st and st["term"] != ld["term"] for st in after.values()),
                "committed_ok": sum(cr["n_ok"] for cr in clients), "failed": sum(cr["n_fail"] for cr in clients),
                "throughput_ops_s": sum(cr["n_ok"] for cr in clients) / args.duration, "latency_ms": stats(lat),
@@ -111,7 +112,8 @@ async def failovers(args, s, cfg, urls, control, trials, out):
                 r = await c.submit(req)
                 return r, time.time()
         (st, t_seen), (res, t_ok) = await asyncio.wait_for(asyncio.gather(watch(), probe()), timeout=60)
-        rec = {"trial": t, "killed": old, "killed_on": "laptop" if old in args.laptop_nodes else "pc",
+        rec = {"trial": t, "t_kill": t_kill, "t_commit_ok": t_ok, "killed": old,
+               "killed_on": "laptop" if old in args.laptop_nodes else "pc",
                "new_leader": st["id"], "term_gap": st["term"] - old_term,
                "kill_call_ms": (t_killed - t_kill) * 1000,
                "time_to_leader_seen_ms": (t_seen - t_kill) * 1000,
@@ -134,6 +136,7 @@ async def run(args):
         res["ping_pc_to_laptop"] = ping.stdout.strip().splitlines()[-2:]
     except Exception as ex:
         res["ping_pc_to_laptop"] = str(ex)
+    sampler = CpuSampler().start()
     async with aiohttp.ClientSession() as s:
         await current_leader(s, urls, timeout=60)
         async with LedgerClient(urls) as cl:
@@ -161,6 +164,12 @@ async def run(args):
                                   "time_to_commit_ms": stats(r["time_to_commit_ms"] for r in fo if r["killed_on"] == loc and r["time_to_commit_ms"])}
                             for loc in ("pc", "laptop")}}
         res["final_status"] = await wait_converged(s, urls, timeout=90)
+    cpu = sampler.stop()
+    for rec in lat:
+        w = [x["other_cores"] for x in cpu.get("samples", []) if rec["window"][0] <= x["t"] <= rec["window"][1]]
+        rec["pc_other_cores_mean"] = (sum(w) / len(w)) if w else None
+    res["pc_cpu"] = {k: v for k, v in cpu.items() if k != "samples"}
+    res["pc_cpu_samples"] = cpu.get("samples")
     save_json(RESULTS / args.out / "l5.json", res)
 
 

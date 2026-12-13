@@ -335,11 +335,17 @@ def l4():
 
 # L5 ------------------------------------------------------------------------------------------------
 
-def l5():
-    f = RESULTS / "l5_cross_machine" / "l5.json"
+def l5(dirname="l5_cross_machine"):
+    f = RESULTS / dirname / "l5.json"
     if not f.exists():
         return None
     rec = json.loads(f.read_text())
+    lap = RESULTS / dirname / "laptop_cpu.json"
+    lap_samples = json.loads(lap.read_text())["samples"] if lap.exists() else []
+    for x in rec["latency"]:
+        if "window" in x:
+            w = [v["other_cores"] for v in lap_samples if x["window"][0] <= v["t"] <= x["window"][1]]
+            x["laptop_other_cores_mean"] = (sum(w) / len(w)) if w else None
     groups = defaultdict(list)
     for x in rec["latency"]:
         groups[(x["leader"], x["clients"])].append(x)
@@ -357,6 +363,8 @@ def l5():
                     "throughput_ops_s_mean": r(tp["mean"], 1), "throughput_ops_s_sd": r(tp["sd"], 1),
                     "latency_ms_mean": r(ps["mean"]), "latency_ms_sd": r(ps["sd"]), "latency_ms_p50": r(ps["p50"]),
                     "latency_ms_p95": r(ps["p95"]),
+                    "pc_other_cpu_cores_mean": r(_mean([x.get("pc_other_cores_mean") for x in rs]), 2),
+                    "laptop_other_cpu_cores_mean": r(_mean([x.get("laptop_other_cores_mean") for x in rs]), 2),
                     "without_leader_change": {"trials": len(clean), "requests_measured": pc_["n"],
                                               "throughput_ops_s_mean": r(tc.get("mean"), 1), "throughput_ops_s_sd": r(tc.get("sd"), 1),
                                               "latency_ms_mean": r(pc_.get("mean")), "latency_ms_sd": r(pc_.get("sd")),
@@ -364,7 +372,11 @@ def l5():
     fs = rec.get("failover_summary", {})
     return {"topology": rec["topology"], "laptop_nodes": rec["laptop_nodes"], "timing": rec["timing"],
             "ping_pc_to_laptop": rec.get("ping_pc_to_laptop"), "latency": lat,
-            "final_cross_machine_audit": _final_audit(),
+            "final_cross_machine_audit": _final_audit(dirname),
+            "laptop_cpu": {"cpus": json.loads(lap.read_text())["cpus"] if lap.exists() else None,
+                           "other_cores_mean": r(_mean([v["other_cores"] for v in lap_samples]), 2),
+                           "other_cores_max": r(max((v["other_cores"] for v in lap_samples), default=None) or 0, 2) if lap_samples else None},
+            "pc_other_cpu_cores_mean_whole_run": r((rec.get("pc_cpu") or {}).get("other_cores_mean"), 2),
             "failover_trials": len(rec.get("failover", [])),
             "failover_time_to_leader_polled_ms": compact(fs.get("time_to_leader_seen_ms", {}), 1),
             "failover_time_to_commit_ms": compact(fs.get("time_to_commit_ms", {}), 1),
@@ -372,8 +384,13 @@ def l5():
                                             for k, v in fs.get("by_location", {}).items()}}
 
 
-def _final_audit():
-    f = RESULTS / "l5_cross_machine" / "final_audit.json"
+def _mean(vals):
+    vals = [v for v in vals if v is not None]
+    return (sum(vals) / len(vals)) if vals else None
+
+
+def _final_audit(dirname="l5_cross_machine"):
+    f = RESULTS / dirname / "final_audit.json"
     if not f.exists():
         return None
     a = json.loads(f.read_text())
@@ -397,7 +414,8 @@ def main() -> None:
                                for k, v in l2s.items() if v},
         "L3_chaos_safety": l3(),
         "L4_tamper_and_forgery": l4(),
-        "L5_cross_machine": l5(),
+        "L5_cross_machine": l5("l5_cross_machine"),
+        "L5_cross_machine_r2": l5("l5_cross_machine_r2"),
     }
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     fig_l1(l1s)
