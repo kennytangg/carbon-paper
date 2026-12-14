@@ -119,7 +119,7 @@ export function Ledger({
 
       <LedgerTimeline hist={hist} log={log} ids={l?.nodes.map((x) => x.id) ?? ["n1", "n2", "n3"]} />
 
-      <Chain chainLength={leader?.chain_length ?? null} generation={l?.generation ?? 0} ready={!!l} tamper={l?.tamper ?? null} />
+      <Chain chainLength={leader?.chain_length ?? null} generation={l?.generation ?? 0} ready={!!l} tamper={l?.tamper ?? null} show={findings.length ? 4 : 6} />
     </section>
   );
 }
@@ -218,7 +218,7 @@ function Findings({ audit }: { audit: AuditView }) {
   );
 }
 
-function Chain({ chainLength, generation, ready, tamper }: { chainLength: number | null; generation: number; ready: boolean; tamper: LedgerView["tamper"] }) {
+function Chain({ chainLength, generation, ready, tamper, show }: { chainLength: number | null; generation: number; ready: boolean; tamper: LedgerView["tamper"]; show: number }) {
   const [rows, setRows] = useState<Entry[] | null>(null);
   const last = useRef<{ key: string; at: number }>({ key: "", at: 0 });
   useEffect(() => {
@@ -252,7 +252,7 @@ function Chain({ chainLength, generation, ready, tamper }: { chainLength: number
         </thead>
         <tbody className={rows ? "reveal" : undefined}>
           {rows
-            ? rows.slice(0, 6).map((e) => (
+            ? rows.slice(0, show).map((e) => (
                 <tr key={e.seq} className={tamper && tamper.index === e.raft_index ? "hit" : undefined}>
                   <td className="num">{e.seq}</td>
                   <td className="num">
