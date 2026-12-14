@@ -37,7 +37,7 @@ export function totals(scan: Scan | null): Totals {
 function wState(w: WorkerView): { cls: string; label: string } {
   if (w.process_alive && w.coordinator_alive) return w.leases > 0 ? { cls: "ok", label: "busy" } : { cls: "idle", label: "idle" };
   if (!w.process_alive && w.coordinator_alive) return { cls: "warn", label: "killed" };
-  if (!w.process_alive) return { cls: "bad", label: w.heal_in_s != null ? `dead ${Math.ceil(w.heal_in_s)}s` : "dead" };
+  if (!w.process_alive) return { cls: "bad", label: "dead" };
   return { cls: "plain", label: "starting" };
 }
 
@@ -160,7 +160,7 @@ export function Panel({
                 const s = wState(w);
                 const mine = scan ? [...scan.blocks.values()].filter((b) => b.worker === w.id && b.status === "done").length : 0;
                 return (
-                  <div key={w.id} className={`wchip ${s.cls}`}>
+                  <div key={w.id} className={`wchip ${s.cls}`} title={w.heal_in_s != null ? `${w.id} restarts by itself in ${Math.ceil(w.heal_in_s)} s` : undefined}>
                     <i className="sw" style={{ background: workerHex[i % 4] }} aria-hidden />
                     <b className="mono">{w.id}</b>
                     <span className="ws">{s.label}</span>
