@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { CourseTag } from "./CourseTag";
+import { Details } from "./Details";
 import { ColumnChart, HBarChart, LineChart, RangeChart, ScatterChart, Segmented } from "./charts";
 import { Card, TableView, Tile } from "./ui";
 import { D, H, DATASET_SHORT, accuracy, pct, share } from "@/lib/data";
@@ -13,20 +15,52 @@ const metricOpts: { value: Metric; label: string }[] = [
 const asMetric = (m: Metric, err: number) => (m === "acc" ? accuracy(err) : err);
 const range = (a: number, b: number, nd = 0) => {
   const [lo, hi] = [Math.min(a, b), Math.max(a, b)];
-  return lo.toFixed(nd) === hi.toFixed(nd) ? `${lo.toFixed(nd)}%` : `${lo.toFixed(nd)}–${hi.toFixed(nd)}%`;
+  return lo.toFixed(nd) === hi.toFixed(nd) ? `${lo.toFixed(nd)}%` : `${lo.toFixed(nd)} to ${hi.toFixed(nd)}%`;
 };
+/** A difference in points with its 95% interval. */
+const pts = (v: number, lo: number, hi: number) => `${v.toFixed(1)} pts (${lo.toFixed(1)} to ${hi.toFixed(1)})`;
 
-export function Section({ id, title, sub, children }: { id: string; title: string; sub?: string; children: React.ReactNode }) {
+const ACC_TIP =
+  "Accuracy = 100 minus relative RMSE against the field value (Chave 2014 allometry, × 0.47 carbon fraction, × 44/12 for CO₂). The satellite model never saw the field values of the region it was scored on.";
+
+export function Section({ id, title, tip, children }: { id: string; title: string; tip?: string; children: ReactNode }) {
   return (
     <section className="block" id={id}>
       <div className="wrap">
-        <h2>{title}</h2>
-        {sub && <p className="section-sub">{sub}</p>}
+        <div className="sec-h">
+          <h2>{title}</h2>
+          <CourseTag course="rm" />
+        </div>
+        {tip && (
+          <div className="sec-dtl">
+            <Details>
+              <p>{tip}</p>
+            </Details>
+          </div>
+        )}
         {children}
       </div>
     </section>
   );
 }
+
+/** Label and value pairs: the home for any figure that used to sit in a sentence. Third item is a tooltip. */
+export type KVRow = [label: string, value: ReactNode, tip?: string];
+export function KV({ rows, style }: { rows: (KVRow | false | null | undefined)[]; style?: CSSProperties }) {
+  return (
+    <dl className="kv" style={{ marginTop: 10, ...style }}>
+      {rows
+        .filter((r): r is KVRow => !!r)
+        .map(([label, value, tip]) => (
+          <Fragment key={label}>
+            <dt title={tip}>{label}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
+    </dl>
+  );
+}
+const TILE_KV: CSSProperties = { marginTop: 6 };
 
 /* ================================================================== overview */
 
@@ -34,48 +68,51 @@ export function Overview() {
   const acc1ha = accuracy(H.plot_1ha_best);
   const proj = [accuracy(H.project_k0_labriere), accuracy(H.project_k0_geotrees)];
   const avg20 = [accuracy(H.avg20_labriere), accuracy(H.avg20_geotrees)];
+  const simMap = D.simulations_summary.find((r) => r.estimate === "map")!;
+  const e4All = D.tree_benchmark.find((r) => r.subset === "All" && r.estimator === "E4 count + formula (as is)")!;
   return (
-    <Section
-      id="overview"
-      title="The answer in one screen"
-      sub="Accuracy here means 100 minus the relative error (relative RMSE) of the satellite estimate against the field ground truth, which is computed with the standard formula (Chave 2014 allometry, then carbon fraction 0.47, then 44/12 for CO₂). The satellite model never saw the field values of the region it was scored on."
-    >
+    <Section id="overview" title="Overview" tip={ACC_TIP}>
       <div className="hero">
         <div className="card">
-          <div className="eyebrow">Per 1-hectare plot, satellite only</div>
+          <div className="eyebrow" title={ACC_TIP}>
+            1&nbsp;ha Labrière plots, satellite only
+          </div>
           <div className="hero-figure">{acc1ha.toFixed(0)}%</div>
-          <p style={{ margin: 0, color: "var(--text-secondary)" }}>
-            accuracy against the field formula on the 1&nbsp;ha Labrière plots (error {pct(H.plot_1ha_best)}). With Sentinel, Landsat and PALSAR
-            alone it was {accuracy(H.plot_1ha_base).toFixed(0)}%; adding a 1&nbsp;m canopy height map and GEDI lidar from Google Earth Engine
-            raised it.
-          </p>
           <div className="meter" aria-hidden>
             <div style={{ width: `${acc1ha}%` }} />
           </div>
+          <KV
+            rows={[
+              ["Error (relative RMSE)", pct(H.plot_1ha_best)],
+              ["Sentinel, Landsat, PALSAR only", `${accuracy(H.plot_1ha_base).toFixed(0)}%`],
+            ]}
+          />
         </div>
         <div className="card">
-          <h3>How to read the numbers</h3>
-          <ul style={{ margin: "10px 0 0", paddingLeft: 18, color: "var(--text-secondary)", fontSize: 14 }}>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Bigger areas are more accurate.</b> Errors of single plots partly cancel when a whole project is
-              added up.
-            </li>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Plot size matters more than the algorithm.</b> Small 0.05&nbsp;ha plots in Indonesia cannot be
-              predicted plot by plot.
-            </li>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Growth is not visible from space at this scale.</b> A regional default rate beat every
-              satellite change model.
-            </li>
-          </ul>
+          <h3>Accuracy by area</h3>
+          <KV
+            rows={[
+              ["0.05 ha plot (HCSA Indonesia)", `${accuracy(H.hcsa_best).toFixed(0)}%`],
+              ["1 ha plot (Labrière)", `${acc1ha.toFixed(0)}%`],
+              ["Project total, no plots (Labrière, GEO-TREES)", range(proj[0], proj[1])],
+              ["Average of 20 plots (Labrière, GEO-TREES)", range(avg20[0], avg20[1])],
+            ]}
+          />
         </div>
       </div>
       <div className="grid tiles">
         <Tile
-          label="Project total, no field plots (outside Indonesia)"
+          label="Project total, no field plots, outside Indonesia"
           value={range(proj[0], proj[1])}
-          detail={`Error ${pct(H.project_k0_labriere)} (Labrière) and ${pct(H.project_k0_geotrees)} (GEO-TREES)`}
+          detail={
+            <KV
+              style={TILE_KV}
+              rows={[
+                ["Error, Labrière", pct(H.project_k0_labriere)],
+                ["Error, GEO-TREES", pct(H.project_k0_geotrees)],
+              ]}
+            />
+          }
           status="good"
           statusText="Usable for screening"
           meter={Math.min(...proj)}
@@ -83,53 +120,96 @@ export function Overview() {
         <Tile
           label="Average of 20 plots"
           value={range(avg20[0], avg20[1])}
-          detail={`Error ${pct(H.avg20_labriere)} (Labrière) and ${pct(H.avg20_geotrees)} (GEO-TREES)`}
+          detail={
+            <KV
+              style={TILE_KV}
+              rows={[
+                ["Error, Labrière", pct(H.avg20_labriere)],
+                ["Error, GEO-TREES", pct(H.avg20_geotrees)],
+              ]}
+            />
+          }
           status="good"
           statusText="Errors cancel out"
           meter={Math.min(...avg20)}
         />
         <Tile
-          label="All 475 plots, one by one"
+          label="All 475 plots, per plot"
           value={`${accuracy(H.all_best).toFixed(0)}%`}
-          detail={`Error ${pct(H.all_best)}, down from ${pct(H.all_base)} (gain ${Math.abs(H.gain_all).toFixed(1)} points, 95% CI ${Math.abs(H.gain_all_hi).toFixed(1)}–${Math.abs(H.gain_all_lo).toFixed(1)})`}
+          detail={
+            <KV
+              style={TILE_KV}
+              rows={[
+                ["Error", `${pct(H.all_best)} (was ${pct(H.all_base)})`],
+                ["Gain, 95% CI", pts(-H.gain_all, -H.gain_all_hi, -H.gain_all_lo)],
+              ]}
+            />
+          }
           status="warning"
           statusText="Mixed plot sizes"
           meter={accuracy(H.all_best)}
         />
         <Tile
-          label="Small Indonesian plots (0.05 ha), one by one"
+          label="Indonesia, 0.05 ha, per plot"
           value={`${accuracy(H.hcsa_best).toFixed(0)}%`}
-          detail={`Error ${pct(H.hcsa_best)}. As a province total: ${accuracy(H.project_k0_hcsa).toFixed(0)}% (error ${pct(H.project_k0_hcsa)})`}
+          detail={
+            <KV
+              style={TILE_KV}
+              rows={[
+                ["Error", pct(H.hcsa_best)],
+                ["Province total", `${accuracy(H.project_k0_hcsa).toFixed(0)}% (error ${pct(H.project_k0_hcsa)})`],
+              ]}
+            />
+          }
           status="critical"
           statusText="Not usable per plot"
           meter={accuracy(H.hcsa_best)}
         />
         <Tile
-          label="Clear satellite views over Indonesian plots"
+          label="Clear Sentinel-2 views, Indonesia"
           value={share(H.idn_clear_share)}
-          detail={`of Sentinel-2 passes see the plot cloud-free. A 30% scene cloud filter throws away ${share(H.idn_scene30_clear_rejected)} of those clear views.`}
+          detail={<KV style={TILE_KV} rows={[["Lost to a 30% scene filter", share(H.idn_scene30_clear_rejected)]]} />}
           status="warning"
           statusText="Mask per plot, not per scene"
         />
         <Tile
-          label="Over-crediting risk with conformal crediting"
+          label="Over-credited, conformal crediting"
           value={share(H.sat_conformal_over)}
-          detail={`of ${H.n_projects} test projects over-credited (target 10%), satellite only, keeping ${share(H.sat_conformal_yield)} of the true stock (${share(H.gee_conformal_yield)} with the canopy height + GEDI map). The VM0047 deduction with 5–10 field plots over-credited ${range(H.vm0047_field_over_min * 100, H.vm0047_field_over_max * 100)}.`}
+          detail={
+            <KV
+              style={TILE_KV}
+              rows={[
+                ["Test projects", String(H.n_projects)],
+                ["Target", "10%"],
+                ["Credit kept, satellite only", share(H.sat_conformal_yield)],
+                ["Credit kept, + canopy height + GEDI", share(H.gee_conformal_yield)],
+                ["VM0047, 5 to 10 field plots", range(H.vm0047_field_over_min * 100, H.vm0047_field_over_max * 100)],
+              ]}
+            />
+          }
           status="good"
           statusText="Meets its target"
         />
         <Tile
-          label="1,000 simulated 1,000 ha projects"
-          value={`${D.simulations_summary.find((r) => r.estimate === "map")!.median_pct.toFixed(0)}%`}
-          detail={`median share of the field carbon that the map finds for a whole project, within ±25% in ${D.simulations_summary.find((r) => r.estimate === "map")!.within_25pct.toFixed(0)}% of projects. See the ten projects plot by plot.`}
+          label="Carbon found, median of 1,000 projects"
+          value={`${simMap.median_pct.toFixed(0)}%`}
+          detail={
+            <KV
+              style={TILE_KV}
+              rows={[
+                ["Project size", "1,000 ha"],
+                ["Projects within ±25%", `${simMap.within_25pct.toFixed(0)}%`],
+              ]}
+            />
+          }
           status="good"
           statusText="Close at project scale"
-          meter={D.simulations_summary.find((r) => r.estimate === "map")!.within_25pct}
+          meter={simMap.within_25pct}
         />
         <Tile
-          label="Counting trees from space"
+          label="Field stems found from space"
           value={`${D.trees_summary.count_sat_share_of_stems_pct.toFixed(0)}%`}
-          detail={`of the field stems found on the 1 m canopy height map; the field formula applied to them finds ${D.tree_benchmark.find((r) => r.subset === "All" && r.estimator === "E4 count + formula (as is)")!.sat_pct_of_field_total.toFixed(0)}% of the carbon. Wood species, which moves a plot by a fifth, cannot be seen at all.`}
+          detail={<KV style={TILE_KV} rows={[["Carbon found, count + formula", `${e4All.sat_pct_of_field_total.toFixed(0)}%`]]} />}
           status="critical"
           statusText="Canopy, not stems"
           meter={D.trees_summary.count_sat_share_of_stems_pct}
@@ -208,28 +288,21 @@ export function Accuracy() {
   const seeds = D.seed_stability;
   const seedRange = (k: string) => {
     const v = seeds.map((s) => s[k]);
-    return `${Math.min(...v).toFixed(1)}–${Math.max(...v).toFixed(1)}%`;
+    return `${Math.min(...v).toFixed(1)} to ${Math.max(...v).toFixed(1)}%`;
   };
 
   return (
     <Section
       id="accuracy"
-      title="How close is the satellite to the field?"
-      sub="Each plot is predicted by a LightGBM model trained only on the other regions (leave-one-region-out), so the score is what a new project would see. Pick a dataset; the 1 ha plots are the fair test of a satellite pixel stack."
+      title="Accuracy"
+      tip={`${ACC_TIP} LightGBM, leave-one-region-out: each plot is predicted by a model trained only on the other regions.`}
     >
       <div className="controls">
         <Segmented label="Dataset" options={subsetOpts} value={subset} onChange={setSubset} />
         <Segmented label="Show as" options={metricOpts} value={metric} onChange={setMetric} />
       </div>
       <div className="grid two">
-        <Card
-          title="Which satellite inputs help"
-          sub={`${DATASET_SHORT[subset]}, ${gee[0]?.n_samples ?? ""} plots. ${metric === "acc" ? "Accuracy = 100 − relative RMSE; higher is better." : "Relative RMSE; lower is better."}`}
-          takeaway="Fine canopy structure gave the largest gain: a 1 m canopy height map plus GEDI lidar. On every dataset, published biomass maps used as they are do worse than the model with canopy height and GEDI."
-          note={`Region-bootstrap 95% CI of the gain from canopy height + GEDI: ${boot
-            .map((b) => `${DATASET_SHORT[b.subset] ?? b.subset} ${b.diff_points.toFixed(1)} (${b.ci_lo.toFixed(1)} to ${b.ci_hi.toFixed(1)})`)
-            .join("; ")} points.`}
-        >
+        <Card title="Satellite inputs" sub={`${DATASET_SHORT[subset]}, ${gee[0]?.n_samples ?? ""} plots`}>
           <HBarChart
             ariaLabel="Accuracy by satellite input set"
             categories={Object.values(GEE_LABELS)}
@@ -249,6 +322,15 @@ export function Accuracy() {
                 : [];
             }}
           />
+          <KV
+            rows={boot.map(
+              (b): KVRow => [
+                `Gain from canopy height + GEDI, ${DATASET_SHORT[b.subset] ?? b.subset}`,
+                pts(-b.diff_points, -b.ci_hi, -b.ci_lo),
+                "Error points removed; region-bootstrap 95% CI",
+              ],
+            )}
+          />
           <TableView
             rows={gee.filter((r): r is NonNullable<typeof r> => !!r)}
             cols={[
@@ -261,11 +343,7 @@ export function Accuracy() {
             ]}
           />
         </Card>
-        <Card
-          title="Satellite estimate against the field value"
-          sub="Each dot is one plot, in Mg of above-ground biomass per hectare (log scale). On the dashed line the estimate equals the field value."
-          takeaway="The 1 ha plots hug the line. The small Indonesian plots scatter widely: a 0.05 ha circle is smaller than the area a satellite pixel stack can resolve."
-        >
+        <Card title="Satellite vs field">
           <div className="controls">
             <Segmented
               label="Model"
@@ -282,17 +360,13 @@ export function Accuracy() {
             points={scatter}
             labels={DS3.map((d) => DATASET_SHORT[d])}
             domain={domain}
-            xLabel="Field ground truth (Mg/ha)"
-            yLabel="Satellite estimate (Mg/ha)"
+            xLabel="Field ground truth (Mg/ha, log scale)"
+            yLabel="Satellite estimate (Mg/ha, log scale)"
             unit=" Mg/ha"
             height={440}
           />
         </Card>
-        <Card
-          title="Bigger areas are more accurate"
-          sub={`Error of the average of n plots, and of a whole region's total estimated with no local field plots. ${metric === "acc" ? "Shown as accuracy." : "Shown as error."}`}
-          takeaway="Plot errors partly cancel. With canopy height and GEDI, a project total outside Indonesia lands within about 7–9% of the field total without any local plot."
-        >
+        <Card title="By scale">
           <div className="controls">
             <Segmented
               label="Model"
@@ -316,6 +390,15 @@ export function Accuracy() {
             format={fmt}
             yMax={metric === "acc" ? 100 : undefined}
           />
+          <KV
+            rows={[
+              [
+                "Region total error, no plots, outside Indonesia",
+                range(H.project_k0_labriere, H.project_k0_geotrees, 1),
+                "With canopy height + GEDI; Labrière and GEO-TREES",
+              ],
+            ]}
+          />
           <TableView
             rows={D.project_scale}
             cols={[
@@ -331,12 +414,7 @@ export function Accuracy() {
             summary="Show the numbers (errors, %)"
           />
         </Card>
-        <Card
-          title="Sensor ladder (earlier inputs)"
-          sub={`${DATASET_SHORT[subset]}. The inputs available before the Earth Engine layers were added.`}
-          takeaway="Combining optical and radar and adding terrain helps; adding the Chloris map helps a little more. None of these closes the gap that canopy height closes."
-          note={`Stability: across 5 random seeds the error stayed within ${seedRange("All")} (all plots) and ${seedRange("Labriere2018")} (Labrière).`}
-        >
+        <Card title="Sensor ladder, earlier inputs" sub={DATASET_SHORT[subset]}>
           <HBarChart
             ariaLabel="Accuracy by sensor combination"
             categories={Object.values(LADDER_LABELS)}
@@ -348,6 +426,12 @@ export function Accuracy() {
               return r ? [{ label: "Relative RMSE", value: pct(r.rrmse_pct) }, { label: "R²", value: r.r2_score.toFixed(2) }] : [];
             }}
           />
+          <KV
+            rows={[
+              ["Error over 5 seeds, all plots", seedRange("All")],
+              ["Error over 5 seeds, Labrière", seedRange("Labriere2018")],
+            ]}
+          />
         </Card>
       </div>
     </Section>
@@ -356,6 +440,8 @@ export function Accuracy() {
 
 /* ================================================================== ground truth */
 
+const RHO_TIP = "ρ: correlation between the two censuses of the same trees (VM0047 Eq. 28)";
+
 export function GroundTruth() {
   const plots = D.gt_plots;
   const hw = [...plots.map((p) => p.rel_hw95_pct)].sort((a, b) => a - b);
@@ -363,18 +449,15 @@ export function GroundTruth() {
   const gp = D.gt_project;
   const blocks = D.gt_safe_blocks;
   const region = (r: string) => r.replace("IDN_", "").replace(/([a-z])([A-Z])/g, "$1 $2");
+  const sniMeets = gp.filter((r) => r.SNI7724_meets_20pct).length;
   return (
     <Section
       id="ground-truth"
-      title="How certain is the ground truth itself?"
-      sub="The field answer is also a model: tree diameter, height and wood density go through the Chave 2014 equation. We propagated their errors with a Monte Carlo (IPCC Approach 2) and scored each Indonesian province against SNI 7724, VM0047, AR-TOOL14, Gold Standard and VMD0017."
+      title="Ground truth uncertainty"
+      tip="The field value is also a model: diameter, height and wood density through Chave 2014. Errors propagated by Monte Carlo (IPCC Approach 2); provinces scored against SNI 7724, VM0047, AR-TOOL14, Gold Standard and VMD0017."
     >
       <div className="grid two">
-        <Card
-          title="Field value of each Indonesian plot, with its 95% range"
-          sub={`${plots.length} HCSA plots. The line is the Monte Carlo 95% range from measurement and allometry error.`}
-          takeaway={`A single small plot's own field value is uncertain by about ±${medHw.toFixed(0)}% (median). Plots with few trees are the least certain.`}
-        >
+        <Card title="Field value per plot" sub={`${plots.length} HCSA plots, Monte Carlo 95% range`}>
           <RangeChart
             ariaLabel="Ground truth biomass per plot with 95% interval"
             items={plots.map((p) => ({
@@ -388,25 +471,31 @@ export function GroundTruth() {
             yLabel="Above-ground biomass (Mg/ha, log scale)"
             unit=" Mg/ha"
           />
+          <KV rows={[["Median 95% half-width, one plot", `±${medHw.toFixed(0)}%`]]} />
         </Card>
-        <Card
-          title="Province-level uncertainty against the standards"
-          sub="90% uncertainty of the province mean (sampling + measurement). SNI 7724 asks for at most 20%; VM0047 deducts nothing below 10%."
-          takeaway="Five of six provinces meet SNI 7724 with the plots they have. Jambi does not: it needs about 71 plots for ±10%."
-        >
+        <Card title="Province uncertainty" sub="U90 of the province mean, sampling + measurement">
           <HBarChart
             ariaLabel="Province uncertainty"
             categories={gp.map((r) => region(r.region))}
             series={[{ label: "90% uncertainty", values: gp.map((r) => r.u90_total_pct) }]}
             format={(v) => `${v.toFixed(0)}%`}
             refs={[
-              { value: 10, label: "10%" },
+              { value: 10, label: "VM0047 10%" },
               { value: 20, label: "SNI 20%" },
             ]}
             tipExtra={(ci) => [
               { label: "Plots", value: String(gp[ci].n_plots) },
               { label: "Plots for ±10%", value: String(gp[ci].n_needed_10pct_90) },
               { label: "VM0047 deduction", value: pct(gp[ci].deduct_VM0047_pct) },
+            ]}
+          />
+          <KV
+            rows={[
+              ["Meet SNI 7724 (U90 ≤ 20%)", `${sniMeets} of ${gp.length} provinces`],
+              ["VM0047: no deduction below", "10%"],
+              ...gp
+                .filter((r) => !r.SNI7724_meets_20pct)
+                .map((r): KVRow => [`${region(r.region)}: plots for ±10%`, `${r.n_needed_10pct_90} (has ${r.n_plots})`]),
             ]}
           />
           <TableView
@@ -425,12 +514,7 @@ export function GroundTruth() {
             summary="Show deductions under each standard"
           />
         </Card>
-        <Card
-          wide
-          title="Growth from remeasured field plots (SAFE, Sabah)"
-          sub="90% uncertainty of each block's yearly biomass change. Remeasuring the same trees correlates the two censuses (ρ); ignoring that inflates the uncertainty."
-          takeaway={`Even the field answer for growth needs the census correlation ρ (VM0047 Eq. 28). Ignoring it, ${blocks.filter((b) => b.deduct_rho0_pct >= 100).length} of ${blocks.length} blocks lose their whole credit to the uncertainty deduction; with the measured ρ, ${blocks.filter((b) => b.deduct_rho_pct >= 100).length} still do.`}
-        >
+        <Card wide title="Growth uncertainty, SAFE" sub="U90 of yearly biomass change per block, Sabah">
           <ColumnChart
             ariaLabel="Growth uncertainty by block"
             categories={blocks.map((b) => b.block)}
@@ -441,6 +525,13 @@ export function GroundTruth() {
             format={(v) => `${v.toFixed(0)}%`}
             refs={[{ value: 100, label: "100%: whole credit deducted" }]}
             height={240}
+            yLabel="U90 (%)"
+          />
+          <KV
+            rows={[
+              ["Blocks fully deducted, ρ ignored", `${blocks.filter((b) => b.deduct_rho0_pct >= 100).length} of ${blocks.length}`, RHO_TIP],
+              ["Blocks fully deducted, measured ρ", `${blocks.filter((b) => b.deduct_rho_pct >= 100).length} of ${blocks.length}`, RHO_TIP],
+            ]}
           />
           <TableView
             rows={blocks}
@@ -475,24 +566,31 @@ const STRATEGY: Record<string, string> = {
 export function Clouds() {
   const [grp, setGrp] = useState<"Indonesia (HCSA)" | "all">("Indonesia (HCSA)");
   const scene = D.cloud_scene.filter((r) => r.group === grp);
+  const sc30 = scene.find((r) => r.scene_threshold_pct === 30);
   const rob = D.cloud_robustness.filter((r) => r.subset === "all");
+  const nLoc = D.cloud_group.reduce((a, r) => a + r.n_locations, 0);
+  const win90 = Math.min(...D.cloud_group.map((r) => r.P_win90_emp));
+  const kept = rob.filter((r) => r.strategy !== "impute").map((r) => r.rrmse_pct);
+  const impute = rob.filter((r) => r.strategy === "impute");
+  const imputeWorst = impute.length ? impute.reduce((a, r) => (r.q > a.q ? r : a)) : null;
   return (
     <Section
       id="clouds"
       title="Clouds"
-      sub="Sentinel-2 scene classification read at each plot, every pass from 2021 to 2023 (97 locations). What matters is whether the plot itself is clear, not the whole 100 km scene."
+      tip="Sentinel-2 scene classification read at each plot, every pass. A scene is 100 km across; what counts is whether the plot itself is clear."
     >
       <div className="grid two">
-        <Card title="Share of passes that see the plot clear, by month" sub="Indonesian plots are clear least often from October to February.">
+        <Card title="Clear passes by month" sub={`Sentinel-2, 2021 to 2023, ${nLoc} locations`}>
           <LineChart
             ariaLabel="Monthly clear-sky share by region"
             series={GROUPS.map((g) => ({ label: g, points: D.cloud_month.map((r) => ({ x: r.month, y: r[g] })) }))}
             xFormat={(v) => MONTHS[v - 1]}
             yFormat={(v) => `${(v * 100).toFixed(0)}%`}
             yMax={0.7}
+            yLabel="Clear share of passes"
           />
         </Card>
-        <Card title="Clear views per region" sub="Share of all Sentinel-2 passes in 2021–2023 that saw the plot cloud-free.">
+        <Card title="Clear share by region">
           <HBarChart
             ariaLabel="Clear-sky share by region"
             categories={GROUPS}
@@ -511,15 +609,9 @@ export function Clouds() {
                 : [];
             }}
           />
-          <p className="takeaway">
-            A clear view almost always arrives within 90 days, so a 90-day window per plot is enough; the problem is the scene filter, not the sky.
-          </p>
+          <KV rows={[["Clear view within 90 days, every region", share(win90)]]} />
         </Card>
-        <Card
-          title="What a scene-level cloud filter does"
-          sub="Many pipelines keep a Sentinel-2 scene only if its whole-scene cloud cover is below a threshold. Checked against the plot's own pixels:"
-          takeaway="At the common 30% threshold the filter throws away about two thirds of the clear views over Indonesian plots, and a third of the scenes it keeps are cloudy over the plot. Mask clouds per plot instead."
-        >
+        <Card title="Scene cloud filter" sub="100 km scene cover vs the plot's own pixels">
           <div className="controls">
             <Segmented
               label="Region"
@@ -542,12 +634,16 @@ export function Clouds() {
             yMax={1}
             xLabel="Scene cloud-cover threshold"
           />
+          {sc30 && (
+            <KV
+              rows={[
+                ["Clear views thrown away, 30% filter", share(sc30.clear_plots_rejected)],
+                ["Kept scenes cloudy at the plot, 30% filter", share(sc30.plot_cloudy_given_pass)],
+              ]}
+            />
+          )}
         </Card>
-        <Card
-          title="When optical data is missing"
-          sub="We clouded out a growing share of plots on purpose and re-scored the satellite model (all plots)."
-          takeaway="Filling missing optical values with averages is the one strategy that breaks. Leaving the gaps to the model, training with optical dropped, or switching to radar all stay near 48–50% error."
-        >
+        <Card title="Missing optical data" sub={`All ${rob[0]?.n ?? ""} plots`}>
           <LineChart
             ariaLabel="Error as more plots lose optical data"
             series={Object.keys(STRATEGY).map((s) => ({
@@ -559,6 +655,12 @@ export function Clouds() {
             xLabel="Share of plots with optical data removed"
             yLabel="Relative RMSE"
             yMax={100}
+          />
+          <KV
+            rows={[
+              kept.length > 0 && ["Error, the other three strategies", range(Math.min(...kept), Math.max(...kept))],
+              imputeWorst && [`Error, fill with averages, ${(imputeWorst.q * 100).toFixed(0)}% removed`, `${imputeWorst.rrmse_pct.toFixed(0)}%`],
+            ]}
           />
         </Card>
       </div>
@@ -581,16 +683,19 @@ export function Confidence() {
   const [caSub, setCaSub] = useState<"all" | "HCSA_Indonesia" | "GEO-TREES" | "Labriere2018">("all");
   const rows = Object.keys(METHODS).map((m) => D.interval_methods.find((r) => r.method === m && r.subset === sub));
   const ca = (cond: string, method: string) => D.cloud_aware.find((r) => r.condition === cond && r.subset === caSub && r.method === method)?.coverage ?? null;
-  const caAll = (cond: string, method: string) => D.cloud_aware.find((r) => r.condition === cond && r.subset === "all" && r.method === method)?.coverage ?? 0;
+  const caRow = (subset: string, method: string) => D.cloud_aware.find((r) => r.condition === "fully clouded" && r.subset === subset && r.method === method);
   const caBoot = D.bootstrap_ci.find((r) => r.metric.startsWith("coverage cloud-aware - plain"));
+  const cqrAll = D.interval_methods.find((r) => r.method === "cqr" && r.subset === "all");
+  const hcsaCov = D.interval_methods.filter((r) => r.subset === "HCSA_Indonesia").map((r) => r.coverage);
+  const [pAll, aAll, pH, aH] = [caRow("all", "plain"), caRow("all", "aware"), caRow("HCSA_Indonesia", "plain"), caRow("HCSA_Indonesia", "aware")];
   return (
     <Section
       id="confidence"
-      title="Confidence that means something"
-      sub="A 90% interval should contain the field value 9 times out of 10. We checked that on plots the model never saw, instead of trusting a letter grade."
+      title="Confidence intervals"
+      tip="A 90% interval should contain the field value 9 times out of 10. Coverage: share of plots whose field value fell inside the interval, on plots the model never saw."
     >
       <div className="grid two">
-        <Card title="Do 90% intervals hold 90% of the time?" sub="Share of plots whose field value fell inside the interval.">
+        <Card title="90% interval coverage">
           <div className="controls">
             <Segmented
               label="Plots"
@@ -622,12 +727,15 @@ export function Confidence() {
                 : [];
             }}
           />
-          <p className="takeaway">
-            Conformal quantile regression keeps close to 90% with the narrowest honest intervals overall. On the small Indonesian plots every method falls
-            short, which is itself a warning sign for that data.
-          </p>
+          <KV
+            rows={[
+              cqrAll && ["CQR coverage, all plots", share(cqrAll.coverage)],
+              cqrAll && ["CQR width (upper ÷ lower), all plots", `${cqrAll.median_ratio_hi_lo.toFixed(1)}×`],
+              hcsaCov.length > 0 && ["Best coverage, HCSA 0.05 ha", share(Math.max(...hcsaCov))],
+            ]}
+          />
         </Card>
-        <Card title="Cloud-aware intervals" sub="Intervals calibrated with optical data randomly removed, compared with plain intervals, when every plot is clouded.">
+        <Card title="Cloud-aware intervals">
           <div className="controls">
             <Segmented
               label="Plots"
@@ -653,12 +761,14 @@ export function Confidence() {
             refs={[{ value: 0.9, label: "90% target" }]}
             height={240}
           />
-          <p className="takeaway">
-            Across all plots under full cloud, plain CQR drops to {share(caAll("fully clouded", "plain"))} while the cloud-aware version holds{" "}
-            {share(caAll("fully clouded", "aware"))}
-            {caBoot ? ` (gain ${caBoot.value.toFixed(1)} points, 95% CI ${caBoot.ci_lo.toFixed(1)}–${caBoot.ci_hi.toFixed(1)})` : ""}. It does this by
-            widening the interval, not by guessing. On the small HCSA plots neither reaches 90%.
-          </p>
+          <KV
+            rows={[
+              pAll && aAll && ["All plots, fully clouded", `${share(pAll.coverage)} plain, ${share(aAll.coverage)} aware`],
+              caBoot && ["Gain, 95% CI", pts(caBoot.value, caBoot.ci_lo, caBoot.ci_hi)],
+              pAll && aAll && ["Width (upper ÷ lower)", `${pAll.median_ratio_hi_lo.toFixed(1)}× plain, ${aAll.median_ratio_hi_lo.toFixed(1)}× aware`],
+              pH && aH && ["HCSA 0.05 ha, fully clouded", `${share(pH.coverage)} plain, ${share(aH.coverage)} aware`],
+            ]}
+          />
         </Card>
       </div>
     </Section>
@@ -682,6 +792,7 @@ const RULES_K: Record<string, string> = {
   "conformal plain": "Conformal crediting",
   "design lower bound T - t SE": "Design lower bound",
 };
+const MAP_TRIO = ["E2 (blind LightGBM)", "E2 x 1.1 (over-predicting)", "E2 x 1.2 (over-predicting)"];
 
 export function Crediting() {
   const [fm, setFm] = useState<"over" | "yield">("over");
@@ -698,21 +809,20 @@ export function Crediting() {
     D.conformal_crediting.find((r) => r.setting === setting && r.rule === rule && r.k === k && r.design === design && r.delta === 0.1)?.over_rate ?? null;
   const estimators = Array.from(new Set(D.crediting_robustness.map((r) => r.estimator)));
   const rob = (est: string, bound: string) => D.crediting_robustness.find((r) => r.estimator === est && r.bound === bound && r.delta === Number(delta));
+  const trio = (bound: string) =>
+    MAP_TRIO.map((e) => rob(e, bound))
+      .map((r) => (r ? share(r.realised_over) : "n/a"))
+      .join(", ");
+  const chl = rob("Chloris product", "conformal");
   const vmSat = fr.find((r) => r.rule === "satellite: VM0047 deduction");
-  const bankOther = D.bank_stress.find((r) => r.scheme === "other datasets only" && r.delta === 0.1);
-  const bankSmall = D.bank_stress.find((r) => r.scheme === "same dataset, other regions" && r.delta === 0.1);
   return (
     <Section
       id="crediting"
-      title="From intervals to credits"
-      sub="Conformal crediting issues credit = estimate × exp(−q·r), where q is learned from how badly the satellite over-estimated other regions' projects. It guarantees that at most a share δ of projects is over-credited, and inflating the map does not change the credit. Tested on 31 projects."
+      title="Crediting"
+      tip="Conformal crediting: credit = estimate × exp(−q·r), with q learned from how far the satellite over-estimated other regions' projects. At most a share δ of projects is over-credited, and inflating the map does not change the credit."
     >
       <div className="grid two">
-        <Card
-          title="Does the over-crediting target hold?"
-          sub="Satellite only, no field plot in the project. The target δ is the over-crediting share the issuer accepts."
-          note={vmSat ? `For reference, the VM0047 deduction applied to the satellite-only uncertainty over-credits ${share(vmSat.over)} but keeps only ${share(vmSat.yield)} of the true stock.` : undefined}
-        >
+        <Card title="Target vs realised" sub={`Satellite only, no field plots, ${H.n_projects} projects`}>
           <div className="controls">
             <Segmented
               label="Measure"
@@ -737,16 +847,16 @@ export function Crediting() {
             diagonal={fm === "over" ? "Realised = target" : undefined}
             xLabel="Target over-crediting share δ"
           />
-          <p className="takeaway">
-            Conformal crediting tracks its target (at δ = 10%: {share(H.sat_conformal_over, 1)} over-credited) while keeping{" "}
-            {share(H.sat_conformal_yield)} of the true stock.
-          </p>
+          <KV
+            rows={[
+              ["Conformal, δ = 10%: over-credited", share(H.sat_conformal_over, 1)],
+              ["Conformal, δ = 10%: credit kept", share(H.sat_conformal_yield)],
+              vmSat && ["VM0047 deduction: over-credited", share(vmSat.over)],
+              vmSat && ["VM0047 deduction: credit kept", share(vmSat.yield)],
+            ]}
+          />
         </Card>
-        <Card
-          title="With field plots: VM0047 against conformal crediting"
-          sub="Share of projects over-credited at a 10% target. Random or ranked sampling of 5 or 10 plots."
-          takeaway={`The VM0047 uncertainty deduction over-credits ${range(H.vm0047_field_over_min * 100, H.vm0047_field_over_max * 100)} of projects with 5–10 random plots and the satellite (ratio estimator). Conformal crediting stays at or below the 10% target in every design.`}
-        >
+        <Card title="With field plots" sub="Over-credited share, δ = 10%">
           <div className="controls">
             <Segmented
               label="Estimator"
@@ -767,12 +877,14 @@ export function Crediting() {
             refs={[{ value: 0.1, label: "10% target" }]}
             height={250}
           />
+          <KV
+            rows={[
+              ["VM0047, satellite + 5 to 10 random plots", range(H.vm0047_field_over_min * 100, H.vm0047_field_over_max * 100)],
+              ["Conformal, worst design", share(H.conformal_field_over_max, 1)],
+            ]}
+          />
         </Card>
-        <Card
-          title="Does a worse or inflated map break it?"
-          sub="Over-credited share across six maps, including the model's map inflated by 10% and 20% and the sharper canopy height + GEDI map."
-          takeaway="Inflating the map by 10% or 20% does not change conformal over-crediting at all, so inflation does not buy credits. The parametric bounds drift upward as the map is inflated. The weakest map (Chloris) overshoots the 10% target by about 3 points."
-        >
+        <Card title="Inflated or weaker maps" sub={`Over-credited share, ${estimators.length} maps`}>
           <div className="controls">
             <Segmented
               label="Target"
@@ -795,14 +907,24 @@ export function Crediting() {
               const r = rob(estimators[ci], Object.keys(BOUNDS)[si]);
               return r
                 ? [
-                    { label: "95% CI", value: `${share(r.ci_lo)}–${share(r.ci_hi)}` },
+                    { label: "95% CI", value: `${share(r.ci_lo)} to ${share(r.ci_hi)}` },
                     { label: "Credit kept", value: share(r.yield) },
                   ]
                 : [];
             }}
           />
+          <KV
+            rows={[
+              ["Conformal: map, ×1.1, ×1.2", trio("conformal")],
+              ["Parametric, independent: map, ×1.1, ×1.2", trio("parametric, independent")],
+              chl && [
+                "Chloris, conformal",
+                `${share(chl.realised_over)} (${chl.realised_over >= Number(delta) ? "+" : ""}${((chl.realised_over - Number(delta)) * 100).toFixed(1)} pts vs target)`,
+              ],
+            ]}
+          />
         </Card>
-        <Card title="How many calibration projects are needed?" sub="Over-crediting at a 10% and 20% target when calibrating on different pools of other projects.">
+        <Card title="Calibration bank">
           <TableView
             rows={D.bank_stress}
             open
@@ -815,11 +937,7 @@ export function Crediting() {
               { key: "n", label: "Min. projects", num: true, get: (r) => r.n_cal_min },
             ]}
           />
-          <p className="takeaway">
-            Calibrating on other regions of any dataset meets the target. Calibrating only on other datasets misses it at δ = 10% (
-            {share(bankOther?.over ?? 0, 1)}). With as few as {bankSmall?.n_cal_min} calibration projects the credit kept collapses to{" "}
-            {share(bankSmall?.yld ?? 0)}: at δ = 10% a bank needs at least 9 projects for the conformal quantile to exist.
-          </p>
+          <KV rows={[["Smallest bank for the quantile, δ = 10%", "9 projects", "Smallest n with ceil((n + 1)(1 − δ)) ≤ n"]]} />
         </Card>
       </div>
     </Section>
@@ -833,8 +951,8 @@ export function Sequestration() {
   const items: { label: string; mae: number | undefined; rmse: number | undefined }[] = [
     { label: "No change (zero growth)", ...pickSeq("gain", "no change") },
     { label: "Regional default growth rate", ...pickSeq("gain", "regional default rate") },
-    { label: "Landsat gain–loss (dNBR)", ...pickSeq("gain", "gain-loss (d_nbr)") },
-    { label: "Landsat gain–loss (dNDVI)", ...pickSeq("gain", "gain-loss (d_ndvi)") },
+    { label: "Landsat gain-loss (dNBR)", ...pickSeq("gain", "gain-loss (d_nbr)") },
+    { label: "Landsat gain-loss (dNDVI)", ...pickSeq("gain", "gain-loss (d_ndvi)") },
     { label: "Change model, Earth Engine inputs", ...pickSeq("gee", "change model with GEE inputs (LOBO)") },
     { label: "Change model, earlier inputs", ...pickSeq("imp", "S3_change_lobo") },
     { label: "Chloris map difference", ...pickSeq("imp", "S0_chloris") },
@@ -853,18 +971,15 @@ export function Sequestration() {
     const r = D.seq_improvement.find((x) => x.level === level && x.model_name === key);
     return { mae: r?.mae, rmse: r?.rmse };
   }
+  const nPlots = D.seq_improvement.find((r) => r.level === "plot")?.n;
+  const satMae = items
+    .slice(2)
+    .map((i) => i.mae)
+    .filter((v): v is number => v != null);
   return (
-    <Section
-      id="sequestration"
-      title="Growth: the honest negative result"
-      sub="Credits for regrowth need the change in carbon, not the stock. On 196 remeasured SAFE plots in Sabah (oil palm excluded), we asked whether any satellite method beats a simple regional default rate."
-    >
+    <Section id="sequestration" title="Growth">
       <div className="grid two">
-        <Card
-          title="Error of each growth estimate"
-          sub="Mean absolute error of yearly above-ground biomass change, Mg/ha/yr; lower is better."
-          takeaway="The regional default rate wins. At this plot size and with these sensors, information about growth comes from nearby field remeasurements, not from the pixels."
-        >
+        <Card title="Growth error by method" sub={`MAE, Mg/ha/yr; ${nPlots ?? ""} SAFE plots (Sabah), no oil palm`}>
           <div className="controls">
             <Segmented
               label="Level"
@@ -884,25 +999,12 @@ export function Sequestration() {
             emphasize={[1]}
             tipExtra={(ci) => (items[ci].rmse != null ? [{ label: "RMSE", value: (items[ci].rmse as number).toFixed(2) }] : [])}
           />
-        </Card>
-        <Card title="What this means for NusaCarbon" sub="Where satellites are useful today, and where they are not.">
-          <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: 14, color: "var(--text-secondary)", display: "grid", gap: 8 }}>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Stock, project scale:</b> usable for screening and baselines outside small-plot settings, with
-              conformal crediting to cap the over-crediting risk.
-            </li>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Stock, single small plot:</b> not usable; measure it.
-            </li>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Growth:</b> use a regional default rate or field remeasurement; satellites flag disturbance,
-              not growth.
-            </li>
-            <li>
-              <b style={{ color: "var(--text-primary)" }}>Next:</b> drone lidar above the canopy and a drone swarm under it, tested with the same blind
-              protocol (see Method).
-            </li>
-          </ul>
+          <KV
+            rows={[
+              items[1].mae != null && ["Regional default rate, MAE", items[1].mae.toFixed(2)],
+              satMae.length > 0 && ["Best satellite method, MAE", Math.min(...satMae).toFixed(2)],
+            ]}
+          />
         </Card>
       </div>
     </Section>
@@ -914,24 +1016,24 @@ export function Sequestration() {
 const TIERS = [
   {
     tier: "Under canopy",
-    sensor: "Drone swarm with laser scanner (to be built)",
-    role: "Measure tree diameter and position on 1 ha plots without a field crew; becomes the ground truth",
-    evidence: "Piloted under-canopy UAV laser scanning: DBH error 0.6–0.9 cm (boreal); autonomous flight 3.8–22% by stand complexity",
-    test: "H1: swarm DBH within 3% of tape on tropical stems, ≥90% of stems detected",
+    sensor: "Drone swarm + laser scanner (to be built)",
+    role: "Stem diameter and position on 1 ha plots; new ground truth",
+    evidence: "UAV laser scanning: DBH error 0.6 to 0.9 cm (boreal); autonomous flight 3.8 to 22% by stand complexity",
+    test: "H1: DBH within 3% of tape; ≥90% of stems detected",
   },
   {
     tier: "Above canopy",
     sensor: "DJI Matrice 350 RTK + Zenmuse L2 lidar",
-    role: "Canopy height over the whole project, converted to biomass with the under-canopy plots; repeat flights for growth",
-    evidence: "L2: 4 cm vertical accuracy at 150 m, ~2.5 km² per flight (manufacturer); airborne lidar in Sabah: 13% at 1 ha",
-    test: "H2: lidar biomass within 15% at 1 ha; H3: repeat-flight growth beats the default rate",
+    role: "Canopy height, whole project; repeat flights for growth",
+    evidence: "L2: 4 cm vertical at 150 m, ~2.5 km² per flight (manufacturer); airborne lidar, Sabah: 13% at 1 ha",
+    test: "H2: biomass within 15% at 1 ha; H3: repeat-flight growth beats the default rate",
   },
   {
     tier: "Satellite",
     sensor: "Sentinel-1/2, Landsat, PALSAR, GEDI, 1 m canopy height",
-    role: "Wall-to-wall stock, yearly disturbance monitoring, screening",
+    role: "Wall-to-wall stock, yearly disturbance, screening",
     evidence: `This study: ${pct(H.plot_1ha_best, 0)} error at 1 ha; ${range(H.project_k0_labriere, H.project_k0_geotrees)} on project totals outside Indonesia; no skill for growth`,
-    test: "Gain when calibrated on drone lidar instead of sparse plots",
+    test: "Gain when calibrated on drone lidar",
   },
 ];
 
@@ -939,26 +1041,24 @@ export function Method() {
   return (
     <Section
       id="method"
-      title="Method: a blind test with two isolated grids"
-      sub="The field answer (right grid) is computed and sealed before the satellite side (left grid) makes its estimate. A hash-chained ledger records the order, so any change after the reveal is detectable."
+      title="Method"
+      tip="The field answer (right grid) is computed and sealed before the satellite side (left grid) makes its estimate. A hash-chained ledger records the order."
     >
       <div className="flow">
         <div className="lane" style={{ ["--lane-color" as string]: "var(--series-3)" }}>
           <h4>Right grid: field ground truth</h4>
-          <div className="who">476 plots: HCSA Indonesia, GEO-TREES, Labrière</div>
+          <div className="who">476 plots: HCSA, GEO-TREES, Labrière</div>
           <ol>
             <li>
-              Tree diameter, height, wood density<small>nested plots by SNI 7724 / HCSA</small>
+              Diameter, height, wood density<small>SNI 7724</small>
             </li>
             <li>
-              Chave 2014 allometry → biomass<small>Monte Carlo error, IPCC Approach 2</small>
+              Chave 2014 → biomass<small>Monte Carlo, IPCC Approach 2</small>
             </li>
             <li>
-              × 0.47 carbon fraction × 44/12<small>tonnes CO₂e per hectare</small>
+              × 0.47 × 44/12<small>t CO₂e/ha</small>
             </li>
-            <li>
-              Sealed<small>hash written to the ledger</small>
-            </li>
+            <li>Sealed (hash)</li>
           </ol>
         </div>
         <div className="lane">
@@ -966,48 +1066,40 @@ export function Method() {
           <div className="who">hash-chained, append-only</div>
           <div className="ledger-steps">
             <div>
-              <b>1. Seal</b>
-              <span>field values hashed and locked</span>
+              <b>1. Seal field values</b>
             </div>
             <div className="arrow">↓</div>
             <div>
-              <b>2. Commit</b>
-              <span>satellite predictions hashed</span>
+              <b>2. Commit predictions</b>
             </div>
             <div className="arrow">↓</div>
             <div>
-              <b>3. Release</b>
-              <span>field values unlocked</span>
+              <b>3. Release field values</b>
             </div>
             <div className="arrow">↓</div>
             <div>
               <b>4. Reveal and score</b>
-              <span>accuracy, intervals, credits</span>
             </div>
           </div>
         </div>
         <div className="lane" style={{ ["--lane-color" as string]: "var(--series-1)" }}>
           <h4>Left grid: satellite only</h4>
-          <div className="who">sees plot location, size and date, nothing else</div>
+          <div className="who">location, size and date only</div>
           <ol>
             <li>
-              Sentinel-1/2, Landsat, PALSAR<small>per-plot cloud mask, 90-day window</small>
+              Sentinel-1/2, Landsat, PALSAR<small>90-day window, plot cloud mask</small>
             </li>
             <li>
-              Google Earth Engine layers<small>1 m and 10 m canopy height, GEDI L4A/L2A/L4B, ESA CCI, Hansen</small>
+              Earth Engine layers<small>canopy height 1 m + 10 m, GEDI L4A/L2A/L4B, ESA CCI, Hansen</small>
             </li>
-            <li>
-              LightGBM, leave-one-region-out<small>log biomass, Duan smearing</small>
-            </li>
-            <li>
-              Estimate + 90% interval<small>conformal quantile regression</small>
-            </li>
+            <li>LightGBM, leave-one-region-out</li>
+            <li>Estimate + 90% interval (CQR)</li>
           </ol>
         </div>
       </div>
       <div className="card" style={{ marginTop: 16 }}>
-        <h3>Roadmap: three measurement tiers</h3>
-        <p className="sub">NusaCarbon&apos;s planned drones, and what each tier still has to prove. No drone data enter the results above.</p>
+        <h3>Roadmap: three tiers</h3>
+        <p className="sub">Planned. No drone data enter the results above.</p>
         <div className="table-scroll">
           <table>
             <thead>

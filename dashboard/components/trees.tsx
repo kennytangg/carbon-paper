@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { ColumnChart, HBarChart, Legend, Segmented } from "./charts";
-import { Section } from "./sections";
+import { KV, Section, type KVRow } from "./sections";
 import { Card, TableView, Tile } from "./ui";
 import { D, DATASET_SHORT, type ChmExample } from "@/lib/data";
 
@@ -20,6 +20,7 @@ const t0 = (v: number) => Math.round(v).toLocaleString("en-US");
 const p0 = (v: number) => `${v.toFixed(0)}%`;
 const SIM = Object.fromEntries(D.simulations_summary.map((r) => [r.estimate, r]));
 const site = (s: string) => s.replace("Labriere", "Labrière");
+const TILE_KV = { marginTop: 6 };
 
 /* ================================================================== how it works */
 
@@ -30,7 +31,7 @@ function StemList() {
     <>
       <TableView
         open
-        summary={`The stem list of plot ${rows[0].plot_id.replace("HCSA_", "").replace(/_/g, " ")}: ${rows.length} measured stems`}
+        summary={`Stem list, plot ${rows[0].plot_id.replace("HCSA_", "").replace(/_/g, " ")}: ${rows.length} stems`}
         rows={rows}
         cols={[
           { key: "d", label: "Diameter (cm)", num: true, get: (r) => r.dbh_cm.toFixed(1) },
@@ -44,19 +45,25 @@ function StemList() {
           { key: "m", label: "Mg/ha", num: true, get: (r) => r.agb_Mg_ha.toFixed(1) },
         ]}
       />
-      <p className="note">
-        Sum: {total.toFixed(1)} Mg of above-ground biomass per hectare, × 0.47 × 44/12 = {t0(total * 0.47 * (44 / 12))} t CO₂e per hectare. Stems under
-        15 cm are counted in the inner 0.01 ha circle, so each stands for 100 per hectare; larger stems stand for 20.
-      </p>
+      <KV
+        rows={[
+          ["Sum, above-ground biomass", `${total.toFixed(1)} Mg/ha`],
+          ["× 0.47 × 44/12", `${t0(total * 0.47 * (44 / 12))} t CO₂e/ha`],
+          ["Each stem < 15 cm (0.01 ha circle)", "100 per ha"],
+          ["Each stem ≥ 15 cm (0.05 ha circle)", "20 per ha"],
+        ]}
+      />
     </>
   );
 }
+
+const NDVI_TIP = "≥ 0.6: dense green canopy; 0.2 to 0.6: sparse or mixed vegetation; below 0.2: bare soil, rock, water or cloud";
 
 function NdviCalc() {
   const [nir, setNir] = useState(0.3);
   const [red, setRed] = useState(0.04);
   const ndvi = (nir - red) / (nir + red || 1);
-  const read = ndvi >= 0.6 ? "dense green canopy" : ndvi >= 0.2 ? "sparse or mixed vegetation" : "bare soil, rock, water or cloud";
+  const read = ndvi >= 0.6 ? "dense canopy" : ndvi >= 0.2 ? "sparse or mixed" : "bare, water or cloud";
   return (
     <div className="calc" aria-label="NDVI calculator">
       <label>
@@ -69,8 +76,8 @@ function NdviCalc() {
         <input type="range" min={0} max={0.3} step={0.01} value={red} onChange={(e) => setRed(+e.target.value)} />
         <output>{red.toFixed(2)}</output>
       </label>
-      <div>
-        NDVI = ({nir.toFixed(2)} − {red.toFixed(2)}) / ({nir.toFixed(2)} + {red.toFixed(2)}) = <b>{ndvi.toFixed(2)}</b>, a rough guide says {read}.
+      <div title={NDVI_TIP}>
+        NDVI = ({nir.toFixed(2)} − {red.toFixed(2)}) / ({nir.toFixed(2)} + {red.toFixed(2)}) = <b>{ndvi.toFixed(2)}</b> ({read})
       </div>
     </div>
   );
@@ -240,7 +247,8 @@ function CanopyMap({ ex }: { ex: ChmExample }) {
   );
 }
 
-function exampleText(ex: ChmExample) {
+/** The figures behind each example plot: what the map shows inside the plot circle. */
+function exampleRows(ex: ChmExample): KVRow[] {
   const n = ex.size;
   const c = n / 2;
   let sum = 0;
@@ -253,94 +261,74 @@ function exampleText(ex: ChmExample) {
       }
   const meanH = sum / Math.max(1, cnt);
   if (ex.trees.length === 0 && meanH < 2)
-    return `The map reads under 2 m over the whole plot, although the field measured ${t0(ex.field_tco2e_ha)} t CO₂e per hectare of forest. Here the map, not the forest, is empty; this happened on ${D.no_canopy_plots} of the 475 plots.`;
+    return [
+      ["Mean canopy height in plot", "< 2 m"],
+      ["Plots where the map is empty", `${D.no_canopy_plots} of ${D.plots.length}`],
+    ];
   if (ex.trees.length === 0)
-    return `The plot circle is ${Math.round(2 * ex.footprint_r_m)} m across. The map shows canopy ${meanH.toFixed(0)} m tall on average, but no tree top falls inside the circle, so E4 counts nothing.${ex.field_stems_ha != null ? ` The field crew counted ${t0(ex.field_stems_ha)} stems per hectare here.` : ""}`;
-  return `The map finds ${ex.trees.length} crowns: the large trees whose tops reach the canopy. The trees under them never appear on a map of the canopy surface; in the HCSA stem lists the median plot has ${t0(T.stems_ha_median)} stems per hectare.`;
+    return [
+      ["Plot diameter", `${Math.round(2 * ex.footprint_r_m)} m`],
+      ["Mean canopy height in plot", `${meanH.toFixed(0)} m`],
+      ["Tree tops inside plot", "0"],
+    ];
+  return [
+    ["Crowns found in plot", String(ex.trees.length)],
+    ["Median HCSA plot, field stems/ha", t0(T.stems_ha_median)],
+  ];
 }
 
 export function HowItWorks() {
   const [exId, setExId] = useState(D.chm_examples[0].plot_id);
   const ex = D.chm_examples.find((e) => e.plot_id === exId) ?? D.chm_examples[0];
   const nd = D.ndvi;
+  const ndLast = nd[nd.length - 1];
+  const cls = (s: string) => s.replace(">=", "≥");
   return (
-    <Section
-      id="how"
-      title="How each side gets its number"
-      sub="Coordinates only say where a plot is. The field side measures the trees standing there; the satellite side only has pixels over the same spot. Both end with the same factors: × 0.47 for carbon and × 44/12 for CO₂."
-    >
+    <Section id="how" title="How it works">
       <div className="grid two">
-        <Card
-          title="Field (right grid): the trees are the data"
-          sub="What a ground-truth plot contains, step by step, as done for the HCSA plots."
-          takeaway="The coordinates are only the address. The ground truth is the stem list: every tree's diameter, height and species, and the wood density that the species sets."
-        >
-          <ol className="steps">
-            <li>
-              <b>Find the plot.</b> The crew walks to the coordinates and lays out a 0.05 ha circle (12.6 m radius), with an inner 0.01 ha circle for small
-              stems.
-            </li>
-            <li>
-              <b>Measure every stem.</b> Each tree of 5 cm or more is tagged; its diameter is taped at 1.3 m and its height taken with a clinometer.
-            </li>
-            <li>
-              <b>Name the species.</b> The local name is resolved by a botanist to species, genus and family.
-            </li>
-            <li>
-              <b>Look up wood density.</b> The species sets ρ, the dry mass per volume of its wood. Two trees of the same size can differ by more than half
-              in mass.
-            </li>
-            <li>
-              <b>Apply the formula</b> to each tree, add them up per hectare, then × 0.47 × 44/12.
-            </li>
-          </ol>
+        <Card title="Field side (right grid)">
+          <KV
+            style={{ marginTop: 0 }}
+            rows={[
+              ["Plot", "0.05 ha circle, radius 12.6 m"],
+              ["Inner circle, stems < 15 cm", "0.01 ha"],
+              ["Stems measured", "≥ 5 cm"],
+              ["Diameter taped at", "1.3 m"],
+              ["Mass difference, same size, other species", "> 50%", "Set by wood density ρ"],
+            ]}
+          />
           <div className="formula">AGB per tree (kg) = 0.0673 × (ρ × D² × H)^0.976</div>
           <StemList />
         </Card>
-        <Card
-          title="Satellite (left grid): only pixels at the coordinates"
-          sub="The satellite never sees the stem list. It sees light and radar echoes over the plot."
-          takeaway={`Greenness saturates: median NDVI is ${nd[0].median.toFixed(2)} below 100 Mg/ha and ${nd[nd.length - 1].median.toFixed(2)} above 300. Above 150 Mg/ha its rank correlation with biomass is ${nd[0].spearman_agb150.toFixed(2)}, so the model leans on radar, canopy height and GEDI.`}
-        >
-          <ol className="steps">
-            <li>
-              <b>Find images</b> from Sentinel-2, Landsat, Sentinel-1 and PALSAR within 90 days of the field date.
-            </li>
-            <li>
-              <b>Drop cloudy ones:</b> keep a scene only if every pixel over the plot is clear.
-            </li>
-            <li>
-              <b>Measure greenness and structure.</b> Optical bands give indices such as NDVI; radar gives backscatter; Earth Engine adds a 1 m canopy height
-              map and GEDI lidar.
-            </li>
-            <li>
-              <b>Learn biomass</b> with a model trained on the plots of other regions only.
-            </li>
-            <li>
-              <b>Same factors:</b> × 0.47 × 44/12, exactly as the field side.
-            </li>
-          </ol>
+        <Card title="Satellite side (left grid)">
+          <KV
+            style={{ marginTop: 0 }}
+            rows={[
+              ["Images within", "90 days of field date"],
+              ["Canopy height map", "1 m"],
+            ]}
+          />
           <div className="formula">NDVI = (NIR − Red) / (NIR + Red)</div>
-          <p className="sub" style={{ margin: 0 }}>
-            Chlorophyll absorbs red light and leaves reflect near-infrared, so green canopy scores high. Try it:
-          </p>
           <NdviCalc />
           <ColumnChart
             ariaLabel="Median NDVI by field biomass class"
-            categories={nd.map((r) => `${r.agb_class.replace("-", "–").replace(">=", "≥")}\nMg/ha`)}
+            categories={nd.map((r) => `${cls(r.agb_class)}\nMg/ha`)}
             series={[{ label: "Median NDVI", values: nd.map((r) => r.median) }]}
             colors={[C.carbon]}
             format={(v) => v.toFixed(2)}
             yMax={1}
             height={200}
-            yLabel={`Median NDVI by field biomass (${nd.reduce((a, r) => a + r.n, 0)} plots with a clear view)`}
+            yLabel={`Median NDVI, ${nd.reduce((a, r) => a + r.n, 0)} plots with a clear view`}
+          />
+          <KV
+            rows={[
+              [`Median NDVI, ${cls(nd[0].agb_class)} Mg/ha`, nd[0].median.toFixed(2)],
+              [`Median NDVI, ${cls(ndLast.agb_class)} Mg/ha`, ndLast.median.toFixed(2)],
+              ["Rank correlation with biomass, > 150 Mg/ha", nd[0].spearman_agb150.toFixed(2), "NDVI saturates in dense forest"],
+            ]}
           />
         </Card>
-        <Card
-          wide
-          title="Counting trees from space (E4)"
-          sub="Count the trees on the 1 m canopy height map, give each a size, then apply the same field formula. Each example is the plot with the median field biomass of its dataset, not a hand-picked one. Hover a tree."
-        >
+        <Card wide title="Tree counting (E4)" sub="Median-biomass plot of each dataset, 1 m canopy height">
           <div className="controls">
             <Segmented
               label="Example plot"
@@ -352,33 +340,34 @@ export function HowItWorks() {
           <div className="canopy">
             <CanopyMap ex={ex} />
             <div>
-              <dl className="kv">
-                <dt>Field stems per hectare</dt>
-                <dd>{ex.field_stems_ha == null ? "list not published" : t0(ex.field_stems_ha)}</dd>
-                <dt>Trees found from space, per hectare</dt>
-                <dd>{t0(ex.sat_trees_ha)}</dd>
-                <dt>Field carbon (t CO₂e/ha)</dt>
-                <dd>{t0(ex.field_tco2e_ha)}</dd>
-                <dt>E4: count + formula</dt>
-                <dd>
-                  {t0(ex.e4_tco2e_ha)} ({p0((100 * ex.e4_tco2e_ha) / ex.field_tco2e_ha)})
-                </dd>
-                <dt>Map: E2 + canopy height + GEDI</dt>
-                <dd>
-                  {t0(ex.map_tco2e_ha)} ({p0((100 * ex.map_tco2e_ha) / ex.field_tco2e_ha)})
-                </dd>
-              </dl>
-              <p className="takeaway">{exampleText(ex)}</p>
-              <ol className="steps" style={{ fontSize: 13 }}>
-                <li>Smooth the height map by 1 m (it stores whole metres).</li>
-                <li>Tree tops: local highest points of 5 m or more, in a window of 0.06 × height + 0.5 m.</li>
-                <li>Crowns: grow from each top while the canopy stays above half its height.</li>
-                <li>
-                  Stem diameter from height and crown: D = a × (H × crown)<sup>b</sup> (Jucker et al. 2017).
-                </li>
-                <li>Wood density: the regional default (no species from space), ρ = {ex.rho_default.toFixed(3)}.</li>
-                <li>The field formula per tree, summed over the plot, × 0.47 × 44/12.</li>
-              </ol>
+              <KV
+                style={{ marginTop: 0 }}
+                rows={[
+                  ["Field stems per hectare", ex.field_stems_ha == null ? "list not published" : t0(ex.field_stems_ha)],
+                  ["Trees found from space, per hectare", t0(ex.sat_trees_ha)],
+                  ["Field carbon (t CO₂e/ha)", t0(ex.field_tco2e_ha)],
+                  ["E4: count + formula", `${t0(ex.e4_tco2e_ha)} (${p0((100 * ex.e4_tco2e_ha) / ex.field_tco2e_ha)})`],
+                  ["Map: E2 + canopy height + GEDI", `${t0(ex.map_tco2e_ha)} (${p0((100 * ex.map_tco2e_ha) / ex.field_tco2e_ha)})`],
+                  ...exampleRows(ex),
+                ]}
+              />
+              <KV
+                style={{ marginTop: 14 }}
+                rows={[
+                  ["Height map smoothing", "1 m"],
+                  ["Tree top: local maximum of at least", "5 m"],
+                  ["Search window", "0.06 × height + 0.5 m"],
+                  ["Crown edge", "½ of top height"],
+                  [
+                    "Stem diameter (Jucker et al. 2017)",
+                    <>
+                      a × (H × crown)<sup>b</sup>
+                    </>,
+                  ],
+                  ["Wood density, regional default", `ρ = ${ex.rho_default.toFixed(3)}`],
+                  ["Carbon", "field formula, × 0.47 × 44/12"],
+                ]}
+              />
             </div>
           </div>
         </Card>
@@ -402,23 +391,21 @@ export function Trees() {
   const tb = (s: string, e: string) => D.tree_benchmark.find((r) => r.subset === s && r.estimator === e)!;
   const wc = D.wood_classes;
   const dc = D.diameter_classes;
-  const wcLabel = (c: string) => c.charAt(0).toUpperCase() + c.slice(1).replace("(< 0.5)", "(< 0.5 g/cm³)").replace("(>= 0.7)", "(≥ 0.7)").replace("-", "–");
+  const wcLabel = (c: string) => c.charAt(0).toUpperCase() + c.slice(1).replace("(< 0.5)", "(< 0.5 g/cm³)").replace("(>= 0.7)", "(≥ 0.7)");
   const unsm = tb("All", "E4 unsmoothed (sensitivity)");
   return (
-    <Section
-      id="trees"
-      title="What the field counts, and what the satellite sees"
-      sub={`From the ${t0(T.hcsa_plots)} HCSA stem lists (${t0(T.hcsa_records)} stems of ${t0(T.hcsa_species)} species in ${t0(T.hcsa_families)} families) and the 1 m canopy height map over all 475 plots.`}
-    >
+    <Section id="trees" title="Trees and wood">
+      <div className="grid tiles" style={{ marginBottom: 16 }}>
+        <Tile label="HCSA plots with stem lists" value={t0(T.hcsa_plots)} />
+        <Tile label="Stems measured" value={t0(T.hcsa_records)} />
+        <Tile label="Species" value={t0(T.hcsa_species)} detail={`${t0(T.hcsa_families)} families`} />
+        <Tile label="Plots on the 1 m canopy height map" value={t0(D.plots.length)} />
+      </div>
       <div className="grid two">
-        <Card
-          title="Most stems are small; most carbon is in big trees"
-          sub="HCSA stems by diameter: share of all stems and share of all carbon."
-          takeaway={`Stems of 5–15 cm are ${p0(dc[0].stem_share_pct)} of the count but ${p0(dc[0].carbon_share_pct)} of the carbon. The ${p0(dc[2].stem_share_pct + dc[3].stem_share_pct)} of stems of 30 cm or more hold ${p0(dc[2].carbon_share_pct + dc[3].carbon_share_pct)}. Finding the big trees matters more than counting every stem.`}
-        >
+        <Card title="Stems vs carbon by diameter">
           <HBarChart
             ariaLabel="Share of stems and of carbon by stem diameter"
-            categories={dc.map((r) => r.diameter.replace("-", "–").replace(">=", "≥"))}
+            categories={dc.map((r) => r.diameter.replace(">=", "≥"))}
             series={[
               { label: "Share of stems", values: dc.map((r) => r.stem_share_pct) },
               { label: "Share of carbon", values: dc.map((r) => r.carbon_share_pct) },
@@ -426,6 +413,15 @@ export function Trees() {
             colors={[C.stems, C.carbon]}
             format={p0}
             max={100}
+          />
+          <KV
+            rows={[
+              [`Stems ${dc[0].diameter}`, `${p0(dc[0].stem_share_pct)} of stems, ${p0(dc[0].carbon_share_pct)} of carbon`],
+              [
+                "Stems ≥ 30 cm",
+                `${p0(dc[2].stem_share_pct + dc[3].stem_share_pct)} of stems, ${p0(dc[2].carbon_share_pct + dc[3].carbon_share_pct)} of carbon`,
+              ],
+            ]}
           />
           <TableView
             rows={dc}
@@ -437,11 +433,7 @@ export function Trees() {
             ]}
           />
         </Card>
-        <Card
-          title="Light, medium and heavy wood"
-          sub="HCSA stems grouped by the wood density of their species (g/cm³)."
-          takeaway={`The stems average ρ = ${T.wd_stem_mean.toFixed(3)}; a satellite must assume the regional default ${T.wd_default.toFixed(3)}. With the default, a plot keeps ${p0(T.wd_default_total_pct)} of its carbon in total and ${p0(T.wd_default_plot_p10_pct)}–${p0(T.wd_default_plot_p90_pct)} plot by plot: species alone moves a plot by a fifth.`}
-        >
+        <Card title="Wood density classes">
           <HBarChart
             ariaLabel="Share of stems and of carbon by wood density class"
             categories={wc.map((r) => wcLabel(r.class))}
@@ -453,6 +445,14 @@ export function Trees() {
             format={p0}
             max={100}
           />
+          <KV
+            rows={[
+              ["Mean ρ, measured stems", T.wd_stem_mean.toFixed(3)],
+              ["Regional default ρ (satellite)", T.wd_default.toFixed(3)],
+              ["Carbon kept with default ρ, total", p0(T.wd_default_total_pct)],
+              ["Carbon kept with default ρ, per plot (P10 to P90)", `${T.wd_default_plot_p10_pct.toFixed(0)} to ${p0(T.wd_default_plot_p90_pct)}`],
+            ]}
+          />
           <TableView
             rows={wc}
             cols={[
@@ -463,11 +463,7 @@ export function Trees() {
             ]}
           />
         </Card>
-        <Card
-          title="Trees counted per hectare (HCSA plots)"
-          sub="Median over the 148 HCSA plots: stems on the field crew's list against tree tops found on the 1 m canopy height map."
-          takeaway={`The satellite found ${p0(T.count_sat_share_of_stems_pct)} of the stems and ${p0(T.count_sat_share_of_d15_stems_pct)} of those of 15 cm or more, with a rank correlation of ${T.count_count_corr_spearman.toFixed(2)} against the field count. Without smoothing, the same map gives ${t0(T.count_sat_trees_ha_unsmoothed_median)}: the count is a processing choice, not a measurement.`}
-        >
+        <Card title="Trees per hectare" sub={`Median, ${t0(T.count_plots)} HCSA plots`}>
           <HBarChart
             ariaLabel="Trees per hectare counted in the field and from space"
             categories={["Field crew, stems ≥ 5 cm", "Field crew, stems ≥ 15 cm", "Satellite E4, as run", "Satellite E4, no smoothing"]}
@@ -475,12 +471,15 @@ export function Trees() {
             colors={[C.stems]}
             format={t0}
           />
+          <KV
+            rows={[
+              ["Stems found from space", p0(T.count_sat_share_of_stems_pct)],
+              ["Stems ≥ 15 cm found from space", p0(T.count_sat_share_of_d15_stems_pct)],
+              ["Rank correlation with field count", T.count_count_corr_spearman.toFixed(2)],
+            ]}
+          />
         </Card>
-        <Card
-          title="Carbon found, as a share of the field"
-          sub="The same formula applied to trees counted from space (E4), against the map that learns biomass from the pixels directly."
-          takeaway={`E4 finds about a quarter of the field carbon on every dataset. Scaled by the factor learned on other regions (×${T.e4_factor_median.toFixed(1)}), its total is right, but plot by plot it is worse than the map. Without smoothing it finds ${p0(unsm.sat_pct_of_field_total)}.`}
-        >
+        <Card title="Carbon found vs field">
           <div className="controls">
             <Segmented
               label="Measure"
@@ -503,6 +502,12 @@ export function Trees() {
             format={p0}
             refs={metric === "total" ? [{ value: 100, label: "Field = 100%" }] : []}
             max={metric === "within" ? 100 : undefined}
+          />
+          <KV
+            rows={[
+              ["E4 scale factor, learned on other regions", `×${T.e4_factor_median.toFixed(1)}`],
+              ["E4 without smoothing, share of field", p0(unsm.sat_pct_of_field_total)],
+            ]}
           />
           <TableView
             rows={D.tree_benchmark}
@@ -578,7 +583,7 @@ function SimTable() {
                     {t0(s.credited_tCO2e)} <small>({p0(s.credited_pct)})</small>
                   </td>
                   <td className="num">
-                    {s.field_stems_ha == null ? "–" : t0(s.field_stems_ha)} / {t0(s.sat_trees_ha)}
+                    {s.field_stems_ha == null ? "n/a" : t0(s.field_stems_ha)} / {t0(s.sat_trees_ha)}
                   </td>
                 </tr>
                 {isOpen && (
@@ -600,7 +605,7 @@ function SimTable() {
                           {plots.map((p) => (
                             <tr key={p.plot_id}>
                               <td>{p.plot_id}</td>
-                              <td className="num">{p.field_stems_ha == null ? "–" : t0(p.field_stems_ha)}</td>
+                              <td className="num">{p.field_stems_ha == null ? "n/a" : t0(p.field_stems_ha)}</td>
                               <td className="num">{t0(p.sat_trees_ha)}</td>
                               <td className="num">{t0(p.field_tCO2e_ha)}</td>
                               <td className="num">
@@ -655,7 +660,9 @@ function PlotTable() {
           <thead>
             <tr>
               <th>Plot</th>
-              <th className="num">Field stems/ha</th>
+              <th className="num" title="Published only in the HCSA stem lists; GEO-TREES and Labrière publish plot biomass">
+                Field stems/ha
+              </th>
               <th className="num">Satellite trees/ha</th>
               <th className="num">Canopy height (m)</th>
               <th className="num">Field t CO₂e/ha</th>
@@ -668,9 +675,9 @@ function PlotTable() {
             {shown.map((p) => (
               <tr key={p.id}>
                 <td>{p.id}</td>
-                <td className="num">{p.st == null ? "–" : t0(p.st)}</td>
+                <td className="num">{p.st == null ? "n/a" : t0(p.st)}</td>
                 <td className="num">{t0(p.tr)}</td>
-                <td className="num">{p.h == null ? "–" : p.h.toFixed(1)}</td>
+                <td className="num">{p.h == null ? "n/a" : p.h.toFixed(1)}</td>
                 <td className="num">{t0(p.f)}</td>
                 <td className="num">
                   {t0(p.m)} <small>({pc(p.m, p.f)})</small>
@@ -692,8 +699,7 @@ function PlotTable() {
           <button type="button" className="link-btn" onClick={() => setAll(!all)}>
             {all ? "Show the first 40" : `Show all ${rows.length}`}
           </button>
-        )}{" "}
-        Field stems are published only in the HCSA stem lists; GEO-TREES and Labrière publish plot biomass.
+        )}
       </p>
     </>
   );
@@ -706,17 +712,28 @@ export function Simulations() {
   const bins = Array.from({ length: 10 }, (_, i) => i);
   const sum2 = (a: number[]) => [...bins.map((i) => a[2 * i] + a[2 * i + 1]), a[20]];
   const binLabels = [...bins.map((i) => `${i * 20}`), "200+"];
+  const unit = `median of ${t0(h.n)} projects, % of field`;
+  const spread = (k: string) => `${SIM[k].p5_pct.toFixed(0)} to ${p0(SIM[k].p95_pct)}`;
+  const first = sims[0];
+  const ratios = D.simulation_plots.filter((p) => p.sim === first.sim).map((p) => p.map_tCO2e_ha / p.field_tCO2e_ha);
   return (
-    <Section
-      id="simulations"
-      title="Ten simulated projects: carbon found, not error"
-      sub="Each simulation is a hypothetical 1,000 ha project: one region drawn at random, then 10 of its plots at random. Every method estimates the carbon of the whole project; the table shows tonnes of CO₂e and the percentage of the field amount. 1,000 simulations were run; the first ten are shown, each with its plots."
-    >
+    <Section id="simulations" title="Simulated projects">
       <div className="grid tiles" style={{ marginBottom: 16 }}>
         <Tile
           label="Map: E2 + canopy height + GEDI"
           value={p0(SIM.map.median_pct)}
-          detail={`median share of the field carbon over 1,000 projects; within ±25% in ${p0(SIM.map.within_25pct)} of them (5th–95th: ${p0(SIM.map.p5_pct)}–${p0(SIM.map.p95_pct)})`}
+          detail={
+            <>
+              {unit}
+              <KV
+                style={TILE_KV}
+                rows={[
+                  ["Within ±25%", p0(SIM.map.within_25pct)],
+                  ["5th to 95th percentile", spread("map")],
+                ]}
+              />
+            </>
+          }
           status="good"
           statusText="Close at project scale"
           meter={SIM.map.within_25pct}
@@ -724,7 +741,18 @@ export function Simulations() {
         <Tile
           label="E4: count the trees + formula"
           value={p0(SIM.e4.median_pct)}
-          detail={`median share of the field carbon; never within ±25% (5th–95th: ${p0(SIM.e4.p5_pct)}–${p0(SIM.e4.p95_pct)})`}
+          detail={
+            <>
+              {unit}
+              <KV
+                style={TILE_KV}
+                rows={[
+                  ["Within ±25%", p0(SIM.e4.within_25pct)],
+                  ["5th to 95th percentile", spread("e4")],
+                ]}
+              />
+            </>
+          }
           status="critical"
           statusText="Sees only the canopy"
           meter={SIM.e4.within_25pct}
@@ -732,7 +760,18 @@ export function Simulations() {
         <Tile
           label="E4 scaled on other regions"
           value={p0(SIM.e4cal.median_pct)}
-          detail={`median; within ±25% in ${p0(SIM.e4cal.within_25pct)} of projects (5th–95th: ${p0(SIM.e4cal.p5_pct)}–${p0(SIM.e4cal.p95_pct)})`}
+          detail={
+            <>
+              {unit}
+              <KV
+                style={TILE_KV}
+                rows={[
+                  ["Within ±25%", p0(SIM.e4cal.within_25pct)],
+                  ["5th to 95th percentile", spread("e4cal")],
+                ]}
+              />
+            </>
+          }
           status="warning"
           statusText="Right on average, noisy"
           meter={SIM.e4cal.within_25pct}
@@ -740,14 +779,25 @@ export function Simulations() {
         <Tile
           label="Credited by conformal crediting"
           value={p0(SIM.credited.median_pct)}
-          detail={`median share of the field carbon credited; above the field amount in ${p0(SIM.credited.above_field_pct)} of projects (target 10%)`}
+          detail={
+            <>
+              {unit}
+              <KV
+                style={TILE_KV}
+                rows={[
+                  ["Above the field amount", p0(SIM.credited.above_field_pct)],
+                  ["Target", "10%"],
+                ]}
+              />
+            </>
+          }
           status="good"
           statusText="Near its risk target"
           meter={SIM.credited.median_pct}
         />
       </div>
       <div className="grid two">
-        <Card wide title="Carbon found in each of the ten projects" sub="Percentage of the field amount; the dashed line is the field (100%).">
+        <Card wide title="Ten projects" sub={`${t0(first.area_ha)} ha each: one region, ${first.plots} random plots`}>
           <HBarChart
             ariaLabel="Carbon found by each method in ten simulated projects"
             categories={sims.map((s) => `#${s.sim} ${site(s.site)}`)}
@@ -758,20 +808,18 @@ export function Simulations() {
             barH={9}
           />
         </Card>
-        <Card
-          wide
-          title="The ten projects, plot by plot"
-          sub="Click a project to see its 10 plots. Carbon for the whole 1,000 ha project in t CO₂e (percentage of the field amount)."
-          takeaway={`Inside a project the plots disagree far more than the totals: in project 1 the map gives one Riau plot six times its field value and another half of it, and the project still comes out at ${p0(sims[0].map_pct)}.`}
-        >
+        <Card wide title="Plot by plot" sub="t CO₂e per project (% of field)">
           <SimTable />
+          {ratios.length > 0 && (
+            <KV
+              rows={[
+                [`Project ${first.sim}: map ÷ field, per plot`, `${Math.min(...ratios).toFixed(2)}× to ${Math.max(...ratios).toFixed(1)}×`],
+                [`Project ${first.sim}: map ÷ field, total`, p0(first.map_pct)],
+              ]}
+            />
+          )}
         </Card>
-        <Card
-          wide
-          title="All 1,000 projects"
-          sub={`How many of the ${t0(h.n)} simulated projects fall in each band of carbon found, as % of the field amount. Bands are 20 points wide and labelled by their lower edge: 80 means 80–100%.`}
-          takeaway="The map and the credit cluster around the field amount; the credit sits a little below it by design. E4 scaled spreads from a fifth to more than double."
-        >
+        <Card wide title={`All ${t0(h.n)} projects`} sub="Band = % of field, 20 points wide (80 = 80 to 100%)">
           <ColumnChart
             ariaLabel="Distribution of carbon found over 1,000 simulated projects"
             categories={binLabels}
@@ -786,11 +834,7 @@ export function Simulations() {
             yLabel="Projects"
           />
         </Card>
-        <Card
-          wide
-          title="Every plot"
-          sub="All 475 plots: field and satellite carbon per hectare, field stems and satellite trees per hectare, and the mean canopy height of the map."
-        >
+        <Card wide title="Every plot" sub={`${D.plots.length} plots, per hectare`}>
           <PlotTable />
         </Card>
       </div>

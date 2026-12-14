@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Chevron, Details } from "./Details";
 
 export function Card({
   title,
@@ -20,8 +21,12 @@ export function Card({
       <h3>{title}</h3>
       {sub && <p className="sub">{sub}</p>}
       {children}
-      {takeaway && <p className="takeaway">{takeaway}</p>}
-      {note && <p className="note">{note}</p>}
+      {(takeaway || note) && (
+        <Details>
+          {takeaway && <p>{takeaway}</p>}
+          {note && <p>{note}</p>}
+        </Details>
+      )}
     </div>
   );
 }
@@ -41,7 +46,10 @@ export function TableView<R>({
 }) {
   return (
     <details className="table-view" open={open}>
-      <summary>{summary}</summary>
+      <summary>
+        <Chevron />
+        {summary}
+      </summary>
       <div className="table-scroll">
         <table>
           <thead>

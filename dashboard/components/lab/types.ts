@@ -197,3 +197,17 @@ export type Entry = {
   prev_hash: string;
   entry_hash: string;
 };
+
+/** GET /lab-api/cluster/tasks: per-task state of the active (or latest) job, in the order the grid draws it. */
+export type GridWire = {
+  job: string | null;
+  state: "running" | "finished" | null;
+  policy: string | null;
+  workers: string[];
+  n: number;
+  keys: string[];
+  s: string; // one char per task: p pending, l leased, d done, f failed
+  w: number[]; // worker index per task, -1 none
+  r: number[]; // positions of re-issued tasks
+  at: number;
+};

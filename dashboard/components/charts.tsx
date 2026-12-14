@@ -95,19 +95,19 @@ function logTicks(min: number, max: number) {
   return out;
 }
 
-/** Horizontal bar with a 4px rounded data-end and a square baseline end. */
+/** Horizontal bar, square ends (1px softening at the data end). */
 function hbarPath(x0: number, x1: number, y: number, h: number) {
   const w = x1 - x0;
   if (w <= 0.5) return "";
-  const r = Math.min(4, h / 2, w);
+  const r = Math.min(1, h / 2, w);
   return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
 }
 
-/** Vertical column with a 4px rounded top. */
+/** Vertical column, square top. */
 function vbarPath(x: number, w: number, y0: number, y1: number) {
   const h = y0 - y1;
   if (h <= 0.5) return "";
-  const r = Math.min(4, w / 2, h);
+  const r = Math.min(1, w / 2, h);
   return `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + r}V${y0}Z`;
 }
 

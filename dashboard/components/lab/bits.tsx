@@ -1,18 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { Notice } from "./useLab";
 
-export type Tone = "good" | "bad" | "warn" | "info" | "plain";
-
-export function Badge({ tone = "plain", children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
-  return (
-    <span className={`badge ${tone}`} title={title}>
-      <i aria-hidden />
-      {children}
-    </span>
-  );
-}
+export type { Tone } from "./describe";
 
 export function Btn({
   children,
@@ -25,52 +15,36 @@ export function Btn({
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
-  kind?: "plain" | "primary" | "danger";
+  kind?: "plain" | "primary" | "danger" | "ghost";
   busy?: boolean;
   title?: string;
 }) {
   return (
     <button type="button" className={`btn ${kind}`} onClick={onClick} disabled={disabled || busy} aria-busy={busy || undefined} title={title}>
-      {busy ? "Working..." : children}
+      {children}
     </button>
   );
 }
 
-/** A labelled value in a compact grid of facts. */
-export function Fact({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
-  return (
-    <div className="fact" title={hint}>
-      <span>{label}</span>
-      <b>{value}</b>
-    </div>
-  );
-}
+const PATHS: Record<string, ReactNode> = {
+  kill: <path d="M4 4l8 8M12 4l-8 8" />,
+  restart: (
+    <>
+      <path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2" />
+      <path d="M12 2.5v2.8H9.2" />
+    </>
+  ),
+  start: <path d="M5 3.5v9l7-4.5z" />,
+};
 
-/** "What this shows" box: the distributed systems idea behind a panel, written for a lecturer. */
-export function Concept({ title, children }: { title: string; children: ReactNode }) {
+/** Square icon button; the label is the tooltip and the accessible name. The 44px hit area is a pseudo-element. */
+export function IconBtn({ icon, label, onClick, disabled, busy, tone }: { icon: "kill" | "restart" | "start"; label: string; onClick: () => void; disabled?: boolean; busy?: boolean; tone?: "bad" }) {
   return (
-    <details className="concept" open>
-      <summary>{title}</summary>
-      <div>{children}</div>
-    </details>
-  );
-}
-
-export function NoticeLine({ notice, prefix }: { notice: Notice | null; prefix: string }) {
-  if (!notice || !notice.key.startsWith(prefix)) return null;
-  return (
-    <p className={`notice ${notice.ok ? "ok" : "err"}`} role="status">
-      {notice.text}
-    </p>
-  );
-}
-
-export function Bar({ value, max, tone = "info", label }: { value: number; max: number; tone?: Tone; label?: string }) {
-  const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  return (
-    <div className={`bar ${tone}`} role="img" aria-label={label ?? `${Math.round(pct)}%`}>
-      <div style={{ width: `${pct}%` }} />
-    </div>
+    <button type="button" className={`ibtn ${tone ?? ""}`} onClick={onClick} disabled={disabled || busy} aria-busy={busy || undefined} aria-label={label} title={label}>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill={icon === "start" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5">
+        {PATHS[icon]}
+      </svg>
+    </button>
   );
 }
 
@@ -79,11 +53,9 @@ export const fmt = {
   ms: (v: number | null | undefined, nd = 0) => (v == null ? "n/a" : `${v.toFixed(nd)} ms`),
   pct: (v: number | null | undefined) => (v == null ? "n/a" : `${Math.round(v * 100)}%`),
   n: (v: number | null | undefined) => (v == null ? "n/a" : v.toLocaleString("en-US")),
-  hash: (h: string | null | undefined, n = 10) => (h ? h.slice(0, n) : "n/a"),
-  time: (t: number) => {
-    const d = new Date(t * 1000);
-    return d.toLocaleTimeString("en-GB", { hour12: false });
-  },
-  bytes: (b: number | null | undefined) =>
-    b == null ? "n/a" : b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`,
+  hash: (h: string | null | undefined, k = 8) => (h ? h.slice(0, k) : "n/a"),
+  time: (t: number) => new Date(t * 1000).toLocaleTimeString("en-GB", { hour12: false }),
 };
+
+export const WORKER_VAR = ["var(--w0)", "var(--w1)", "var(--w2)", "var(--w3)"];
+export const workerColor = (i: number) => WORKER_VAR[((i % 4) + 4) % 4];
