@@ -47,7 +47,7 @@ function problemText(s: Snap): string {
 }
 
 export function MapPage() {
-  const { snap, conn, scan, ver, submit, act, pending, notice, serverNow } = useScan();
+  const { snap, conn, scan, ver, submit, act, pending, notice } = useScan();
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
@@ -478,7 +478,10 @@ export function MapPage() {
               </li>
               <li className={`${steps.killed ? "done" : ""}${stepNext === 3 ? " next" : ""}`}>
                 <button type="button" disabled={!scanRunning || !victim || cool > 0 || pending != null} onClick={killNow} title={victim ? `SIGKILL ${victim.id} while the scan runs` : "Start a scan first"}>
-                  <span className="num">{steps.killed ? <Tick /> : 3}</span>Kill a worker<span className="g-long"> while it scans</span>
+                  <span className="num">{steps.killed ? <Tick /> : 3}</span>
+                  <span>
+                    Kill a worker<span className="g-long"> while it scans</span>
+                  </span>
                 </button>
               </li>
               <li className="note">Same box again: served from the store</li>
@@ -515,7 +518,6 @@ export function MapPage() {
           act={act}
           pending={pending}
           notice={notice}
-          serverNow={serverNow}
           busy={busy}
           onRescan={() => scan && runScan(scan.bbox)}
           onLocate={locate}

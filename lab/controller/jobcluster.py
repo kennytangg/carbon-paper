@@ -597,7 +597,16 @@ class JobCluster:
 
     async def scan_cells(self, jid: str, now: float) -> Dict[str, Any]:
         """Per-block status and per-cell values of a scan: pending, leased by wXX, done by wXX in N s, or served
-        from the store; built from the coordinator's executions, its leases and the result store."""
+        from the store; built from the coordinator's executions, its leases and the result store. While the scan
+        runs, elapsed_s is stamped at answer time (the picture itself may be cached for a moment), so a page adds
+        only its own time since the answer and never compares clocks."""
+        out = await self._scan_cells(jid, now)
+        rec = self.scans.get(jid)
+        if rec is not None and out.get("state") == "running":
+            out = {**out, "elapsed_s": round(max(0.0, time.time() - rec.created_at), 2)}
+        return out
+
+    async def _scan_cells(self, jid: str, now: float) -> Dict[str, Any]:
         rec = self.scans.get(jid)
         if rec is None:
             raise NotFound("unknown scan (only the last 64 scans are kept)")

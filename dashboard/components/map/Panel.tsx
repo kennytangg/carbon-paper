@@ -63,7 +63,6 @@ export function Panel({
   act,
   pending,
   notice,
-  serverNow,
   busy,
   onRescan,
   onLocate,
@@ -78,7 +77,6 @@ export function Panel({
   act: (key: string, path: string) => Promise<unknown>;
   pending: string | null;
   notice: Notice | null;
-  serverNow: () => number;
   busy: boolean;
   onRescan: () => void;
   onLocate: () => void;
@@ -96,7 +94,8 @@ export function Panel({
   const t = totals(scan);
   const c = snap?.cluster ?? null;
   const cool = snap?.guards.destructive_cooldown_s ?? 0;
-  const elapsed = !scan ? null : running ? Math.max(0, serverNow() - scan.createdAt) : scan.makespan ?? scan.elapsed;
+  // while running: the server's elapsed time plus the local time since it arrived (no clock comparison)
+  const elapsed = !scan ? null : running ? scan.elapsed + Math.max(0, Date.now() - scan.elapsedAt) / 1000 : scan.makespan ?? scan.elapsed;
   const finished = scan?.state === "finished";
   const pct = scan && t.blocks ? (100 * (t.done + t.store)) / t.blocks : 0;
   const loading = !!scan && !scan.loaded && t.valued === 0;
@@ -254,7 +253,7 @@ function statusLine(scan: Scan | null, notice: Notice | null, t: Totals): { text
     };
   if (scan.state === "dropped") return { text: "dropped with a fresh coordinator generation", tone: "warn" };
   if (scan.state === "finished") {
-    if (t.store === t.blocks) return { text: `all ${t.blocks} blocks from the store, nothing computed`, tone: "ok" };
+    if (t.store === t.blocks) return { text: `all ${t.blocks} blocks from the store, 0 computed`, tone: "ok" };
     return { text: `done in ${(scan.makespan ?? scan.elapsed).toFixed(1)} s${t.store ? `, ${t.store} blocks from the store` : ""}`, tone: "ok" };
   }
   return { text: `${t.leased} leased, ${t.done + t.store} of ${t.blocks} blocks stored`, tone: "info" };

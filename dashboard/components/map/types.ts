@@ -91,7 +91,8 @@ export type Scan = {
   job: string;
   state: "running" | "finished" | "dropped";
   createdAt: number;
-  elapsed: number;
+  elapsed: number; // server seconds since the job was created, as of elapsedAt
+  elapsedAt: number; // client ms when elapsed was received
   makespan: number | null;
   bbox: BBox;
   nx: number;

@@ -39,6 +39,7 @@ function fromGeometry(job: string, g: { bbox: BBox; nx: number; ny: number; area
     state: "running",
     createdAt,
     elapsed: 0,
+    elapsedAt: Date.now(),
     makespan: null,
     bbox: g.bbox,
     nx: g.nx,
@@ -61,6 +62,7 @@ function merge(sc: Scan | null, w: ScanWire, nowMs: number): Scan {
   sc.state = w.state;
   sc.createdAt = w.created_at;
   sc.elapsed = w.elapsed_s;
+  sc.elapsedAt = nowMs;
   sc.makespan = w.makespan_s;
   sc.counters = w.counters ?? {};
   sc.kills = w.kills ?? [];
