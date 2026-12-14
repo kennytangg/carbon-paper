@@ -90,11 +90,11 @@ jmartinez@binus.edu}
 \maketitle
 
 \begin{abstract}
-Satellite platforms promise to replace field inventories in forest carbon crediting, but their estimates are rarely tested blind against the standard-formula answer, and credits are issued with deductions whose risk is unknown. We separate the question into two isolated grids. The right grid computes field ground truth to SNI 7724, IPCC, CDM, and Verra rules with a Monte Carlo uncertainty budget and is sealed. The left grid sees only plot coordinates and dates and estimates carbon from time-matched Sentinel-1/2, Landsat, PALSAR, and terrain data. A hash-chained ledger makes changes after the reveal detectable. On 476 stock plots, blind error was 29\% on 1\,ha plots with Sentinel, Landsat, and PALSAR, and 21\% after adding a 1\,m canopy height map and GEDI lidar. Project totals came within 7--9\% outside Indonesia, while small Indonesian plots stayed near 100\%. Counting trees on the 1\,m canopy height map and applying the field formula found 3\% of the stems and 25\% of the carbon, and in 1{,}000 simulated projects the best map found a median 95\% of the field carbon. Satellite embeddings and a regional bias correction raised the share of projects within $\pm25$\% of the field from 80\% to 88.5\%, and a region-level calibration held the credit's over-crediting rate at 9.7\%; frozen and tested blind on 35 unseen Bornean plots, the method found 85\% of the field carbon and its credit never exceeded it. Only 21.5\% of Sentinel-2 acquisitions see an Indonesian plot clear, and a common scene-level filter discards 65\% of those. We then propose conformal crediting: a project is credited a lower bound calibrated on other projects with field truth. Under cross-region transfer it met a 10\% over-crediting target for each of five maps, within 2.9 points. It was invariant to map inflation, and credited 72--84\% of the true stock without a field plot. The VM0047 deduction over-credited 23--29\% of projects with field plots and sits below the integrity-yield frontier. For annual growth on 196 Bornean plots, no satellite estimate beat assuming no change. Satellites can map stock and support calibrated crediting; growth still needs remeasurement.
+Satellite platforms promise to replace field inventories in forest carbon crediting, but their estimates are rarely tested blind against the standard-formula answer, and credits are issued with deductions whose risk is unknown. We separate the question into two isolated grids. The right grid computes field ground truth to SNI 7724, IPCC, CDM, and Verra rules with a Monte Carlo uncertainty budget and is sealed. The left grid sees only plot coordinates and dates and estimates carbon from time-matched Sentinel-1/2, Landsat, PALSAR, and terrain data. The protocol runs as a distributed system: a lease-based job system with a write-ahead log and work stealing extracts the satellite features, and a Raft-replicated ledger of signed, hash-chained entries records seal, commit, and reveal, so that no single operator can rewrite it unnoticed. On 476 stock plots, blind error was 29\% on 1\,ha plots with Sentinel, Landsat, and PALSAR, and 21\% after adding a 1\,m canopy height map and GEDI lidar. Project totals came within 7--9\% outside Indonesia, while small Indonesian plots stayed near 100\%. Counting trees on the 1\,m canopy height map and applying the field formula found 3\% of the stems and 25\% of the carbon, and in 1{,}000 simulated projects the best map found a median 95\% of the field carbon. Satellite embeddings and a regional bias correction raised the share of projects within $\pm25$\% of the field from 80\% to 88.5\%, and a region-level calibration held the credit's over-crediting rate at 9.7\%; frozen and tested blind on 35 unseen Bornean plots, the method found 85\% of the field carbon and its credit never exceeded it. Only 21.5\% of Sentinel-2 acquisitions see an Indonesian plot clear, and a common scene-level filter discards 65\% of those. We then propose conformal crediting: a project is credited a lower bound calibrated on other projects with field truth. Under cross-region transfer it met a 10\% over-crediting target for each of five maps, within 2.9 points. It was invariant to map inflation, and credited 72--84\% of the true stock without a field plot. The VM0047 deduction over-credited 23--29\% of projects with field plots and sits below the integrity-yield frontier. For annual growth on 196 Bornean plots, no satellite estimate beat assuming no change. Under real process kills, every worker failure was detected within 1.04\,s and every result stayed bit-identical; work stealing kept the load factor at 1.02 with 83\% scene reuse, and on the real API more than 8 workers bought nothing, because the external service was the bottleneck. The ledger committed in 2.9\,ms, elected a new leader in 0.4\,s, lost none of 52{,}642 acknowledged writes under 210 kills, and its audit caught all 44 disk edits that Raft itself accepted. Satellites can map stock and support calibrated crediting; growth still needs remeasurement.
 \end{abstract}
 
 \begin{IEEEkeywords}
-forest carbon, MRV, SNI 7724, VM0047, remote sensing, cloud cover, Sentinel, ALOS PALSAR, machine learning, spatial cross-validation, conformal prediction, uncertainty, model-assisted estimation, commit-reveal ledger, distributed processing
+forest carbon, MRV, SNI 7724, VM0047, remote sensing, cloud cover, Sentinel, ALOS PALSAR, machine learning, spatial cross-validation, conformal prediction, uncertainty, model-assisted estimation, commit-reveal ledger, distributed systems, Raft, leases, work stealing, fault tolerance, tamper-evident logging
 \end{IEEEkeywords}
 
 %=====================================================================
@@ -144,12 +144,14 @@ We separate the problem into two grids (Fig.~\ref{fig:grids}). The \textbf{right
 
 \textbf{RQ5 (integrity; AI and methodology).} Can a credit be issued from a satellite estimate with a stated, verified risk of over-crediting, whatever map it comes from, and how many credits does that leave compared with the registry deduction and with field plots?
 
-\textbf{RQ6 (distributed systems).} Can time-matched extraction for hundreds of plots and sensors be sharded, balanced, and made fault tolerant with bit-identical outputs, and can a hash-chained ledger make the order of prediction and reveal verifiable?
+\textbf{RQ6 (distributed systems).} Can time-matched extraction for thousands of remote reads run across processes and machines with an exactly-once effect when workers and the coordinator crash, which placement policy balances it best, and can the blindness ledger be replicated so that it stays available through crashes and no single operator can rewrite it unnoticed?
+
+Blindness is only as strong as the log that proves it. A hash chain on one disk proves the order of events only to someone who trusts the person running that disk: the operator can rewrite the file and recompute every hash. And an extraction of thousands of remote reads that dies halfway must neither lose work nor count it twice. We therefore built the protocol as a distributed system and measured it under real process kills, injected network delay, and deliberate tampering (Sections~\ref{sec:dsdesign} and~\ref{sec:dsresults}).
 
 \subsection{Contributions}
-(i) A blind, time-matched evaluation protocol with a commit-reveal ledger, reusable for any MRV estimator. (ii) A right grid built step by step to SNI 7724, IPCC, CDM, Verra, and Gold Standard rules, with a Monte Carlo uncertainty budget, on 476 stock plots (148 Indonesian plots recomputed tree by tree) and 223 day-dated repeat-census plots in Borneo. (iii) An estimator ladder from zero field data to $k$ local plots, with spatially blocked validation. (iv) A plot-level Sentinel-2 clear-sky climatology for Indonesian forest plots and a measured error rate of the scene-level cloud filter. (v) A test of missing-data-augmented conformal intervals~\cite{zaffran2023conformal} under cloud-driven, non-random loss of the optical block with out-of-region calibration. (vi) An empirical coverage test of project-level intervals under spatial transfer, and a simulation of how often the VM0047 uncertainty deduction still over-credits. (vii) \emph{Conformal crediting}: a crediting rule calibrated across projects against field truth. It meets its over-crediting target under spatial transfer and for biased maps, it is invariant to uniform map inflation, and it comes with an integrity-yield frontier that prices a field plot in credits. (viii) A tree-by-tree satellite estimator (E4) that counts trees on a 1\,m canopy height map and applies the field formula, benchmarked against field stem lists and a wood-density classification of the field stems, and 1{,}000 project simulations reported as carbon amounts, with every plot row (Appendix~\ref{app:rows}). (ix) Fixes for each limit found (satellite embeddings, a 2026 canopy height map, a realm bias correction, region-level credit calibration, an audit of a deployed height formula), frozen into one method and tested blind on 35 unseen plots (Section~\ref{sec:production}). (x) A sharded, idempotent extraction runner with measured scaling and fault tolerance.
+(i) A blind, time-matched evaluation protocol with a commit-reveal ledger, reusable for any MRV estimator. (ii) A right grid built step by step to SNI 7724, IPCC, CDM, Verra, and Gold Standard rules, with a Monte Carlo uncertainty budget, on 476 stock plots (148 Indonesian plots recomputed tree by tree) and 223 day-dated repeat-census plots in Borneo. (iii) An estimator ladder from zero field data to $k$ local plots, with spatially blocked validation. (iv) A plot-level Sentinel-2 clear-sky climatology for Indonesian forest plots and a measured error rate of the scene-level cloud filter. (v) A test of missing-data-augmented conformal intervals~\cite{zaffran2023conformal} under cloud-driven, non-random loss of the optical block with out-of-region calibration. (vi) An empirical coverage test of project-level intervals under spatial transfer, and a simulation of how often the VM0047 uncertainty deduction still over-credits. (vii) \emph{Conformal crediting}: a crediting rule calibrated across projects against field truth. It meets its over-crediting target under spatial transfer and for biased maps, it is invariant to uniform map inflation, and it comes with an integrity-yield frontier that prices a field plot in credits. (viii) A tree-by-tree satellite estimator (E4) that counts trees on a 1\,m canopy height map and applies the field formula, benchmarked against field stem lists and a wood-density classification of the field stems, and 1{,}000 project simulations reported as carbon amounts, with every plot row (Appendix~\ref{app:rows}). (ix) Fixes for each limit found (satellite embeddings, a 2026 canopy height map, a realm bias correction, region-level credit calibration, an audit of a deployed height formula), frozen into one method and tested blind on 35 unseen plots (Section~\ref{sec:production}). (x) A distributed implementation of the protocol: a lease-based job system with a failure detector, a write-ahead log, five scheduling policies, and work stealing, and a Raft-replicated ledger whose entries are Ed25519-signed, checked by a protocol state machine on every replica, hash-chained, and compared by a cross-replica audit. Both are measured under real process kills, container network delay, and tampering, on one host and across two machines, and both can be watched live in a public demonstration.
 
-\textbf{What is not new.} We propose no new estimator or interval method; the one methodological proposal, conformal crediting, reuses standard conformal machinery for a new decision. Conformalized quantile regression~\cite{romano2019cqr}, its missing-data augmentation~\cite{zaffran2023conformal}, modality dropout~\cite{neverova2016moddrop}, model-assisted estimation~\cite{sarndal1992model,stahl2016models}, and the effects of plot size, saturation, allometric choice, and root-to-shoot choice~\cite{rejou2014local,araza2022comprehensive,rutishauser2013generic,mokany2006critical} are established. Hash chains, sealed test sets, and commit-reveal are decades old~\cite{haber1991timestamp,blum1983coin,blum2015ladder}. The contribution is a blind, standards-anchored evaluation that tests these tools together on Indonesian and Bornean plots, under the failure modes an MRV platform meets: clouds, small plots, spatial transfer, and the deduction rules of the registries.
+\textbf{What is not new.} We propose no new estimator or interval method; the one methodological proposal, conformal crediting, reuses standard conformal machinery for a new decision. Conformalized quantile regression~\cite{romano2019cqr}, its missing-data augmentation~\cite{zaffran2023conformal}, modality dropout~\cite{neverova2016moddrop}, model-assisted estimation~\cite{sarndal1992model,stahl2016models}, and the effects of plot size, saturation, allometric choice, and root-to-shoot choice~\cite{rejou2014local,araza2022comprehensive,rutishauser2013generic,mokany2006critical} are established. Hash chains, sealed test sets, and commit-reveal are decades old~\cite{haber1991timestamp,blum1983coin,blum2015ladder}, and so are leases, write-ahead logging, work stealing, and Raft~\cite{gray1989leases,mohan1992aries,blumofe1999workstealing,ongaro2014raft}; our implementations of them are ordinary. The contribution is a blind, standards-anchored evaluation that tests these tools together on Indonesian and Bornean plots, under the failure modes an MRV platform meets: clouds, small plots, spatial transfer, and the deduction rules of the registries.
 
 %=====================================================================
 \section{Related Work}
@@ -167,7 +169,11 @@ Gradient-boosted trees are strong tabular regressors~\cite{ke2017lightgbm}; mode
 Southeast Asia is cloudy on at least 80\% of days~\cite{wilson2016cloud}, and scene metadata suggest at most one cloud-free Sentinel-2 scene per year over much of tropical Indonesia~\cite{sudmanns2020eocompass}. The combined Sentinel-2 and Landsat revisit is 2.9 days~\cite{li2017revisit}. Cloud masks such as Fmask and Cloud Score+ reach about 90\% accuracy, with thin cloud and shadow the main failures~\cite{zhu2012fmask,skakun2022cmix,pasquarella2023cloudscore}. Flores-Anderson \textit{et al.} map the frequency of clear 30\,m observations across the tropics~\cite{floresanderson2023clear}. Workarounds include best-available-pixel compositing~\cite{white2014pixel}, harmonized Landsat--Sentinel data~\cite{claverie2018hls}, SAR--optical fusion~\cite{reiche2016combining}, and deep SAR-to-optical cloud removal~\cite{meraner2020cloud}. On the uncertainty side, split conformal prediction~\cite{lei2018distribution}, conformalized quantile regression~\cite{romano2019cqr}, normalized~\cite{papadopoulos2008normalized} and Mondrian~\cite{bostrom2020mondrian} variants, and weighted or spatial conformal prediction under shift~\cite{tibshirani2019conformal,mao2024spatial} give distribution-free intervals; Zaffran \textit{et al.} extend them to missing covariates by augmenting the calibration set with the test point's missingness pattern~\cite{zaffran2023conformal}. Conformal intervals have been applied to forest-attribute maps from Sentinel-2~\cite{kuronen2025uncertainty} and to Earth-observation models in general~\cite{singh2024uncertainty}. For biomass maps, the CEOS protocol~\cite{duncanson2021ceos} and Duncanson \textit{et al.}~\cite{duncanson2019importance} recommend plots of at least 1\,ha and explicit error propagation, and Araza \textit{et al.} separate map error from plot error~\cite{araza2022comprehensive}. Model-assisted and model-based estimators that combine remote sensing with field samples are standard in forest inventory~\cite{cochran1977sampling,sarndal1992model,stahl2016models}; their efficiency grows with plot size~\cite{mauya2015effects}, and model-based variance estimators under-cover when residual spatial correlation or model bias is ignored~\cite{breidenbach2016empirical,wadoux2025scientists}.
 
 \subsection{Integrity and Distributed Processing}
-Hash-chained time-stamping makes a document's existence at a time verifiable~\cite{haber1991timestamp}; commit-reveal protocols bind a party to a value before another party reveals theirs~\cite{blum1983coin}. Large geospatial workloads are processed as independent map tasks~\cite{dean2008mapreduce}; consistent hashing places keys on workers with minimal remapping~\cite{karger1997consistent}, and Graham's longest-processing-time rule bounds makespan within $4/3$ of optimal~\cite{graham1969bounds}. Cloud catalogues such as the Microsoft Planetary Computer~\cite{mpc2022} and Google Earth Engine expose these archives through APIs.
+Hash-chained time-stamping makes a document's existence at a time verifiable~\cite{haber1991timestamp}; commit-reveal protocols bind a party to a value before another party reveals theirs~\cite{blum1983coin}. A hash chain kept by one party is evidence only to those who trust that party: tamper-evident logging~\cite{crosby2009tamper} and Certificate Transparency~\cite{laurie2013ct} therefore publish chains that independent auditors compare, which detects rewriting rather than preventing it. Digital signatures such as Ed25519~\cite{bernstein2012ed25519} bind each entry to the key of the party that made it.
+
+\textbf{Replication and consensus.} State machine replication keeps identical copies of a log on several servers. Paxos~\cite{lamport1998paxos} and Raft~\cite{ongaro2014raft} reach agreement on each log entry with majority quorums of $2f+1$ replicas and survive $f$ crash failures; any two majorities intersect, which is what makes a committed entry durable. Agreement is impossible to guarantee in a fully asynchronous system with even one faulty process~\cite{fischer1985flp}, so these protocols are always safe and live only when timing is well behaved. Under a network partition a system must give up either consistency or availability~\cite{gilbert2002cap}. Crash tolerance is not tolerance of lies: Byzantine agreement such as PBFT~\cite{castro1999pbft} needs $3f+1$ replicas to mask $f$ arbitrary faults.
+
+\textbf{Distributed processing.} Large geospatial workloads are processed as independent map tasks~\cite{dean2008mapreduce}. Leases give a holder exclusive use of a resource for a bounded time, so a crashed holder blocks it only until the lease expires~\cite{gray1989leases}; timeout-based failure detectors are necessarily unreliable, since a slow process cannot be told from a dead one~\cite{chandra1996failure}, so re-execution must be harmless. Write-ahead logging makes a crashed server's state recoverable by replay~\cite{mohan1992aries}. For placement, consistent hashing puts keys on workers with minimal remapping when a worker leaves~\cite{karger1997consistent}; Graham's list scheduling is within $2-1/m$ of the optimal makespan on $m$ machines for any order and the longest-processing-time (LPT) rule within $4/3-1/(3m)$~\cite{graham1969bounds}; and randomized work stealing balances dynamically created work with provably low overhead~\cite{blumofe1999workstealing}. Amdahl's law bounds the speed-up of a workload with a serial part~\cite{amdahl1967validity}, and Little's law $L=\lambda W$ relates the tasks in flight to throughput and latency~\cite{little1961proof}. Cloud catalogues such as the Microsoft Planetary Computer~\cite{mpc2022} and Google Earth Engine expose satellite archives through APIs that every worker reads concurrently.
 
 %=====================================================================
 \section{Methodology}
@@ -406,10 +412,130 @@ where $t_0$ and $t_1$ are the median stem dates of the first and last census. Th
 The left grid estimates $\Delta\mathrm{AGB}$ three ways: \emph{no change} ($\Delta=0$, the baseline any estimator must beat); \emph{S0}, the difference of the Chloris annual maps between the census years; and \emph{S2}, the difference of two E2 stock predictions at $t_0$ and $t_1$, with E2 trained on the 476 stock plots only. Sentinel-2 did not exist at most $t_0$ dates, so S2 uses Landsat, Sentinel-1, PALSAR, and terrain. No SAFE label is released to any estimator; the same E2 model also predicts SAFE stock at $t_0$, which is an out-of-region test on Borneo.
 
 \subsection{Blindness Ledger}
-Every protocol step is an entry in an append-only log whose entries carry the SHA-256 of the previous entry~\cite{haber1991timestamp}. An evaluation epoch is: \texttt{seal} (digest of the sealed outcomes and of the public manifest), \texttt{commit} (digest of each estimator's prediction file), \texttt{release} (for E2, the digest and size of each fold's training labels, with a flag stating whether any target-block label was included), and \texttt{reveal} (accepted only if the sealed file still matches its digest). Commits after a reveal are refused. Editing any entry breaks every later hash, so a third party can verify the order of events from the log alone~\cite{blum1983coin}.
+Every protocol step is an entry in an append-only log whose entries carry the SHA-256 of the previous entry~\cite{haber1991timestamp}. An evaluation epoch is: \texttt{seal} (digest of the sealed outcomes and of the public manifest), \texttt{commit} (digest of each estimator's prediction file), \texttt{release} (for E2, the digest and size of each fold's training labels, with a flag stating whether any target-block label was included), and \texttt{reveal} (accepted only if the sealed file still matches its digest). Commits after a reveal are refused. Editing any entry breaks every later hash, so a careless edit is visible to a third party~\cite{blum1983coin}. A deliberate one is not: whoever keeps the file can rewrite an entry and recompute every later hash. Section~\ref{sec:dsdesign} closes that gap by replicating the log across the operators.
 
-\subsection{Distributed Extraction}
-One task is one (plot, date, window, sensor) request. Its result is stored under the SHA-256 of the canonical task, which makes re-execution idempotent and turns the cache into a checkpoint: a restarted run skips every finished task. Writes are atomic (write then rename). Transient errors are retried with capped exponential backoff and jitter. Tasks are grouped into spatial tiles so a worker reuses scenes for neighbouring plots, but field plots cluster (one site holds 89 plots), so a tile holding more than the per-worker mean is split into sub-buckets by plot id, keeping all sensors of a plot together. Buckets are then placed either by consistent hashing~\cite{karger1997consistent} or by the longest-processing-time rule~\cite{graham1969bounds}. On the 2{,}052 tasks of this study with 24 workers, the worst-worker load factor $\lambda=\max_w L_w/\bar L$ was 6.75 for tile-only placement, 2.18 for split tiles with consistent hashing, and 1.40 for split tiles with LPT.
+\subsection{Extraction Runner (Production Runs)}
+The production extraction of Section~\ref{sec:systems} ran on a single-host runner; Section~\ref{sec:dsdesign} generalizes it to many processes and machines. One task is one (plot, date, window, sensor) request. Its result is stored under the SHA-256 of the canonical task, which makes re-execution idempotent and turns the cache into a checkpoint: a restarted run skips every finished task. Writes are atomic (write then rename). Transient errors are retried with capped exponential backoff and jitter. Tasks are grouped into spatial tiles so a worker reuses scenes for neighbouring plots, but field plots cluster (one site holds 89 plots), so a tile holding more than the per-worker mean is split into sub-buckets by plot id, keeping all sensors of a plot together. Buckets are then placed either by consistent hashing~\cite{karger1997consistent} or by the longest-processing-time rule~\cite{graham1969bounds}. On the 2{,}052 tasks of this study with 24 workers, the worst-worker load factor $\lambda=\max_w L_w/\bar L$ was 6.75 for tile-only placement, 2.18 for split tiles with consistent hashing, and 1.40 for split tiles with LPT.
+
+%=====================================================================
+\section{Distributed System Design}
+\label{sec:dsdesign}
+The protocol has two parts that must survive failures: the extraction, thousands of remote reads, and the blindness ledger, the record that proves the order of seal, commit, and reveal. Fig.~\ref{fig:arch} shows both. This section states the system model, the protocols, and what each guarantees; Section~\ref{sec:dsresults} measures them.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=2pt},
+  wk/.style={box,fill=leftgrid,minimum width=1.25cm,minimum height=0.62cm},
+  rp/.style={box,fill=ledger,minimum width=1.9cm,minimum height=0.62cm},
+  pt/.style={box,fill=rightgrid,minimum width=1.9cm,minimum height=0.5cm},
+  arr/.style={-{Stealth[length=1.5mm]},thick,binusblue},
+  barr/.style={{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]},thick,binusblue},
+  grp/.style={draw=binusblue!60,dashed,rounded corners=2pt,inner sep=3pt}]
+\node[box,fill=leftgrid,text width=3.3cm] (C) at (2.1,0) {\textbf{Coordinator}: jobs, leases,\\scheduler, failure detector};
+\node[box,fill=leftgrid,text width=2.35cm] (S) at (6.15,0) {\textbf{WAL} + result store\\keyed by task hash};
+\draw[arr] (C)--node[above,font=\tiny]{log, then ack}(S);
+\node[wk] (w1) at (0.7,-1.25) {w1 (PC)};
+\node[wk] (w2) at (2.1,-1.25) {w2 (PC)};
+\node[wk] (w3) at (3.5,-1.25) {w3 (laptop)};
+\node[box,fill=white,text width=2.35cm] (P) at (6.15,-1.25) {Planetary Computer\\(scenes, STAC)};
+\foreach \w in {w1,w2,w3} \draw[barr] (\w.north)--(\w.north|-C.south);
+\node[font=\tiny,align=left,anchor=west] at (3.6,-0.66) {lease, heartbeat, result};
+\draw[arr,dashed] (w3.east)--(P.west);
+\begin{scope}[on background layer]
+\node[grp,fit=(C)(S)(w1)(P),label={[font=\tiny,anchor=south west,inner sep=1pt]north west:job system (extraction)}] {};
+\end{scope}
+\node[rp] (n1) at (0.95,-2.95) {n1 \textbf{leader}\\log + chain};
+\node[rp] (n2) at (3.6,-2.95) {n2 follower\\log + chain};
+\node[rp] (n3) at (6.15,-2.95) {n3 follower\\log + chain};
+\draw[arr] (n1)--(n2);
+\draw[arr] (n1.north east) to[bend left=12] node[above,font=\tiny,pos=0.6](ae){AppendEntries; commit on a majority}(n3.north west);
+\node[pt] (gt) at (0.95,-4.05) {right grid: seal, reveal};
+\node[pt] (mo) at (3.6,-4.05) {left grid: commit};
+\node[pt,fill=white] (au) at (6.15,-4.05) {auditor};
+\draw[arr] (gt)--node[left,font=\tiny]{signed}(n1);
+\draw[arr] (mo.north west)--(n1.south east);
+\foreach \n in {n1,n2,n3} \draw[arr,dashed] (au.north)--(\n.south);
+\begin{scope}[on background layer]
+\node[grp,fit=(n1)(n3)(gt)(au)(ae),label={[font=\tiny,anchor=south west,inner sep=1pt]north west:replicated ledger (blindness log)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Distributed architecture. Top: workers pull time-boxed leases, heartbeat on a separate channel, and upload content-addressed results; the coordinator logs every transition before acknowledging it. Bottom: three Raft replicas, one per operator; parties submit signed protocol steps to the leader, a step commits on a majority, and an auditor compares the replicas' hash chains.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{System Model and Requirements}
+\textbf{Processes and failures.} Every component is an operating-system process that may crash at any instant (we use SIGKILL, which gives it no chance to clean up) and may restart from its own disk. A machine crash loses whatever was not yet on stable storage.
+
+\textbf{Network.} Processes talk HTTP over TCP, on one host, between containers, or over a Tailscale VPN between two machines. Messages may be delayed without bound, so the system is asynchronous: safety must never depend on timing, and liveness may.
+
+\textbf{Trust.} Workers are honest but may be slow or crash. Ledger operators are not trusted with their own disk: the right-grid team, the left-grid team, and the evaluator each run one replica, and any one of them may edit its copy. Signing keys are held by the parties, not by the replicas.
+
+\textbf{Requirements.} (R1) Every task's result is stored once in effect, whatever crashes or retries occur. (R2) Extraction finishes if at least one worker is alive and the coordinator eventually restarts. (R3) Makespan stays near the lower bound despite clustered plots and remote reads whose latency varies by an order of magnitude. (R4) The ledger stays available while a majority of replicas is up, and no acknowledged entry is ever lost or changed. (R5) A forged or out-of-order protocol step is refused, and an edit of any single replica's log is detected and attributed.
+
+\subsection{Job System}
+\label{sec:jobsystem}
+\textbf{Tasks and leases.} A task is one (plot, date, window, sensor) request, keyed by the SHA-256 of its canonical JSON, the same key as the production runner. A coordinator holds each job's task state machine, $\textit{pending}\to\textit{leased}\to\textit{done}$, in which an expired lease or a failed attempt returns a task to \textit{pending} and $a_{\max}$ failed attempts make it \textit{failed}. Workers \emph{pull}: a worker with a free slot asks for a lease (a long poll), executes the task, and uploads the result; the upload response carries the next lease, so a task costs one round trip in steady state. A lease is valid for $T$ seconds~\cite{gray1989leases}. Each worker heartbeats every $h$ on a separate coroutine and lists the leases it holds, and the coordinator renews exactly those.
+
+\textbf{Failure detection.} A sweeper runs every $s$ seconds and declares dead any worker whose last heartbeat is older than $T$; it voids that worker's leases and re-places its queued work at once, and it re-queues any other lease past its expiry. This is a timeout failure detector~\cite{chandra1996failure}: complete, because a crashed worker stops heartbeating, but not accurate, because a worker stalled for longer than $T$ is declared dead too.
+
+\emph{Proposition 1 (detection bound).} If a worker crashes at time $t_c$ and heartbeats take negligible time to arrive, it is declared dead in $(t_c+T-h,\ t_c+T+s]$. \emph{Proof.} Its last heartbeat was sent in $(t_c-h,\ t_c]$, it becomes eligible $T$ later, and the next sweep comes within $s$. $\square$
+
+\textbf{Exactly-once effect.} Because the detector is inaccurate, a task may be executed twice; delivery is at-least-once. Its effect is made exactly-once in the store. A worker uploads the canonical result bytes and their SHA-256; the coordinator re-hashes them and rejects a mismatch before writing; it writes \texttt{results/<key>.json} through a temporary file and an atomic rename, logs \textit{done}, and only then answers. A later upload of a \textit{done} task is not written: it is counted as a duplicate and its digest is compared with the stored one.
+
+\emph{Proposition 2.} If task execution is deterministic, every task that reaches \textit{done} has exactly one stored result, equal to the result of any of its executions. \emph{Proof.} The store is keyed by task, the first verified upload is written atomically, and every later upload is discarded; by determinism the discarded bytes equal the stored ones. $\square$ Determinism holds for our extraction as long as the remote archive does not change between attempts, and the count of duplicates whose digests differ (\emph{conflicts}) tests it.
+
+\textbf{Write-ahead log and recovery.} Every transition (job, worker, lease, requeue, done, duplicate, fail, steal) is appended to a write-ahead log (WAL) before the request that caused it is answered~\cite{mohan1992aries}. Each record is flushed to the kernel at once, so a killed process loses nothing it acknowledged, and fsynced at most every 50\,ms (\texttt{batch}), or on every record (\texttt{always}), so a machine crash loses at most 50\,ms. On restart the coordinator replays the log, skips a torn final line, and \emph{reconciles with the store}, which is the ground truth for completion: a \textit{done} whose file is missing returns to \textit{pending}, and a result file without a \textit{done} record is verified and marked done. Outstanding leases get a fresh TTL so live workers can reconnect; a worker keeps a finished result in memory and retries the upload with capped backoff while the coordinator is down, so no completed work is lost.
+
+\textbf{Scheduling.} Tasks are grouped in 0.5$^\circ$ tiles. A tile holding more than the per-worker mean is split by plot id, keeping all sensors of a plot together. Five policies place the groups:
+\begin{itemize}
+\item \texttt{tile}: whole tiles by consistent hashing~\cite{karger1997consistent} (best scene reuse, worst balance);
+\item \texttt{ring}: split groups by consistent hashing with 64 virtual nodes per worker;
+\item \texttt{lpt}: split groups by Graham's LPT rule on an expected cost per sensor, which is within $\frac43-\frac1{3m}$ of the optimal makespan on $m$ workers if the costs are exact~\cite{graham1969bounds};
+\item \texttt{queue}: one shared FIFO, which is greedy list scheduling and therefore within $2-\frac1m$ of the optimum for any durations, known or not;
+\item \texttt{affinity}: \texttt{ring} placement as home queues for scene reuse, and a worker whose queue runs dry steals half of the most loaded queue from its tail~\cite{blumofe1999workstealing}.
+\end{itemize}
+The three static policies decide before any task runs and cannot react to a slow read; the two dynamic ones can. When a worker dies, its groups are re-placed with the policy's own rule, so under consistent hashing only the dead worker's groups move. Each worker keeps a least-recently-used cache of the scenes it has opened, and a task whose (tile, sensor) is already cached is a \emph{hit}.
+
+\textbf{Analysis.} With $n$ tasks of mean duration $\bar d$ on $m$ workers, the makespan is at least $\max(n\bar d/m,\ d_{\max})$, the larger of perfect balance and the longest single task, so the speed-up saturates at $n\bar d/d_{\max}$ whatever $m$ is, which is Amdahl's argument~\cite{amdahl1967validity} with the longest task as the serial part. Little's law~\cite{little1961proof} gives the throughput of a saturated pool, $X=m/\bar d$, with $m$ tasks in flight; a measured throughput below it means the workers wait on something else. We report the load factor $\lambda=\max_w B_w/\bar B$ of busy time $B_w$ per worker: 1 is perfect balance, and the makespan is about $\lambda$ times the balanced one.
+
+\subsection{Replicated Ledger}
+\label{sec:raftledger}
+\textbf{Raft.} The ledger runs on $n=2f+1$ replicas with our implementation of Raft~\cite{ongaro2014raft}: leader election with randomized timeouts, log replication by AppendEntries with the (prevLogIndex, prevLogTerm) consistency check, and commit once a majority has persisted an entry. The term, the vote, and the log are fsynced before any reply that depends on them, so a restarted replica recovers from its disk. Non-leaders redirect clients to the leader, and a leader that has not heard from a majority within one maximum election timeout steps down, so a minority side of a partition refuses writes rather than accepting ones it cannot commit. The leader batches the requests that arrive during one fsync into the next write (group commit). Snapshots, membership changes, and pre-vote are not implemented.
+
+\emph{Proposition 3 (durability).} An entry acknowledged to a client survives the crash of any $f$ replicas. \emph{Proof.} It was persisted by a majority $Q_1$ before the acknowledgement; any later leader is elected by a majority $Q_2$; since $|Q_1|+|Q_2|>n$, the two share a replica, and Raft's vote restriction lets only a candidate whose log is at least as up to date as each voter's win, so the new leader holds the entry~\cite{ongaro2014raft}. $\square$ The price is availability: with a majority down, no write can commit, and the ledger answers ``no leader'' instead of risking divergence, the consistent choice under partition~\cite{gilbert2002cap}.
+
+\textbf{Signed state machine.} The genesis block lists every party (the right-grid team, the evaluator, and each left-grid model owner), its Ed25519 public key~\cite{bernstein2012ed25519}, and its roles; its SHA-256 is the cluster id that every request signs over. A request carries a kind (\texttt{seal}, \texttt{commit}, \texttt{release}, \texttt{reveal}), a body, a nonce, a timestamp, and a signature. The leader checks shape, registry, role, and signature before it proposes, so a forged request is refused and never logged. Every replica repeats every check when it applies an entry, because the leader is not trusted either, and enforces the protocol rules: a commit needs a sealed epoch and is refused after the reveal; a reveal must come from the sealer and match the sealed digest; one commit per model per epoch. A repeated (party, nonce) returns the first result and changes nothing, so a client may retry safely after a leader crash. Accepted entries are appended to a hash chain whose first link is the genesis hash~\cite{haber1991timestamp,crosby2009tamper}; refused ones stay in the Raft log, so the attempt is on record, but never enter the chain.
+
+\textbf{What Raft does not catch.} Raft tolerates crashes, not lies. Its consistency check compares only the index and term of entries, never their content, so an operator who edits an entry on its own replica's disk, or swaps two validly signed entries, is accepted back into the cluster and keeps voting and committing. Signatures alone do not help when the operator also holds a party's key and re-signs the edited entry.
+
+\textbf{Audit.} An auditor asks every replica for the SHA-256 of each committed entry as it is on disk and, if the replica is running, as it is held in memory; a difference means the file was edited after loading. For each index it compares the versions held by the replicas, takes the version held by the most replicas (preferring one whose signature verifies) as the reference, and reports every other holder with the fields that differ. It then replays the reference log through a fresh state machine, rechecking every signature, rule, and chain link. With one tampered replica out of three, the tampered version is always in the minority, so the audit names the replica and the indices whatever the operator re-signed.
+
+\begin{table}[t]
+\centering
+\caption{Threats to the Ledger and What Handles Them}
+\label{tab:threats}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Threat} & \textbf{Mechanism} & \textbf{Outcome}\\
+\midrule
+$\le f$ replicas crash & majority quorum & available, nothing lost\\
+majority down or cut off & leader steps down & no write acknowledged\\
+forged request & signature, leader and replicas & refused, never logged\\
+leader injects forged entry & re-check on apply & never in the chain\\
+late commit, wrong reveal & protocol rules & refused, kept on record\\
+one replica's disk edited & audit, majority vote & detected and attributed\\
+operator re-signs own entry & audit, majority vote & detected and attributed\\
+colluding majority & none & \textbf{not detected}\\
+leader drops requests & client timeout, retry & delayed, not prevented\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:threats} summarizes the trust model. The audit \emph{detects} a single dishonest operator; it does not \emph{prevent} the edit, and a colluding majority can rewrite consistently. Masking $f$ arbitrary replicas needs Byzantine agreement on $3f+1$ replicas~\cite{castro1999pbft}, four for one liar. A cheaper defence against a colluding majority is to publish the chain head outside the cluster, as Certificate Transparency does~\cite{laurie2013ct}; we leave both to future work.
 
 %=====================================================================
 \section{Results}
@@ -1109,7 +1235,8 @@ E2 rRMSE over 5 seeds (mean $\pm$ SD) & 48.8 & $\pm$0.36\\
 \end{tabular}
 \end{table}
 
-\subsection{Systems (RQ6)}
+\subsection{Systems (RQ6): Production Runs}
+\label{sec:systems}
 \textbf{Production runs.} The stock extraction ran 2{,}052 tasks on 24 workers in 2.1\,h (0.26 tasks\,s$^{-1}$) with a measured load factor of 1.47, close to the 1.40 predicted from task counts; 85 transient errors were absorbed by retries. We stopped the first attempt, which used tile-only placement, to switch policies; the restart skipped the 92 tasks already in the content-addressed cache. Seventeen tasks (0.8\%) failed permanently: 13 hit two Landsat scenes whose files could not be read from the catalogue, and four hit unreadable Sentinel-2 files. Retrying cannot repair a permanently broken input; the runner records such tasks and the model treats their features as missing, and a scene-level fallback is the obvious next step. The SAFE extraction ran 2{,}006 tasks on 16 workers in 2.3\,h with no permanent failures, 36 retries, and a load factor of 1.44.
 
 \textbf{Scaling, faults, and resume.} A random sample of 48 tasks (Landsat, Sentinel-1, PALSAR, terrain) was run on 1 to 32 workers, each time on an empty cache (Table~\ref{tab:sys}). Throughput rose 5.1-fold up to 8 workers and then flattened (5.5-fold at 32). Two limits explain this. With 48 tasks, 32 workers hold one or two buckets each, so the load factor rose to 2.67. And the makespan cannot fall below the slowest single task, a multi-scene read, however many workers wait beside it. The extraction is bound by remote reads, not by local compute. Every run was compared with the single-worker run task by task: all 47 finished results were bit-identical at every worker count. With transient faults injected at rates 0.1, 0.2, and 0.3 per attempt, the runner absorbed 13, 18, and 28 retries, and again all 47 results matched. The one task that never finished, in any run, is the one whose Landsat file is unreadable, which is a permanent fault. In the resume test, a run stopped after 23 tasks; the restart skipped those 23 from the cache, ran the remaining 24, and produced output identical to the uninterrupted run.
@@ -1140,7 +1267,166 @@ E2 rRMSE over 5 seeds (mean $\pm$ SD) & 48.8 & $\pm$0.36\\
 
 The super-linear step from one to two workers reflects variable latency of the remote service between runs; each configuration was run once, so differences of a few seconds are within noise.
 
-\textbf{Ledger.} The final log holds 37 entries : four seals (one per right-grid build and one per evaluation run), three commits, two reveals, and 28 label releases, none of which included a label from its target block. The chain verifies end to end. In unit tests, editing any entry broke verification, a commit after a reveal was refused, and a reveal with a modified outcome file was refused.
+\textbf{Ledger.} The study's own single-host log holds 37 entries: four seals (one per right-grid build and one per evaluation run), three commits, two reveals, and 28 label releases, none of which included a label from its target block. The chain verifies end to end. In unit tests, editing any entry broke verification, a commit after a reveal was refused, and a reveal with a modified outcome file was refused. Section~\ref{sec:dsresults} replaces this log with the replicated one.
+
+%=====================================================================
+\section{Distributed System Evaluation (RQ6)}
+\label{sec:dsresults}
+
+\subsection{Setup}
+Two machines were used: a desktop PC (Intel Core i5-10400F, 6 cores and 12 threads, 61\,GB, NVMe disk, Ubuntu 26.04, Python 3.14) and a laptop (AMD Ryzen 9 7940HS, 8 cores and 16 threads, 31\,GB, Windows 11, Python 3.12), joined by a Tailscale VPN over home broadband (ping 4.5, 7.2, and 16.4\,ms minimum, mean, and maximum). Neither was dedicated, so each trial records the CPU used by other processes on the host. Every failure is real: the operating system's SIGKILL of a process, or \texttt{docker kill} of a container. Unless stated otherwise, each trial starts a fresh cluster, and we report the mean $\pm$ standard deviation across trials, with percentiles pooled over all requests of all trials. Raw per-trial records and the scripts that produced every number below are in the repository (\texttt{distributed/} and \texttt{data/estimation/results/ds/}).
+
+\subsection{Job System}
+\textbf{Workloads.} A \emph{real} calibration ran 309 tasks (72 plots, every sensor) on 8 worker processes on the PC against the Planetary Computer: makespan 2{,}041\,s, no failure, mean task 52.1\,s, median 22.8\,s, maximum 364\,s. Scene reuse is real. A task whose tile and sensor were already open on the same worker took a median 12.5\,s against 41.5\,s cold (difference 29.0\,s, bootstrap 95\% interval 13.1 to 39.4), and the gap is significant for Landsat (25.4 against 49.4\,s), PALSAR, and terrain, though not for Sentinel-1 and~2. The \emph{trace} workload replays these measurements without network calls. Each task takes a duration from the measured distribution of its sensor and cache state, at a quantile fixed by a hash of the task key, so every policy sees the same task sizes within a trial; durations are scaled by 0.002 so that the full 2{,}052-task job runs in seconds and every configuration can be repeated five times. The lease TTL (1\,s), heartbeat (0.25\,s), and sweep (0.05\,s) are not scaled, so coordination and detection weigh 500 times more against a task than in a real run, which is conservative. Fresh coordinator and workers start for every run.
+
+\textbf{Is the trace faithful?} Replayed on the task sets of the real runs, the trace predicted the real makespan to within 11\% on 8 workers (ratios 1.09, 0.89, and 1.08) but less than half of it on 32 (0.47 and 0.45). The cause is contention: with 32 concurrent reads the real mean task time rose from 42 to 159\,s as requests shared the API and the home connection, and the trace assumes a task takes as long whoever else is reading. Its speed-ups beyond 8 workers are therefore upper bounds for this link.
+
+\begin{table}[t]
+\centering
+\caption{Placement Policies (E1): Makespan (s) of 2{,}052 Trace Tasks, Mean $\pm$ SD of 5 Trials}
+\label{tab:e1}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Workers}} & \multicolumn{2}{c}{\textbf{16 workers}}\\
+\textbf{Policy} & \textbf{4} & \textbf{8} & \textbf{16} & $\lambda$ & \textbf{Hits}\\
+\midrule
+\texttt{affinity} (steal) & \textbf{51.3} $\pm$ 1.6 & \textbf{25.9} $\pm$ 0.8 & \textbf{13.2} $\pm$ 0.3 & 1.02 & 83\%\\
+\texttt{queue} & 53.6 $\pm$ 1.6 & 27.8 $\pm$ 0.8 & 14.6 $\pm$ 0.5 & 1.03 & 44\%\\
+\texttt{lpt} & 54.1 $\pm$ 2.0 & 27.6 $\pm$ 1.2 & 15.0 $\pm$ 0.6 & 1.17 & 86\%\\
+\texttt{ring} & 87.5 $\pm$ 3.4 & 62.7 $\pm$ 2.6 & 33.0 $\pm$ 0.7 & 2.59 & 87\%\\
+\texttt{tile} & 87.2 $\pm$ 3.1 & 79.4 $\pm$ 3.6 & 66.9 $\pm$ 1.7 & 5.22 & 87\%\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize $\lambda$: busy time of the busiest worker over the mean. Hits: tasks whose scene was already open on the worker.\par}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_ds_jobs.pdf}
+\caption{Job system. (a)~Makespan of the 2{,}052-task trace job on 16 workers by placement policy, with the load factor $\lambda$ (E1). (b)~Parallel efficiency from 1 to 32 workers (E3, trace; real reads saturate earlier, see text). (c)~Time from SIGKILL of a worker to the coordinator declaring it dead, against the lease TTL $T$ with heartbeats every $T/4$; the shaded band is the bound of Proposition~1 (E2). Mean $\pm$ SD of 5 trials.}
+\label{fig:jobs}
+\end{figure*}
+
+\textbf{E1: placement.} Table~\ref{tab:e1} and Fig.~\ref{fig:jobs}a compare the five policies. Static placement fails on clustered plots: with whole tiles, one tile holds so many plots that on 16 workers the busiest worker carried 5.2 times the mean load and the job took 5.1 times as long as with \texttt{affinity}; consistent hashing over split groups still left $\lambda=2.6$, because hashing evens out the number of groups per worker, not their cost. LPT balanced the \emph{expected} costs well but not the realized ones ($\lambda=1.17$): a Sentinel-1 read has a median of 0.5\,s and a mean of 88\,s, so a plan made from means cannot know which read will be slow. The shared queue balanced almost perfectly ($\lambda=1.03$) because it reacts to every completion, but it scattered the tasks of a tile over all workers, so only 44\% found their scene already open, against 83--87\% for the hashed policies, and every miss is a cold read. Work stealing kept both properties, $\lambda=1.02$ and 83\% hits: idle workers took the tail of the busiest queue in 10 to 34 steal events per job, moving 616 to 700 of the 2{,}052 tasks. Paired by trial (same task sizes), the queue took 5\%, 7\%, and 11\% longer than \texttt{affinity} on 4, 8, and 16 workers, and LPT 5\%, 7\%, and 14\%. Stealing a single group instead of half a queue made no difference (1.01 times).
+
+\textbf{E3: scaling.} One worker needed about 208\,s for the trace job under every policy. On 32 workers \texttt{affinity} reached a speed-up of 29.8 (efficiency 0.93), the queue 27.1 (0.85), and LPT 20.2 (0.63) (Fig.~\ref{fig:jobs}b). Against the lower bound $\max(\sum_i d_i/m,\ d_{\max})$, the makespan of \texttt{affinity} was 1.02--1.07 and that of the queue 1.01--1.06 at every size, inside Graham's list-scheduling bound $2-1/m$. LPT reached 1.23 on 16 workers and 1.60 on 32, above Graham's LPT bound of $\frac43-\frac1{3m}\approx1.32$: the bound assumes exact durations, and LPT here schedules on per-sensor means, which is why a dynamic policy beats the one with the better theorem. Fitting Amdahl's law gives a serial fraction of 0.0024 for \texttt{affinity}; for LPT the fit is poor, since its loss is imbalance, not serial work.
+
+\textbf{E3, real API.} A confirmatory run of 101 real tasks, three trials per cell, tells the other half of the story. With \texttt{affinity}, 8 workers finished in 685 $\pm$ 81\,s and 32 workers in 710 $\pm$ 90\,s: \emph{four times the workers bought nothing}. Little's law explains it~\cite{little1961proof}: a pool of $m$ busy workers delivers $X=m/\bar d$ tasks per second, and the mean task time $\bar d$ rose from 41.7 to 159\,s as 32 concurrent requests shared the API and the home connection, so the predicted throughput stayed at 0.19--0.20 tasks per second against a measured 0.14--0.15. The bottleneck is outside the system. LPT took 1{,}120 $\pm$ 340 and 1{,}300 $\pm$ 369\,s ($\lambda=1.6$ and 3.9), 1.6--1.8 times longer than \texttt{affinity}, because a static plan cannot absorb slow reads. One Sentinel-2 task failed in every real run, because the catalogue refused one cloud-mask file: a permanent fault, recorded as \textit{failed} after $a_{\max}$ attempts rather than retried forever.
+
+\begin{table}[t]
+\centering
+\caption{Faults (E2): 16 Workers, Trace, 5 Trials per Row, Real SIGKILL; Times in Seconds}
+\label{tab:e2}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+\textbf{Fault} & \textbf{Policy} & \textbf{Extra} & \textbf{Detect} & \textbf{Re-lease} & \textbf{Re-run}\\
+\midrule
+1 worker & \texttt{affinity} & 0.47 $\pm$ 0.14 & 0.90 $\pm$ 0.07 & 1.14 & 1\\
+ & \texttt{queue} & 0.55 $\pm$ 0.12 & 0.95 $\pm$ 0.06 & 0.95 & 1\\
+ & \texttt{lpt} & 1.89 $\pm$ 2.53 & 0.93 $\pm$ 0.09 & 1.02 & 1\\
+4 of 16 & \texttt{affinity} & 2.31 $\pm$ 0.35 & 0.96 $\pm$ 0.06 & 1.33 & 4\\
+ & \texttt{queue} & 2.03 $\pm$ 0.29 & 0.95 $\pm$ 0.07 & 0.96 & 4\\
+ & \texttt{lpt} & 5.08 $\pm$ 1.95 & 0.93 $\pm$ 0.09 & 1.10 & 4\\
+1 container & \texttt{affinity} & 0.44 $\pm$ 0.11 & 0.96 $\pm$ 0.08 & 1.17 & 1\\
+\midrule
+ & & & \textbf{Ready} & \textbf{Replay} & \\
+coordinator & \texttt{affinity} & 0.20 $\pm$ 0.10 & 0.21 $\pm$ 0.02 & 0.041 & 0\\
+coord.\ container & \texttt{affinity} & 0.99 $\pm$ 0.11 & 0.95 $\pm$ 0.02 & 0.059 & 0\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize Extra: makespan over the fault-free run with the same seed (13.4--15.6\,s). Detect: kill to declared dead; TTL 1\,s, heartbeat 0.25\,s, so Proposition~1 bounds it to (0.75, 1.05]\,s. Re-run: tasks executed twice. Duplicate completions: 0 in every run. Every run's 2{,}052 results were bit-identical to the reference.\par}
+\end{table}
+
+\textbf{E2: faults.} Table~\ref{tab:e2} kills workers mid-job with SIGKILL, or the whole container with \texttt{docker kill}. All 75 worker kills were detected 0.78--1.04\,s after the kill, inside the (0.75, 1.05]\,s bound of Proposition~1. Each killed worker cost exactly one re-executed task, the one it was running; its queued tasks were re-placed at once and never ran twice, and no task completed twice. A single kill added about half a second to a 13.5\,s job under the dynamic policies, less than the detection time, because the survivors kept working while the detector waited; LPT paid up to four times more, because the dead worker's whole planned queue lands on survivors that already carry their own plans. Killing a quarter of the workers cost 2.0--2.3\,s (14--17\%) dynamically and 5.1\,s (33\%) under LPT. Sweeping the TTL from 0.5 to 4\,s moved detection to 0.44, 0.97, 1.83, and 3.87\,s, each inside its bound (Fig.~\ref{fig:jobs}c), while the extra makespan stayed at 0.54--0.65\,s: with 15 other workers busy, only the killed worker's running task waits for the detector. The TTL is therefore a trade between detection speed and false suspicion of a slow worker, not between detection and throughput. A SIGKILL of the coordinator took 0.21\,s from kill to ready again, of which replaying the WAL took 0.04\,s, and cost 0.20\,s of makespan with no duplicate; workers held their finished results and uploaded them once it returned. As a container, restart took 0.95\,s. Fsync on every WAL record (\texttt{always}, about 4{,}155 fsyncs per job), every 50\,ms (\texttt{batch}), or never gave 13.49, 13.49, and 13.40\,s on the PC's NVMe disk: durability cost nothing measurable here. In every one of the 130 E2 runs, all 2{,}052 stored results were bit-identical to a fault-free reference, which is the exactly-once effect of Proposition~2 under real crashes.
+
+\textbf{E4: two machines.} With the coordinator on the PC's Tailscale address behind a bearer token, 4 workers on the PC and 4 on the laptop finished the trace job in 28.7 $\pm$ 0.7\,s with \texttt{affinity} and 30.6 $\pm$ 0.8\,s with the queue, $\lambda=1.06$, no failure; the laptop's workers did 48\% and 45\% of the tasks. Eight workers on one host took 25.9\,s (Table~\ref{tab:e1}), so the VPN cost 11\%. A round trip of 7\,ms instead of 1--2\,ms per task is visible when a scaled task lasts 0.1\,s; against a real task of 52\,s it would vanish. A real run on 6 workers (4 PC, 2 laptop) completed 103 of 104 tasks in 660\,s, the laptop's two workers doing 54 of them; the one failure is the unreadable Sentinel-2 file. Sixteen worker containers under \texttt{docker compose} took 13.48 $\pm$ 0.21\,s, the same as 16 processes.
+
+\subsection{Replicated Ledger}
+Ledger replicas ran as separate processes on the PC with fsync on, unless stated otherwise. Each client sends signed \texttt{commit} requests in a closed loop, so the request rate $X$ and latency $W$ obey Little's law with the number of clients in flight~\cite{little1961proof}; every row of Table~\ref{tab:l1} satisfies $XW\approx$ clients within 2.5\%, a check on the measurement; the small shortfall is time spent inside the client between requests.
+
+\begin{table}[t]
+\centering
+\caption{Ledger Commit Throughput and Latency (L1). 15\,s per Trial, No Failed Request}
+\label{tab:l1}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textbf{Backend} & $N$ & \textbf{Clients} & \textbf{Req/s} & \textbf{p50 (ms)} & \textbf{p95 (ms)}\\
+\midrule
+processes & 3 & 1 & 321 $\pm$ 6 & 2.9 & 4.0\\
+ & 3 & 4 & 928 $\pm$ 21 & 4.0 & 5.5\\
+ & 3 & 16 & 1{,}557 $\pm$ 37 & 9.9 & 13.0\\
+ & 5 & 1 & 264 $\pm$ 4 & 3.6 & 4.2\\
+ & 5 & 4 & 748 $\pm$ 17 & 5.1 & 6.6\\
+ & 5 & 16 & 1{,}329 $\pm$ 44 & 11.7 & 14.5\\
+\midrule
+Docker & 3 & 1 & 298 $\pm$ 3 & 3.5 & 3.9\\
+ & 3 & 16 & 1{,}413 $\pm$ 140 & 10.6 & 15.6\\
+ & 5 & 16 & 1{,}255 $\pm$ 31 & 12.4 & 15.2\\
+\midrule
+Docker, +10\,ms & 3 & 1 & 28.2 $\pm$ 0.5 & 33.7 & 40.5\\
+ & 3 & 16 & 355 $\pm$ 2 & 44.5 & 48.0\\
+ & 5 & 16 & 357 $\pm$ 1 & 44.3 & 46.7\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize Processes: 5 trials per row; Docker: 3. +10\,ms: \texttt{tc netem} delay on every container's outgoing traffic.\par}
+\end{table}
+
+\textbf{L1: commit cost.} A 3-replica ledger committed 321 signed entries per second for one client at a median 2.9\,ms (Table~\ref{tab:l1}), and 1{,}557 per second for 16 clients, 4.8 times as many, because the leader writes the requests that arrive during one fsync together. Five replicas cost 15--20\% of throughput, since the leader sends twice as many AppendEntries and must wait for two follower acknowledgements instead of one. Containers cost 2--9\%. With 10\,ms of delay on every container's outgoing traffic, one request took 34\,ms instead of 3: a commit needs three one-way delays (leader to follower, follower to leader, leader to client). Throughput then scaled with clients, 12.6 times from 1 to 16 clients, because the delay, not the leader, became the bottleneck.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_ds_l2_failover.png}
+\caption{Leader failover (L2): time from SIGKILL of the leader process to the election of a new leader, against the election timeout range (shaded). Every trial slower than the range had a split vote.}
+\label{fig:l2}
+\end{figure}
+
+\textbf{L2: failover.} We killed the leader 35 times per cluster size with a 50\,ms heartbeat and a 300--600\,ms election timeout, and 30 times with 30\,ms and 150--300\,ms (Fig.~\ref{fig:l2}). A new leader was elected 402 $\pm$ 105\,ms after the kill with 3 replicas and 369 $\pm$ 97\,ms with 5 (medians 384 and 349\,ms), and the next entry committed 8--12\,ms later; the faster timeouts gave 245 $\pm$ 100 and 195 $\pm$ 58\,ms. Every one of the 130 post-failover appends committed. The failover time is set by the timeout: the earliest follower times out somewhere in the range, so more replicas elect sooner. The tail is split votes: every trial slower than the maximum timeout had one (2 of 70 with the slow timeouts, 8 of 60 with the fast ones), and no split vote finished within the range. Shorter timeouts trade faster failover for more split votes, and too short a timeout would elect spuriously during a long fsync or a network hiccup.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_ds_l3_chaos.png}
+\caption{Chaos run (L3, 5 replicas): the highest commit index while replicas are killed and restarted (ticks: orange = leader, gray = follower), then 30\,s with 3 of 5 replicas down (shaded).}
+\label{fig:l3}
+\end{figure}
+
+\textbf{L3: safety under chaos.} For 300\,s, four clients wrote to a 5-replica ledger while a chaos process acted every 0.3--2\,s, either restarting a dead replica or killing a live one (the leader with probability one half), never leaving more than two down (Fig.~\ref{fig:l3}); 91 of its 134 kills hit the leader. Of 31{,}133 requests, 31{,}121 were acknowledged. \emph{Every acknowledged write was present and unchanged} in the final chain, no (party, nonce) appeared twice, all five replicas ended with the same chain head, and both the online and the offline audit were clean. Median acknowledgement latency stayed 4.5\,ms; the 99th percentile, 385\,ms, is the requests that waited for an election. Then the leader and two more replicas were killed for 30\,s, three of five: no request was acknowledged, and each survivor's commit index stayed at a single value through 119 samples, which is the consistent choice of Section~\ref{sec:raftledger}. Writes resumed 0.77\,s after the majority returned. The 12 unacknowledged requests are those that ran out of their 10\,s retry budget in that phase; none was committed later. A 3-replica run (180\,s, 76 kills, 21{,}521 acknowledged) gave the same result: nothing lost, identical heads, clean audits.
+
+\textbf{L4: tampering and forgery.} We edited a stopped follower's log on disk and restarted it, eight times for each of three attacks: flipping a signed digest (the signature no longer verifies), swapping two validly signed entries, and re-signing a new digest as an operator who also holds that model owner's key. \emph{Raft noticed none of the 24}: each tampered replica rejoined and kept acknowledging new entries. The audit named exactly the tampered replica and indices in 24 of 24, in 21\,ms on these 52-entry logs. When a running follower was edited with the auditor polling every second, it was caught and attributed 20 of 20 times, 557 $\pm$ 268\,ms after the edit (95th percentile 867\,ms), within one audit period plus the audit's own run time. In three further trials with identical outcomes, a forged signature sent to the API was refused (HTTP 403) and never logged; the same forgery injected into the Raft log by a malicious leader was refused by all three replicas on apply and never entered the chain; a replayed request returned its first result as a duplicate; a wrong reveal (\texttt{reveal\_mismatch}), a commit after the reveal (\texttt{late\_commit}), and a model owner trying to seal (\texttt{role\_not\_allowed}) were all refused. The audit costs about 0.17\,ms per entry: 176\,ms for 1{,}002 entries and 3.5\,s for 20{,}002, linear in the log length because it re-verifies every signature.
+
+\begin{table}[t]
+\centering
+\caption{One Ledger on Two Machines (L5): n1, n2 on the PC, n3 on the Laptop}
+\label{tab:l5}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{Leader on} & \textbf{Clients} & \textbf{Req/s} & \textbf{p50 (ms)} & \textbf{p95 (ms)}\\
+\midrule
+PC & 1 & 293 $\pm$ 3 & 3.3 & 3.9\\
+PC & 4 & 757 $\pm$ 1 & 5.3 & 6.3\\
+laptop & 1 & 55 $\pm$ 1 & 16.7 & 23.1\\
+laptop & 4 & 202 $\pm$ 8 & 18.2 & 27.9\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize 3 windows of 15\,s per row, except laptop with 1 client: 2 of 3 (leadership moved to the PC during the third). Final audit across both machines: 70{,}791 entries, no finding.\par}
+\end{table}
+
+\textbf{L5: across machines.} One cluster ran with two replicas on the PC and one on the laptop (Table~\ref{tab:l5}). Where the leader sits decides the cost. A PC leader finds its majority without leaving the PC (itself and the other PC replica), so it committed at nearly single-host speed, 3.3\,ms. A laptop leader needs an acknowledgement from the PC for every entry, a Tailscale round trip, and committed at 17--18\,ms, five times slower; the laptop was also busy, with other jobs using about 5 of its 16 logical CPUs, and we did not decompose the 18\,ms further. Killing the leader 20 times gave a new leader after 431 $\pm$ 162\,ms and the next commit after 485 $\pm$ 150\,ms, all 20 committed; the five kills of the laptop replica committed later (about 540\,ms), consistent with the client's first attempt waiting out a connect timeout to the dead laptop. A final audit across both machines replayed 70{,}791 entries and found nothing. A deployment should therefore keep a majority of replicas close together and prefer a leader among them, or accept the wide-area round trip on every commit.
 
 %=====================================================================
 \section{Discussion}
@@ -1222,6 +1508,15 @@ Satellite & Sentinel-1/2, Landsat, PALSAR, GEDI, 1\,m canopy height & Wall-to-wa
 
 \textbf{How to test it.} The protocol of this paper applies unchanged. Under-canopy plots, computed by the standard chain, are the sealed right grid. Drone-lidar and satellite estimates are the left grid. The ledger, conformal intervals, and conformal crediting carry over. Three hypotheses should be tested on Indonesian 1\,ha plots before any claim is made. (H1) Swarm DBH is within 3\% of tape on tropical stems, with at least 90\% of stems detected. (H2) L2-based AGB is within 15\% of the right grid at 1\,ha, leave-one-site-out. (H3) Repeat-flight growth beats both zero change and the regional default rate at block level. If H2 holds, the satellite tier can be recalibrated on drone-lidar maps instead of sparse plots, which is how GEDI's own under-represented Southeast-Asian strata could be filled~\cite{duncanson2022gedi}.
 
+\subsection{What the Distribution Buys}
+\textbf{Integrity that more than one party can check.} With the single-host log, blindness rested on trusting whoever kept the file. With the replicated ledger, a seal, commit, or reveal exists only once a majority of independently operated replicas holds it, a forged step is refused by every replica, and an edit by any single operator is named by the audit within a second. What remains open is a colluding majority, which publishing chain heads outside the cluster, or Byzantine agreement, would address.
+
+\textbf{The right scheduler depends on what is known.} LPT carries the better worst-case guarantee, but only for exact durations. With remote reads whose durations vary tenfold, a policy that reacts to completions wins, and stealing from the tail of a hashed home queue adds back the scene locality that a shared queue throws away. A guarantee is only as good as the information it assumes.
+
+\textbf{Scaling ends at the shared resource.} The trace job reached a speed-up of 29.8 on 32 workers; the real one did not improve beyond 8, because the external API and the home connection were the bottleneck, and Little's law predicted it from the measured task times. For this workload the useful parallelism is set by the data provider, and the coordinator, with a serial fraction of 0.0024, is not the limit.
+
+\textbf{Failures are cheap and bounded.} A crashed worker costs one detection time and one re-executed task; a crashed coordinator costs a fifth of a second of replay; a crashed ledger leader costs one election. Correctness never depended on timing, only progress did, which is the most an asynchronous system can promise~\cite{fischer1985flp}.
+
 \subsection{Implications for NusaCarbon}
 Our audit found default constants where measurements were expected, a scene-level cloud filter, and a confidence grade computed from image metadata. The evidence suggests a concrete redesign:
 \begin{itemize}
@@ -1251,6 +1546,14 @@ Our audit found default constants where measurements were expected, a scene-leve
 \item Conformal intervals calibrated on plots cover plot values, not true stocks.
 \item GEDI biomass models were calibrated on field plots elsewhere, so E1 is free of our field data but not of field data altogether.
 \end{itemize}
+\emph{Distributed system.}
+\begin{itemize}
+\item The trace workload has no network contention, so its speed-ups beyond 8 workers are upper bounds; the real-API runs were small (101 tasks in three trials per cell, 104 tasks in one multi-machine run).
+\item The coordinator is a single process: durable through its WAL and back within a second, but not replicated, and no lease is granted while it is down. Running its transitions through the Raft log would remove this, at the cost of a consensus round per transition.
+\item The ledger tolerates crashes, not lies. A colluding majority, or a leader that silently drops requests, is not prevented, and the audit trusts each replica's report of its own log, so a replica running modified code could misreport what it holds.
+\item Our Raft omits snapshots, membership changes, and pre-vote; logs and the deduplication table grow without bound, and terms inflate while a majority is down.
+\item Both machines were shared and not dedicated, joined over home broadband. We recorded the CPU used by other processes in every trial (on average 0.4--1.8 cores of the PC's 12, and about 5 of the laptop's 16) but did not isolate its effect. The server that hosts the public demonstration was not benchmarked.
+\end{itemize}
 \emph{External.} The unseen test covers one valley of tall Bornean forest. Indonesian plots come from one programme, collected by trained non-foresters; results may not transfer to other forest types or survey teams. Projects in the project-level analysis are region blocks, not registered projects.
 
 \section{Conclusion}
@@ -1258,7 +1561,9 @@ We asked whether open satellite data can replace the field plot in forest carbon
 
 Across 476 stock plots, the blind estimate missed by 49\% relative RMSE overall with Sentinel, Landsat, and PALSAR, and by 40\% after adding a 1\,m canopy height map and GEDI lidar: 21\% on 1\,ha plots, 7--9\% on project totals outside Indonesia, and still about 100\% on small Indonesian plots. Sharper canopy structure, not a better algorithm, gave the largest gain, which is the case for drone lidar. Counting trees on the 1\,m map and applying the field formula found 3\% of the stems and a quarter of the carbon, and in 1{,}000 simulated projects the best map found a median 95\% of the field carbon, within 25\% in four projects of five; satellite embeddings and a realm bias correction raised this to 88.5\%, and the frozen method found 85\% of the field carbon on 35 unseen Bornean plots. In Indonesia only 21.5\% of Sentinel-2 acquisitions see a plot clear. Masking at the plot instead of filtering scenes nearly triples the usable data, and a radar-led model loses only two points without optical data. Missing-data-augmented conformal calibration kept 90\% intervals honest under full cloud, while a metadata confidence score carried no information about error beyond dataset differences. At project scale, an interval that ignores spatially correlated error covered only 74\% of projects; with field plots as calibration, the satellite was 1.4--2.3 times as efficient as field plots alone on large-plot datasets. Conformal crediting met a stated over-crediting risk without a single field plot in the project, earning 72\% of the true stock at 10\% risk, was invariant to map inflation, and showed that the registry deduction sits below the integrity-yield frontier. For annual sequestration, no satellite estimator beat ``no change'', and even the field answer was too uncertain to credit without the correlation of permanent plots.
 
-Satellites are a stock-mapping, disturbance, and plot-saving tool, not a replacement for the field plot, and their confidence must be calibrated, not graded. The contribution is the evaluation, not a new method: the protocol, the ledger, and the extraction runner are reusable. Together they turn a platform's accuracy claim into something a third party can check.
+The protocol is also a distributed system, and we measured it as one. Leases with a write-ahead log made extraction survive the crash of any worker or of the coordinator with bit-identical results, detected within the bound we derived; work stealing over hashed home queues beat both static placement and a shared queue by keeping balance and scene reuse together; and on the real API the external service, not our system, capped the useful parallelism at about 8 workers. Replicating the blindness ledger with Raft kept it available through 210 kills without losing an acknowledged write, and the signed state machine with a cross-replica audit caught every edit that Raft itself accepted, so the order of seal, commit, and reveal no longer rests on trusting one operator.
+
+Satellites are a stock-mapping, disturbance, and plot-saving tool, not a replacement for the field plot, and their confidence must be calibrated, not graded. The contribution is the evaluation, not a new method: the protocol, the replicated ledger, and the job system are reusable. Together they turn a platform's accuracy claim into something a third party can check.
 
 \appendices
 \section{Per-Plot Rows of the Ten Simulated Projects}
@@ -1403,9 +1708,9 @@ Tables~\ref{tab:rows1} and~\ref{tab:rows2} list every plot of the ten simulation
 
 \clearpage
 \section*{Data and Code Availability}
-All field sources are public: HCSA Indonesia (CC BY-SA 4.0)~\cite{hcsa2023data}, GEO-TREES~\cite{geotrees2024}, Labri\`ere \textit{et al.} (CC0)~\cite{labriere2018insitu}, and the SAFE tree census~\cite{svatek2025safe}. Satellite data were read from the Microsoft Planetary Computer~\cite{mpc2022} and Google Earth Engine. The pipeline (Python; pandas, LightGBM, rasterio, pystac) is in the project repository, including the ledger, the runner, the right-grid builder, and the evaluation scripts. Every reported number is regenerated by the modules \texttt{right\_grid}, \texttt{right\_grid\_seq}, \texttt{right\_grid\_uncertainty}, \texttt{extract\_left}, \texttt{evaluate}, \texttt{evaluate\_seq}, \texttt{improve}, \texttt{improve\_seq}, \texttt{window\_sensitivity}, \texttt{cloud\_climatology}, \texttt{cloud\_analysis}, \texttt{robust}, \texttt{project\_uncertainty}, \texttt{systems\_experiments}, together with \texttt{extract\_gee}, \texttt{accuracy\_gee}, \texttt{conformal\_crediting}, \texttt{crediting\_frontier}, \texttt{crediting\_robustness}, \texttt{extract\_chm}, \texttt{tree\_count}, \texttt{tree\_benchmark}, \texttt{simulations}, \texttt{gain\_loss}, \texttt{reliability}, and \texttt{figures}, of the \texttt{estimation} package. Wood density is from the GWDD copy shipped with BIOMASS v2.1.11~\cite{rejou2017biomass}.
+All field sources are public: HCSA Indonesia (CC BY-SA 4.0)~\cite{hcsa2023data}, GEO-TREES~\cite{geotrees2024}, Labri\`ere \textit{et al.} (CC0)~\cite{labriere2018insitu}, and the SAFE tree census~\cite{svatek2025safe}. Satellite data were read from the Microsoft Planetary Computer~\cite{mpc2022} and Google Earth Engine. The pipeline (Python; pandas, LightGBM, rasterio, pystac) is in the project repository, \url{https://github.com/kennytangg/carbon-paper}, including the ledger, the runner, the right-grid builder, and the evaluation scripts. Every reported number is regenerated by the modules \texttt{right\_grid}, \texttt{right\_grid\_seq}, \texttt{right\_grid\_uncertainty}, \texttt{extract\_left}, \texttt{evaluate}, \texttt{evaluate\_seq}, \texttt{improve}, \texttt{improve\_seq}, \texttt{window\_sensitivity}, \texttt{cloud\_climatology}, \texttt{cloud\_analysis}, \texttt{robust}, \texttt{project\_uncertainty}, \texttt{systems\_experiments}, together with \texttt{extract\_gee}, \texttt{accuracy\_gee}, \texttt{conformal\_crediting}, \texttt{crediting\_frontier}, \texttt{crediting\_robustness}, \texttt{extract\_chm}, \texttt{tree\_count}, \texttt{tree\_benchmark}, \texttt{simulations}, \texttt{gain\_loss}, \texttt{reliability}, and \texttt{figures}, of the \texttt{estimation} package. Wood density is from the GWDD copy shipped with BIOMASS v2.1.11~\cite{rejou2017biomass}. The distributed system is in \texttt{distributed/}: the job system in \texttt{distributed/cluster}, the replicated ledger in \texttt{distributed/ledger}, and the experiment drivers and summaries in \texttt{distributed/bench} and \texttt{distributed/ledger/bench}, with every raw trial record in \texttt{data/estimation/results/ds/}. Both systems run live, with buttons that kill workers, the coordinator, and ledger replicas and tamper with a replica's disk, at \url{https://lab.nusacarbon.com/lab/}; the measured results are at \url{https://lab.nusacarbon.com/systems/}.
 
-\begin{thebibliography}{112}
+\begin{thebibliography}{126}
 
 \bibitem{chave2014improved}
 J. Chave \textit{et al.}, ``Improved allometric models to estimate the aboveground biomass of tropical trees,'' \textit{Global Change Biol.}, vol. 20, no. 10, pp. 3177--3190, 2014, doi: 10.1111/gcb.12629.
@@ -1742,6 +2047,48 @@ D.~Wang \textit{et al.}, ``Estimating aboveground biomass of the mangrove forest
 
 \bibitem{ipcc2019v4ch2}
 IPCC, \textit{2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories, Vol.~4}, Ch.~2, Sec.~2.3.1. Geneva: IPCC, 2019.
+
+\bibitem{ongaro2014raft}
+D.~Ongaro and J.~Ousterhout, ``In search of an understandable consensus algorithm,'' in \textit{Proc. USENIX Annu. Tech. Conf. (ATC)}, 2014, pp. 305--319.
+
+\bibitem{lamport1998paxos}
+L.~Lamport, ``The part-time parliament,'' \textit{ACM Trans. Comput. Syst.}, vol.~16, no.~2, pp. 133--169, 1998.
+
+\bibitem{castro1999pbft}
+M.~Castro and B.~Liskov, ``Practical Byzantine fault tolerance,'' in \textit{Proc. 3rd USENIX Symp. Oper. Syst. Design Implement. (OSDI)}, 1999, pp. 173--186.
+
+\bibitem{gray1989leases}
+C.~Gray and D.~Cheriton, ``Leases: An efficient fault-tolerant mechanism for distributed file cache consistency,'' in \textit{Proc. 12th ACM Symp. Oper. Syst. Princ. (SOSP)}, 1989, pp. 202--210.
+
+\bibitem{blumofe1999workstealing}
+R.~D. Blumofe and C.~E. Leiserson, ``Scheduling multithreaded computations by work stealing,'' \textit{J. ACM}, vol.~46, no.~5, pp. 720--748, 1999.
+
+\bibitem{crosby2009tamper}
+S.~A. Crosby and D.~S. Wallach, ``Efficient data structures for tamper-evident logging,'' in \textit{Proc. 18th USENIX Security Symp.}, 2009, pp. 317--334.
+
+\bibitem{laurie2013ct}
+B.~Laurie, A.~Langley, and E.~Kasper, ``Certificate Transparency,'' IETF, RFC 6962, 2013.
+
+\bibitem{amdahl1967validity}
+G.~M. Amdahl, ``Validity of the single processor approach to achieving large scale computing capabilities,'' in \textit{Proc. AFIPS Spring Joint Comput. Conf.}, 1967, pp. 483--485.
+
+\bibitem{little1961proof}
+J.~D.~C. Little, ``A proof for the queuing formula: $L=\lambda W$,'' \textit{Oper. Res.}, vol.~9, no.~3, pp. 383--387, 1961.
+
+\bibitem{bernstein2012ed25519}
+D.~J. Bernstein, N.~Duif, T.~Lange, P.~Schwabe, and B.-Y. Yang, ``High-speed high-security signatures,'' \textit{J. Cryptogr. Eng.}, vol.~2, no.~2, pp. 77--89, 2012.
+
+\bibitem{chandra1996failure}
+T.~D. Chandra and S.~Toueg, ``Unreliable failure detectors for reliable distributed systems,'' \textit{J. ACM}, vol.~43, no.~2, pp. 225--267, 1996.
+
+\bibitem{fischer1985flp}
+M.~J. Fischer, N.~A. Lynch, and M.~S. Paterson, ``Impossibility of distributed consensus with one faulty process,'' \textit{J. ACM}, vol.~32, no.~2, pp. 374--382, 1985.
+
+\bibitem{gilbert2002cap}
+S.~Gilbert and N.~Lynch, ``Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services,'' \textit{ACM SIGACT News}, vol.~33, no.~2, pp. 51--59, 2002.
+
+\bibitem{mohan1992aries}
+C.~Mohan, D.~Haderle, B.~Lindsay, H.~Pirahesh, and P.~Schwarz, ``ARIES: A transaction recovery method supporting fine-granularity locking and partial rollbacks using write-ahead logging,'' \textit{ACM Trans. Database Syst.}, vol.~17, no.~1, pp. 94--162, 1992.
 
 \end{thebibliography}
 

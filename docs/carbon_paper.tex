@@ -10,7 +10,7 @@
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
@@ -74,11 +74,11 @@ jmartinez@binus.edu}
 \maketitle
 
 \begin{abstract}
-Satellite platforms promise to replace field inventories in forest carbon crediting, but their estimates are rarely tested blind against the standard-formula answer. We separate the question into two isolated grids. The right grid computes sealed field ground truth to SNI 7724, IPCC, CDM, and Verra rules. The left grid sees only plot coordinates and dates and estimates carbon from time-matched Sentinel-1/2, Landsat, PALSAR, canopy height, and GEDI lidar. On 476 plots, blind error was 21\% on 1\,ha plots and 7--9\% on project totals outside Indonesia, near 100\% on small Indonesian plots. Counting trees on a 1\,m canopy height map found 3\% of the stems and 25\% of the carbon (62\% on the 2026 map). In 1{,}000 simulated projects the best map found a median 95\% of the field carbon; satellite embeddings and a regional bias correction raised the share within $\pm25$\% from 80\% to 88.5\%, and on 35 unseen Bornean plots the frozen method found 85\%. We propose conformal crediting, a lower bound calibrated on other projects with field truth. It met a 10\% over-crediting target for five maps within 2.9 points, was invariant to map inflation, and credited 72--84\% of the true stock without a field plot; the VM0047 deduction over-credited 23--29\% of projects with field plots. No satellite estimate of annual growth beat assuming no change.
+Satellite platforms promise to replace field inventories in forest carbon crediting, but are rarely tested blind against the standard-formula answer. We separate the question into two isolated grids, run as a distributed system: a sealed right grid computes field ground truth to SNI 7724, IPCC, CDM, and Verra rules, and a left grid sees only plot coordinates and dates and estimates carbon from time-matched Sentinel-1/2, Landsat, PALSAR, canopy height, and GEDI lidar. On 476 plots, blind error was 21\% on 1\,ha plots and 7--9\% on project totals outside Indonesia, near 100\% on small Indonesian plots. Counting trees on a 1\,m canopy height map found 25\% of the carbon. In 1{,}000 simulated projects the best map found a median 95\% of the field carbon, and on 35 unseen Bornean plots the frozen method found 85\%. Conformal crediting met a 10\% over-crediting target for five maps within 2.9 points, invariant to map inflation, where the VM0047 deduction over-credited 23--29\% of projects. A lease-based job system with a write-ahead log detected every killed worker within 1.04\,s with bit-identical results, and work stealing beat static and shared-queue placement. A Raft-replicated ledger of signed, hash-chained entries lost none of 52{,}642 acknowledged writes under 210 kills, and its audit caught all 44 disk edits that Raft accepted.
 \end{abstract}
 
 \begin{IEEEkeywords}
-forest carbon, MRV, remote sensing, cloud cover, conformal prediction, spatial cross-validation, carbon crediting, commit-reveal ledger, distributed processing
+forest carbon, MRV, remote sensing, conformal prediction, carbon crediting, distributed systems, Raft, leases, fault tolerance, tamper-evident log
 \end{IEEEkeywords}
 
 %=====================================================================
@@ -87,9 +87,11 @@ A forest carbon credit is issued on a number computed by a fixed chain. Field cr
 
 How close is a satellite number to what the standard formula gives at the same place and time? Three traps inflate reported accuracy: \emph{leakage}, when a model is trained or tuned on plots next to those it is scored on~\cite{ploton2020spatial}; \emph{temporal mismatch} between the field and image dates; and \emph{scale}, when 0.05\,ha plots are compared with 10\,m to 4.6\,km pixels.
 
-We separate the problem into two grids (Fig.~\ref{fig:grids}). The \textbf{right grid} is fixed: public field plots, the standard formula, a carbon density. The \textbf{left grid} is free, any satellite data and any algorithm, subject to one rule: it never sees the right grid's outcomes for the plots it is scored on. We ask: \textbf{RQ1} (methodology) how far a blind satellite estimate deviates from standard-formula ground truth, by plot size and aggregation; \textbf{RQ2} (AI) which inputs and learners close the gap, and whether trees can be counted from space; \textbf{RQ3} how often clouds hide an Indonesian plot, and whether uncertainty can be stated honestly at plot and project scale; \textbf{RQ4} whether a credit can be issued at a stated, verified risk of over-crediting, and whether growth can be estimated; and \textbf{RQ5} (distributed systems) whether extraction can be sharded and made fault tolerant with bit-identical output.
+We separate the problem into two grids (Fig.~\ref{fig:grids}). The \textbf{right grid} is fixed: public field plots, the standard formula, a carbon density. The \textbf{left grid} is free, any satellite data and any algorithm, subject to one rule: it never sees the right grid's outcomes for the plots it is scored on. We ask: \textbf{RQ1} (methodology) how far a blind satellite estimate deviates from standard-formula ground truth, by plot size and aggregation; \textbf{RQ2} (AI) which inputs and learners close the gap, and whether trees can be counted from space; \textbf{RQ3} how often clouds hide an Indonesian plot, and whether uncertainty can be stated honestly at plot and project scale; \textbf{RQ4} whether a credit can be issued at a stated, verified risk of over-crediting, and whether growth can be estimated; and \textbf{RQ5} (distributed systems) whether extraction survives crashes across machines with an exactly-once effect, and whether no single operator can rewrite the blindness log unnoticed.
 
-\textbf{Contributions.} (i) A blind, time-matched protocol with a commit-reveal ledger (476 stock and 196 repeat-census plots). (ii) A standards-based right grid with a Monte Carlo uncertainty budget. (iii) A plot-level clear-sky climatology for Indonesia. (iv) Missing-data conformal intervals under cloud. (v) \emph{Conformal crediting}, a crediting rule with a calibrated over-crediting risk that is invariant to map inflation. (vi) A tree-by-tree satellite estimator and 1{,}000 simulated projects reported as carbon amounts. (vii) Fixes for each limit, frozen and tested blind on 35 unseen plots. (viii) A sharded, idempotent extraction runner.
+Blindness is only as strong as the log that proves it, and an extraction that crashes halfway must neither lose nor double-count work, so we built the protocol as a distributed system and measured it under real crashes and tampering.
+
+\textbf{Contributions.} (i) A blind, time-matched protocol with a commit-reveal ledger (476 stock and 196 repeat-census plots). (ii) A standards-based right grid with a Monte Carlo uncertainty budget. (iii) A plot-level clear-sky climatology for Indonesia. (iv) Missing-data conformal intervals under cloud. (v) \emph{Conformal crediting}, a crediting rule with a calibrated over-crediting risk that is invariant to map inflation. (vi) A tree-by-tree satellite estimator and 1{,}000 simulated projects reported as carbon amounts. (vii) Fixes for each limit, frozen and tested blind on 35 unseen plots. (viii) A lease-based job system with a write-ahead log and work stealing, and a Raft-replicated, signed, audited ledger, measured under real crashes on two machines.
 
 \begin{figure}[t]
 \centering
@@ -117,6 +119,8 @@ We separate the problem into two grids (Fig.~\ref{fig:grids}). The \textbf{right
 
 \textbf{Validation and uncertainty.} The BIOMASS package propagates the uncertainty of Chave's allometry~\cite{rejou2017biomass}. Conformal prediction gives finite-sample intervals~\cite{lei2018distribution}, adaptive with conformalized quantile regression (CQR)~\cite{romano2019cqr} and extended to missing covariates~\cite{zaffran2023conformal}. Conservative crediting asks that a credited stock exceed the truth with small probability~\cite{grassi2008applying}, which Neeff solves parametrically~\cite{neeff2021risk}.
 
+\textbf{Distributed systems.} Extraction is a bag of map tasks~\cite{dean2008mapreduce}. Leases bound how long a crashed holder blocks work~\cite{gray1989leases}, but a slow process cannot be told from a dead one~\cite{fischer1985flp,chandra1996failure}, so re-execution must be harmless. Placement ranges from consistent hashing~\cite{karger1997consistent} and Graham's bounds~\cite{graham1969bounds} to work stealing~\cite{blumofe1999workstealing}. Raft replicates a log over crash failures with majority quorums~\cite{ongaro2014raft}, Byzantine agreement needs $3f+1$ replicas~\cite{castro1999pbft}, and tamper-evident logs detect rewriting by comparing hash chains~\cite{crosby2009tamper}.
+
 %=====================================================================
 \section{Methodology}
 
@@ -124,7 +128,7 @@ We separate the problem into two grids (Fig.~\ref{fig:grids}). The \textbf{right
 \label{sec:right}
 \textbf{Data.} The stock benchmark has 476 plots in 27 region blocks: 148 HCSA plots in six Indonesian provinces, nested 0.01/0.05\,ha~\cite{hcsa2023data}; 142 GEO-TREES network plots, pantropical~\cite{geotrees2024}; and 186 Labri\`ere 1\,ha units in French Guiana and Gabon~\cite{labriere2018insitu}. For change, the SAFE census in Sabah gives 25$\times$25\,m plots measured stem by stem with day-precision dates from 2010 to 2020~\cite{svatek2025safe}. We follow SNI 7724~\cite{sni7724}, the HCSA toolkit~\cite{rosoman2017hcsa}, IPCC~\cite{ipcc2019v4} (Monte Carlo allowed), CDM AR-TOOL14~\cite{artool14}, Verra VM0047~\cite{verra2025vm0047} (deduct $U-10\%$), and Gold Standard~\cite{gs2024ar} (deduct the excess over 20\%).
 
-\textbf{What a plot is.} Coordinates only locate a plot; the ground truth is the list of trees measured inside it. A crew tags every stem above the minimum diameter and measures its diameter $D$ at 1.3\,m and height $H$; a botanist resolves its local name to species, whose wood density $\rho$ is looked up, or the genus or family mean. HCSA publishes the list: 2{,}528 stems of 370 species in 89 families, each with $D$, $H$, name, and the $\rho$ of the ICRAF database~\cite{hcsa2023data}. GEO-TREES and Labri\`ere publish plot biomass computed from their own lists; none of it reaches the left grid.
+\textbf{What a plot is.} The ground truth is the list of trees measured inside a plot: every stem's $D$ at 1.3\,m, $H$, and species, hence wood density $\rho$. HCSA publishes it, 2{,}528 stems of 370 species~\cite{hcsa2023data}; GEO-TREES and Labri\`ere publish plot biomass from their own lists. None of it reaches the left grid.
 
 \textbf{Tree, plot, and carbon.} A tree's AGB follows Chave~2014 Eq.~4~\cite{chave2014improved},
 \begin{equation}
@@ -148,7 +152,7 @@ For each plot, using only coordinates and the field date $t_j$, the left grid re
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_pixel_to_carbon.pdf}
+\includegraphics[width=0.92\textwidth]{fig_pixel_to_carbon.pdf}
 \caption{From pixel to carbon on one Indonesian plot (HCSA Riau RU12, 0.05\,ha). (a)~The same 140\,m around the field plot (circle), in Sentinel-2 true colour and NDVI (10\,m pixels, one clear day, May 2022) and the 1\,m canopy height map. (b)~Every satellite input for that footprint is a number. (c)~The model is fitted on other regions and predicts this plot blind (LORO). (d)~Fixed factors give carbon and CO$_2$e; here the satellite lands about 6\% below the sealed field value.}
 \label{fig:pixel}
 \end{figure*}
@@ -176,8 +180,58 @@ C=\hat Y\exp(-q\,r),\qquad q=z_{(\lceil (m+1)(1-\delta)\rceil)}.
 \end{equation}
 If projects are exchangeable, $P(C>Y)\le\delta$, as in split conformal prediction with projects as units~\cite{lei2018distribution}; plots inside a project may be correlated in any way. The rule needs $m\ge1/\delta-1$ projects, nine for $\delta=0.1$. If every map value is multiplied by $c$, every plain score shifts by $\ln c$, so $q$ shifts by $\ln c$ and $C$ is unchanged: \emph{inflating a map earns no credit}. Regions of 16 or more plots are split into spatial sub-projects of about 10 plots (31 projects in 19 regions), each calibrated only on other regions. We score the realised over-crediting rate and the \emph{yield}, the mean share $C_j/Y_j$ of the true stock credited.
 
-\subsection{Ledger and Distributed Extraction}
-Every protocol step is an entry in an append-only log carrying the SHA-256 of the previous entry~\cite{haber1991timestamp}: \texttt{seal}, \texttt{commit} (digest of each prediction file), \texttt{release}, and \texttt{reveal}, accepted only if the sealed file still matches; later commits are refused. Each extraction task is stored under its hash, so re-execution is idempotent. Transient errors are retried, and dense tiles are split and placed by consistent hashing~\cite{karger1997consistent} or the longest-processing-time (LPT) rule~\cite{graham1969bounds}.
+\subsection{Distributed Design (RQ5)}
+\label{sec:ds}
+Fig.~\ref{fig:arch} shows the two distributed components; the extended version gives every protocol message.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=2pt},
+  wk/.style={box,fill=leftgrid,minimum width=1.25cm,minimum height=0.62cm},
+  rp/.style={box,fill=ledger,minimum width=1.9cm,minimum height=0.62cm},
+  pt/.style={box,fill=rightgrid,minimum width=1.9cm,minimum height=0.5cm},
+  arr/.style={-{Stealth[length=1.5mm]},thick,binusblue},
+  barr/.style={{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]},thick,binusblue},
+  grp/.style={draw=binusblue!60,dashed,rounded corners=2pt,inner sep=3pt}]
+% job system
+\node[box,fill=leftgrid,text width=3.3cm] (C) at (2.1,0) {\textbf{Coordinator}: jobs, leases,\\scheduler, failure detector};
+\node[box,fill=leftgrid,text width=2.35cm] (S) at (6.15,0) {\textbf{WAL} + result store\\keyed by task hash};
+\draw[arr] (C)--node[above,font=\tiny]{log, then ack}(S);
+\node[wk] (w1) at (0.7,-1.25) {w1 (PC)};
+\node[wk] (w2) at (2.1,-1.25) {w2 (PC)};
+\node[wk] (w3) at (3.5,-1.25) {w3 (laptop)};
+\node[box,fill=white,text width=2.35cm] (P) at (6.15,-1.25) {Planetary Computer\\(scenes, STAC)};
+\foreach \w in {w1,w2,w3} \draw[barr] (\w.north)--(\w.north|-C.south);
+\node[font=\tiny,align=left,anchor=west] at (3.6,-0.66) {lease, heartbeat, result};
+\draw[arr,dashed] (w3.east)--(P.west);
+\begin{scope}[on background layer]
+\node[grp,fit=(C)(S)(w1)(P),label={[font=\tiny,anchor=south west,inner sep=1pt]north west:job system (extraction)}] {};
+\end{scope}
+% ledger
+\node[rp] (n1) at (0.95,-2.95) {n1 \textbf{leader}\\log + chain};
+\node[rp] (n2) at (3.6,-2.95) {n2 follower\\log + chain};
+\node[rp] (n3) at (6.15,-2.95) {n3 follower\\log + chain};
+\draw[arr] (n1)--(n2);
+\draw[arr] (n1.north east) to[bend left=12] node[above,font=\tiny,pos=0.6](ae){AppendEntries; commit on a majority}(n3.north west);
+\node[pt] (gt) at (0.95,-4.05) {right grid: seal, reveal};
+\node[pt] (mo) at (3.6,-4.05) {left grid: commit};
+\node[pt,fill=white] (au) at (6.15,-4.05) {auditor};
+\draw[arr] (gt)--node[left,font=\tiny]{signed}(n1);
+\draw[arr] (mo.north west)--(n1.south east);
+\foreach \n in {n1,n2,n3} \draw[arr,dashed] (au.north)--(\n.south);
+\begin{scope}[on background layer]
+\node[grp,fit=(n1)(n3)(gt)(au)(ae),label={[font=\tiny,anchor=south west,inner sep=1pt]north west:replicated ledger (blindness log)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Distributed architecture. Workers pull leases and upload content-addressed results; the coordinator logs each transition before acknowledging it. Three Raft replicas, one per operator, commit signed protocol steps on a majority; an auditor compares their chains.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Job system.} A task is one (plot, date, sensor) request keyed by the SHA-256 of its canonical form. Workers pull tasks from a coordinator under \emph{leases} of TTL $T$~\cite{gray1989leases} and heartbeat every $h$; a sweeper every $s$ declares a worker silent for $T$ dead~\cite{chandra1996failure}, so a crash is detected within $(T-h,\,T+s]$, and its tasks are re-placed. A slow worker cannot be told from a dead one~\cite{fischer1985flp}, so delivery is at-least-once; the store keeps the first upload whose digest verifies, written atomically under the task key, so each task takes effect \emph{exactly once}. Every transition is logged in a write-ahead log (WAL) before it is acknowledged~\cite{mohan1992aries}; a restarted coordinator replays it and reconciles with the store. Tasks are grouped in 0.5$^\circ$ tiles, split when hot, and placed by \texttt{tile} or \texttt{ring} (consistent hashing~\cite{karger1997consistent}), \texttt{lpt} (Graham's rule on expected costs, within $\frac43-\frac1{3m}$ of optimal if costs are exact~\cite{graham1969bounds}), \texttt{queue} (a shared FIFO, within $2-\frac1m$ for any durations), or \texttt{affinity} (ring placement for scene reuse, plus stealing half of the busiest queue~\cite{blumofe1999workstealing}).
+
+\textbf{Replicated ledger.} Each protocol step (\texttt{seal}, \texttt{commit} of a prediction digest, \texttt{release}, \texttt{reveal}) is an entry carrying the SHA-256 of the previous one~\cite{haber1991timestamp}. A log on one disk can be rewritten by whoever keeps it, so we replicate it with Raft~\cite{ongaro2014raft} on $n=2f+1$ nodes, one per operator (right grid, left grid, evaluator). An entry commits once a majority holds it; any two majorities intersect, so it survives $f$ crashes, and a minority partition refuses writes rather than diverge~\cite{gilbert2002cap}. Raft tolerates crashes, not lies: its consistency check compares only (index, term), so an operator who edits entry content on its own disk goes unnoticed. Every replica therefore re-checks each entry's Ed25519 signature~\cite{bernstein2012ed25519}, role, and protocol order (no commit after a reveal; a reveal must match its seal) before chaining it~\cite{crosby2009tamper}, and an auditor compares the replicas index by index: a rewritten entry fails its signature or disagrees with the majority, which names the replica. This detects a single dishonest operator but neither prevents it nor survives a colluding majority, which needs Byzantine agreement on $3f+1$ replicas~\cite{castro1999pbft}.
 
 %=====================================================================
 \section{Results}
@@ -186,7 +240,7 @@ Every protocol step is an entry in an append-only log carrying the SHA-256 of th
 On the 148 HCSA plots, the Monte Carlo 95\% interval of plot AGB has a median half-width of 31\%. The SNI 7724 root-to-shoot ratio gives 13\% more carbon than the 2019 Refinement, and the same Jambi data receive deductions of 24\% (VM0047), 34\% (AR-TOOL14), and 14\% (Gold Standard), though AR-TOOL14 omits measurement and allometric error, 10--64\% of the variance of the mean. For growth, VM0047 Eq.~28 with $\rho=0$ deducts all credit for 13 of 15 SAFE blocks; with the measured $\rho$ (0.45--0.99), seven keep some.
 
 \subsection{Blind Accuracy (RQ1) and Closing the Gap (RQ2)}
-Table~\ref{tab:acc} and Fig.~\ref{fig:blind} give the blind errors. The confirmatory E2, committed before the reveal, missed by 48.5\% overall, 28.6\% on the 1\,ha units, 41.9\% on GEO-TREES, and 102.9\% on HCSA, where neither committed estimator beat predicting the mean. Plot size dominates the error. The largest gain came from inputs, not algorithms: adding the 1\,m canopy height map and GEDI cut the overall error by 9.0 points (bootstrap 95\% interval $-13.0$ to $-6.1$), to 20.6\% on the 1\,ha units and 27.7\% on GEO-TREES, and raised $R^2$ from 0.29 to 0.53. Read as published, GEDI under-estimated by 29--41\%.
+Table~\ref{tab:acc} gives the blind errors. The confirmatory E2, committed before the reveal, missed by 48.5\% overall, 28.6\% on the 1\,ha units, 41.9\% on GEO-TREES, and 102.9\% on HCSA, where neither committed estimator beat predicting the mean. Plot size dominates the error. The largest gain came from inputs, not algorithms: adding the 1\,m canopy height map and GEDI cut the overall error by 9.0 points (bootstrap 95\% interval $-13.0$ to $-6.1$), to 20.6\% on the 1\,ha units and 27.7\% on GEO-TREES, and raised $R^2$ from 0.29 to 0.53. Read as published, GEDI under-estimated by 29--41\%.
 
 \begin{table}[t]
 \centering
@@ -215,13 +269,6 @@ Embeddings + CH + GEDI & \textbf{35.8} & \textbf{25.9} & \textbf{85.2} & \textbf
 \vspace{2pt}
 {\scriptsize 475 plots with AGB $>$1\Mgha: GEO-TREES 142, HCSA 148 (0.05\,ha), Labri\`ere 185 (1\,ha). Region-bootstrap 95\% intervals of the gain row all exclude zero. Last row: Section~\ref{sec:prod}, $-4.3$ points ($-8.0$ to $-1.7$) against canopy height + GEDI.\par}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\columnwidth]{fig_dash_blind.png}
-\caption{Blind accuracy: E2 + canopy height + GEDI against the sealed field value, one dot per plot, leave-one-region-out. The 1\,ha plots hug the 1:1 line; the 0.05\,ha Indonesian plots scatter.}
-\label{fig:blind}
-\end{figure}
 
 \textbf{Where the error comes from.} Predictions saturate (above 400\Mgha{} the E2 mean is 293, below 50 it is 60), and an HCSA plot holds a median of 15 stems, so one large tree moves it by hundreds of Mg\,ha$^{-1}$.
 
@@ -263,7 +310,7 @@ Embeddings + CH + GEDI & \textbf{35.8} & \textbf{25.9} & \textbf{85.2} & \textbf
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_unseen.pdf}
+\includegraphics[width=0.92\textwidth]{fig_unseen.pdf}
 \caption{The blind test on unseen plots in Danum, Sabah. (a)~The field carbon was sealed by hash, the frozen method's predictions committed, then the seal opened. (b)~Each plot: field biomass, the LightGBM map, the estimate (map\,$\times e^{-\mu}$) and the credit (map\,$\times e^{-q}$); totals as \% of the field.}
 \label{fig:fixes}
 \end{figure*}
@@ -310,7 +357,49 @@ We credit the 31 projects at $\delta=0.10$. Crediting the raw map over-credits 3
 \textbf{Growth.} Excluding oil palm, 196 SAFE plots gained a mean 1.87\Mgha\,yr$^{-1}$. The Chloris difference did no better than predicting no change (RMSE 8.06 vs 8.12): a stock error of 30--100\% cannot resolve growth of 1\% per year. The mean rate of the other blocks did best (block MAE 0.98 vs 2.05).
 
 \subsection{Systems (RQ5)}
-The extraction ran 2{,}052 tasks on 24 workers in 2.1\,h (worst-worker load 6.75 to 1.40 after splitting dense tiles), bit-identical to one worker under faults and resumes.
+\textbf{Setup.} A PC (6 cores) and a laptop (8 cores) were joined by Tailscale; every failure is a real SIGKILL. Real extraction (309 tasks, 8 workers) took a mean 52\,s per task, and an already open scene cut the median from 41.5 to 12.5\,s; a \emph{trace} workload replays these durations 500 times faster, within 11\% of real makespans on 8 workers.
+
+\begin{table}[t]
+\centering
+\caption{Distributed System Results (Mean of 5 Trials Unless Stated)}
+\label{tab:ds}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{Placement, 2{,}052 trace tasks, 16 workers}}\\
+\textbf{Policy} & \textbf{Makespan (s)} & $\lambda$ & \textbf{Scene hits}\\
+\midrule
+\texttt{affinity} (steal) & \textbf{13.2} & 1.02 & 83\%\\
+\texttt{queue} (shared FIFO) & 14.6 & 1.03 & 44\%\\
+\texttt{lpt} (Graham) & 15.0 & 1.17 & 86\%\\
+\texttt{ring} (consistent hash) & 33.0 & 2.59 & 87\%\\
+\texttt{tile} (whole tiles) & 66.9 & 5.22 & 87\%\\
+\midrule
+\textbf{Fault} (16 workers) & \textbf{Extra (s)} & \multicolumn{2}{r@{}}{\textbf{Detected / ready (s)}}\\
+\midrule
+1 worker killed & 0.47 & \multicolumn{2}{r@{}}{0.90}\\
+4 of 16 killed & 2.31 & \multicolumn{2}{r@{}}{0.96}\\
+coordinator killed & 0.20 & \multicolumn{2}{r@{}}{0.21}\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Replicated ledger, 3 replicas}}\\
+\midrule
+commit, 1 / 16 clients & \multicolumn{3}{r@{}}{321 / 1{,}557 per s, p50 2.9 / 9.9\,ms}\\
+leader killed (35 trials) & \multicolumn{3}{r@{}}{new leader in 0.40 $\pm$ 0.11\,s}\\
+chaos, 134 kills ($N=5$) & \multicolumn{3}{r@{}}{0 of 31{,}121 acknowledged writes lost}\\
+edited replica restarted & \multicolumn{3}{r@{}}{Raft noticed 0/24, audit 24/24}\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize $\lambda$: busiest worker's busy time over the mean. Extra: makespan over a fault-free run of 13.5\,s. Detection bound $(T-h,T+s]=(0.75,1.05]$\,s.\par}
+\end{table}
+
+\textbf{Placement and scaling.} Static placement fails on clustered plots (Table~\ref{tab:ds}). LPT balances expected, not realized, costs; the shared queue balances but loses scene reuse. Stealing keeps both, was fastest on 4, 8, and 16 workers, and reached a speed-up of 29.8 on 32 (queue 27.1, LPT 20.2). On the real API, 32 workers were no faster than 8 (710 vs 685\,s): mean read time rose from 42 to 159\,s, so by Little's law~\cite{little1961proof} throughput stayed near 0.15 tasks/s. The data provider, not the coordinator, is the bottleneck.
+
+\textbf{Faults.} All 75 worker kills were detected in 0.78--1.04\,s, inside the bound; each cost one re-executed task and no duplicate completion, and in all 130 fault runs the results were bit-identical to a fault-free run. Across the two machines, 8 workers took 11\% longer than on one host.
+
+\textbf{Ledger.} Group commit raised throughput 4.8-fold from 1 to 16 clients; with 10\,ms link delay a commit took 34\,ms, three one-way delays. Every failover beyond the 600\,ms timeout was a split vote. With 3 of 5 replicas down nothing was acknowledged. Raft accepted every replica whose disk we edited, even with entries re-signed by their key holder; the audit named each one, and 20 of 20 live edits within 0.56\,s on average. Across machines, a leader beside the majority committed in 3.3\,ms, one on the laptop in 17\,ms.
 
 %=====================================================================
 \section{Discussion}
@@ -322,14 +411,14 @@ The extraction ran 2{,}052 tasks on 24 workers in 2.1\,h (worst-worker load 6.75
 
 \textbf{Roadmap.} NusaCarbon should adopt the frozen method of Section~\ref{sec:prod}, plot-level cloud masking, and cloud-aware CQR; stems remain unseen, which motivates drone lidar.
 
-\textbf{Threats to validity.} Only E0, E2, the first change estimates, and the Danum test are confirmatory; all other experiments were defined after the reveal and are exploratory. Danum is one valley of tall forest. GEDI and Chloris may have been calibrated on some of our sites. HCSA and Labri\`ere dates are known only to the year. Projects are region blocks, not registered projects.
+\textbf{Threats to validity.} Only E0, E2, the first change estimates, and the Danum test are confirmatory; all other experiments were defined after the reveal and are exploratory. Danum is one valley of tall forest. GEDI and Chloris may have been calibrated on some of our sites. HCSA and Labri\`ere dates are known only to the year. Projects are region blocks, not registered projects. The trace has no network contention, real-API runs were small, the coordinator is restartable but not replicated, and the ledger tolerates crashes, not a lying majority.
 
 %=====================================================================
 \section{Conclusion}
-We tested blind, against a sealed standard-formula right grid, whether open satellite data can replace the field plot. Satellites reached 21\% error on 1\,ha plots and 7--9\% on project totals, but failed on small plots, tree counts, and growth. Embeddings and a realm bias correction put 88.5\% of simulated projects within $\pm25$\% of the field carbon, and the frozen method found 85\% on unseen Bornean plots. Plot-level cloud masking nearly triples usable optical data, and conformal crediting issues credits at a stated risk without a field plot, unaffected by map inflation.
+We tested blind, against a sealed standard-formula right grid, whether open satellite data can replace the field plot. Satellites reached 21\% error on 1\,ha plots and 7--9\% on project totals, but failed on small plots, tree counts, and growth. Embeddings and a realm bias correction put 88.5\% of simulated projects within $\pm25$\% of the field carbon, and the frozen method found 85\% on unseen Bornean plots. Plot-level cloud masking nearly triples usable optical data, and conformal crediting issues credits at a stated risk without a field plot, unaffected by map inflation. As a distributed system, the protocol survived every worker, coordinator, and leader crash we caused, with bit-identical results and no lost entry. Blindness no longer rests on whoever keeps the log: any single operator who rewrites it is named, though a colluding majority is not. And LPT's better theorem lost to work stealing, because its guarantee assumes durations that remote reads do not have.
 
 \section*{Data and Code Availability}
-Field data are public~\cite{hcsa2023data,geotrees2024,labriere2018insitu,svatek2025safe}. Code, results, an extended version with all tables, and an interactive dashboard are at \url{https://github.com/kennytangg/carbon-paper}.
+Field data are public~\cite{hcsa2023data,geotrees2024,labriere2018insitu,svatek2025safe}. Code, raw results, and an extended version with all tables and the distributed protocols are at \url{https://github.com/kennytangg/carbon-paper}; both distributed systems run live at \url{https://lab.nusacarbon.com/lab/}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
