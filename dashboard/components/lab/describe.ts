@@ -81,6 +81,8 @@ export function describe(ev: LabEvent): { text: string; tone: Tone } {
       return { text: `${s(e.node)} background audit: ${e.ok ? "ok" : `flagged ${list(e.tampered_replicas)}`}`, tone: e.ok ? "ok" : "bad" };
     case "job_submitted":
       return { text: `job submitted: ${s(e.policy)}, ${s(e.n)} tasks`, tone: "info" };
+    case "scan_submitted":
+      return { text: `map scan ${s(e.job)}: ${s(e.cells)} cells in ${s(e.blocks)} blocks, ${s(e.from_store)} from the store`, tone: "info" };
     case "workers_retiring":
       return { text: "fresh worker processes for the new job", tone: "plain" };
     case "workers_refreshed":

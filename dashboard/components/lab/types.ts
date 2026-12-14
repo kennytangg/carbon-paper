@@ -40,6 +40,7 @@ export type KillRecord = {
 export type JobView = {
   id: string;
   policy: string;
+  label?: string | null;
   state: "running" | "finished";
   n_tasks: number;
   pending: number;
@@ -66,6 +67,7 @@ export type JobView = {
 export type JobSummary = {
   id: string;
   policy: string;
+  label?: string | null;
   n_tasks: number;
   done: number;
   failed: number;
@@ -109,6 +111,8 @@ export type ClusterView = {
   workers: WorkerView[];
   job: JobView | null;
   history: JobSummary[];
+  /** The latest map scan (lab/controller/scan.py), shared by every viewer. */
+  scan?: ScanSummary | null;
   leases: { key: string; worker: string; age_s: number; expires_in_s: number }[];
   busy: boolean;
   policies: string[];
@@ -122,6 +126,18 @@ export type ClusterView = {
     heal_after_s: number;
     coord_restart_delay_s: number;
   };
+};
+
+export type ScanSummary = {
+  job: string;
+  bbox: [number, number, number, number];
+  nx: number;
+  ny: number;
+  n_blocks: number;
+  n_cells: number;
+  created_at: number;
+  fresh_blocks: number;
+  state: string | null;
 };
 
 export type NodeView = {

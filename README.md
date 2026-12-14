@@ -13,9 +13,10 @@ Research Methodology and Distributed Systems (COMP6705001).
 | Conference paper (IEEE, 7 pages) | [`docs/carbon_paper.pdf`](docs/carbon_paper.pdf) (source `docs/carbon_paper.tex`) |
 | Extended version (all tables, full distributed design) | [`docs/carbon_paper_extended.pdf`](docs/carbon_paper_extended.pdf) |
 | Presentation (16 slides, Beamer) | [`docs/carbon_slides.pdf`](docs/carbon_slides.pdf) (source `docs/carbon_slides.tex`) |
+| Map lab: draw a box on satellite imagery, the frozen method scans it on the job cluster | https://lab.nusacarbon.com/ |
 | Live distributed systems lab: kill workers, the coordinator, Raft leaders; tamper with a replica | https://lab.nusacarbon.com/lab/ |
 | Measured distributed systems results | https://lab.nusacarbon.com/systems/ |
-| Research results dashboard | https://lab.nusacarbon.com/ |
+| Research results dashboard | https://lab.nusacarbon.com/research/ |
 
 ## The question and the design
 
@@ -128,7 +129,7 @@ distributed/bench/          job system experiments (E1 to E4), summaries, paper 
 distributed/ledger/bench/   ledger experiments (L1 to L5), summaries, figures
 distributed/docker/         Dockerfile and compose file for the job system
 lab/                        live demo controller behind lab.nusacarbon.com (one container)
-dashboard/                  static Next.js dashboard: results, systems, live lab
+dashboard/                  static Next.js dashboard: map lab, live lab, systems, research
 data/estimation/results/    every result file; ds/ holds the distributed system runs
 src/, run_pipeline.py       earlier ground-truth dataset ingestion tools (see below)
 ```

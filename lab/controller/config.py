@@ -51,6 +51,13 @@ class Config:
     jobs_per_generation: int = 20                            # then the coordinator starts on a fresh data dir
     job_timeout: float = 300.0
 
+    # map scans: the paper's frozen method on 1 ha cells (lab/frozen_model), on the same cluster
+    model_dir: Path = REPO_ROOT / "lab" / "frozen_model"
+    scan_year: int = 2024                                    # AlphaEarth embedding year
+    scan_min_gap: float = 20.0                               # per address: one scan every this many seconds
+    scan_per_hour: int = 20                                  # per address
+    scan_cells_per_hour: int = 400                           # freshly computed cells an hour, everybody together
+
     # ledger: launcher + 3 replicas on 127.0.0.1
     ledger_nodes: int = 3
     ledger_base_port: int = 18711

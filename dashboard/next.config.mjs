@@ -9,6 +9,7 @@ const basePath = process.env.BASE_PATH || "";
 const nextConfig = {
   output: "export",
   basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   images: { unoptimized: true },
   trailingSlash: true,
   // The parent NusaCarbon app has its own lockfile; keep this project self-contained.

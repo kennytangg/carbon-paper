@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { LabPage } from "@/components/lab/LabPage";
+import { MapPage } from "@/components/map/MapPage";
 
 export const metadata: Metadata = {
-  title: { absolute: "NusaCarbon Lab: live distributed systems" },
-  description: "A job engine and a Raft-replicated signed ledger running live: kill workers, the coordinator and replicas, tamper with a replica, and watch detection, re-leasing, election and the audit.",
+  title: { absolute: "NusaCarbon Lab: map" },
+  description: "Draw a box on real satellite imagery and the paper's frozen carbon method runs on it, computed live by a cluster of workers with leases, failure detection and a content-addressed result store.",
 };
 
+/** The landing page: the map lab. The live distributed systems page is at /lab/. */
 export default function Home() {
-  return <LabPage />;
+  return <MapPage />;
 }

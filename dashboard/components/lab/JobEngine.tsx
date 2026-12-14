@@ -306,7 +306,7 @@ function Recent({ c }: { c: ClusterView | null }) {
         <tbody>
           {rows.map((h) => (
             <tr key={h.id} title={h.id}>
-              <td>{h.policy}</td>
+              <td>{h.label === "scan" ? "map scan" : h.policy}</td>
               <td className="num">{fmt.s(h.makespan_s)}</td>
               <td className="num">{h.lambda_busy?.toFixed(2) ?? "n/a"}</td>
               <td className="num">{fmt.pct(h.scene_hit_rate)}</td>

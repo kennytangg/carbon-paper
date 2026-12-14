@@ -35,7 +35,9 @@ def test_pages_and_assets(tmp_path):
     async def t(c, site):
         r = await c.get("/")
         assert r.status == 200 and "results" in await r.text()
-        assert "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
+        csp = r.headers["Content-Security-Policy"]
+        assert "frame-ancestors 'none'" in csp
+        assert "connect-src 'self' https://tiles.maps.eox.at" in csp and "worker-src 'self' blob:" in csp
         r = await c.get("/lab", allow_redirects=False)
         assert r.status == 308 and r.headers["Location"] == "/lab/"
         r = await c.get("/lab/")

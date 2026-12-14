@@ -8,15 +8,19 @@ from typing import Optional
 
 from aiohttp import web
 
-TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+         ".css": "text/css; charset=utf-8",
          ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
          ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff",
          ".webmanifest": "application/manifest+json", ".map": "application/json"}
 
-# Next's static export inlines its bootstrap scripts, hence 'unsafe-inline' for scripts and styles. Everything else
-# is same-origin only: the page talks to /lab-api on this host and nowhere else.
+# Next's static export inlines its bootstrap scripts, hence 'unsafe-inline' for scripts and styles. The page talks to
+# /lab-api on this host; the one outside host is the map's satellite basemap (EOX Sentinel-2 cloudless tiles, read
+# with fetch and decoded as images). MapLibre runs a same-origin module worker (and may hand it blob: URLs).
+TILE_HOST = "https://tiles.maps.eox.at"
 PAGE_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+            f"img-src 'self' data: blob: {TILE_HOST}; font-src 'self' data:; connect-src 'self' {TILE_HOST}; "
+            "worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; "
             "form-action 'self'; frame-ancestors 'none'")
 
 

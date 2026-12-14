@@ -1,3 +1,8 @@
-# The lab container needs only these (the trace workload and the ledger; no numpy, rasterio or pandas).
+# The lab container: the controller, the trace workload and the ledger need aiohttp and cryptography; the map scan
+# (the frozen method, estimation/frozen_cells.py) adds numpy, pandas, lightgbm (and its scipy) and earthengine-api.
 aiohttp==3.14.5
 cryptography==50.0.2
+numpy==2.5.4
+pandas==3.1.0
+lightgbm==4.7.0
+earthengine-api==1.7.50

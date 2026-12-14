@@ -33,6 +33,11 @@ class Unavailable(ActionError):
     status = 503
 
 
+class RateLimited(ActionError):
+    """Too many of one action: carries retry_after_s, which the API also sends as Retry-After."""
+    status = 429
+
+
 class UpstreamError(Exception):
     def __init__(self, status: int, body) -> None:
         super().__init__(f"upstream answered {status}")

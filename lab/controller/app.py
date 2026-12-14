@@ -11,6 +11,8 @@ Public API (JSON; POST bodies must be application/json, at most 16 KB):
   POST /lab-api/cluster/jobs                  {"policy": "affinity|queue|lpt|ring|tile", "steal": "half|bucket"}
   POST /lab-api/cluster/workers/{id}/kill | /restart
   POST /lab-api/cluster/coordinator/kill      (restarted on the same data directory a moment later)
+  POST /lab-api/scan                          {"bbox": [west, south, east, north]}: the frozen method on 1 ha cells
+  GET  /lab-api/scan/{job}/cells              per-block status and per-cell values of a scan
   GET  /lab-api/ledger/state | /lab-api/ledger/events | /lab-api/ledger/entries?limit=20 | /lab-api/ledger/audit
   POST /lab-api/ledger/nodes/{id}/kill | /start | /restart
   POST /lab-api/ledger/write                  {"n": 1..50}
@@ -33,6 +35,7 @@ from .errors import ActionError, BadRequest, UpstreamError
 from .guards import Cooldown, TokenBucket, bounded_int, client_ip, one_of
 from .hub import EventHub, sse_frame
 from .procs import dir_size
+from .scan import ScanLimits, plan_scan
 from .static import StaticSite
 
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
@@ -53,6 +56,7 @@ class Lab:
         self.destructive = Cooldown(cfg.destructive_cooldown)
         self.write_cd = Cooldown(cfg.write_cooldown)
         self.reset_cd = Cooldown(cfg.reset_interval)
+        self.scan_limits = ScanLimits(cfg.scan_min_gap, cfg.scan_per_hour, cfg.scan_cells_per_hour)
         self.started_at = time.time()
         self.snapshot: Dict[str, Any] = {}
         self._tasks = []
@@ -325,6 +329,29 @@ def build_app(lab: Lab, static_dir=None) -> web.Application:
     async def coord_kill(request):
         return await lab.action(request, lab.cluster.kill_coordinator, lab.destructive)
 
+    # ------------------------------------------------------------------ map scans
+    async def scan(request):
+        async def go():
+            b = await lab.body(request)
+            plan = plan_scan(b.get("bbox"), lab.cluster.model_tag, cfg.scan_year)
+            ip = lab.ip(request)
+            lab.scan_limits.check_address(ip, time.time())
+            res = await lab.cluster.submit_scan(plan, lambda n: lab.scan_limits.check_budget(n, time.time()))
+            lab.scan_limits.record(ip, int(res.get("fresh_cells", 0)), time.time())
+            return res
+        return await lab.action(request, go)
+
+    async def scan_cells(request):
+        jid = request.match_info["jid"]
+        if len(jid) > 40:
+            return jerr(404, "unknown scan")
+        try:
+            return web.json_response(await lab.cluster.scan_cells(jid, time.time()))
+        except ActionError as e:
+            return jerr(e.status, e.message)
+        except Exception:
+            return jerr(503, "the coordinator is not answering yet")
+
     # ------------------------------------------------------------------ actions: ledger
     async def node_action(request):
         nid, act = request.match_info["nid"], request.match_info["act"]
@@ -387,6 +414,8 @@ def build_app(lab: Lab, static_dir=None) -> web.Application:
     r.add_post("/lab-api/cluster/jobs", submit)
     r.add_post("/lab-api/cluster/workers/{wid}/{act}", worker_action)
     r.add_post("/lab-api/cluster/coordinator/kill", coord_kill)
+    r.add_post("/lab-api/scan", scan)
+    r.add_get("/lab-api/scan/{jid}/cells", scan_cells)
     r.add_get("/lab-api/ledger/state", ledger_state)
     r.add_get("/lab-api/ledger/events", ledger_events)
     r.add_get("/lab-api/ledger/entries", entries)
