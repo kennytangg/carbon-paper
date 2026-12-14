@@ -62,6 +62,7 @@ def save(fig, name: str, theme: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=0.4)
     fig.savefig(OUT / f"{name}_{theme}.pdf", facecolor=fig.get_facecolor())
+    fig.savefig(OUT / f"{name}_{theme}.png", facecolor=fig.get_facecolor(), dpi=220)
     plt.close(fig)
 
 
@@ -175,7 +176,7 @@ def main() -> None:
         detection(t, theme, s["e2_faults_ttl"]["rows"])
         failover(t, theme)
         chaos(t, theme)
-    print("wrote", sorted(p.name for p in OUT.glob("*.pdf")))
+    print("wrote", sorted(p.name for p in OUT.glob("*.*")))
 
 
 if __name__ == "__main__":
