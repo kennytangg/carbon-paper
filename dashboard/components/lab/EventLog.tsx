@@ -18,8 +18,10 @@ export function describe(ev: LabEvent): { text: string; tone: Tone } {
   switch (ev.type) {
     // coordinator
     case "worker_registered":
+      if (e.planned) return { text: `${s(e.worker)} registered as a fresh process for the new job`, tone: "plain" };
       return { text: `${s(e.worker)} registered${e.restarted ? " as a new incarnation (its old leases are requeued)" : ""}`, tone: "plain" };
     case "worker_dead": {
+      if (e.planned) return { text: `retired ${s(e.worker)} declared dead after ${n(e.silent_s)} s, as expected (it was replaced for the new job)`, tone: "plain" };
       const moved = Object.values((e.moved as Record<string, number>) ?? {}).reduce((a, b) => a + b, 0);
       return { text: `${s(e.worker)} DECLARED DEAD after ${n(e.silent_s)} s without a heartbeat; ${moved} queued task(s) re-placed`, tone: "warn" };
     }
@@ -68,6 +70,8 @@ export function describe(ev: LabEvent): { text: string; tone: Tone } {
     // controller
     case "job_submitted":
       return { text: `job submitted: ${s(e.n)} tasks, policy ${s(e.policy)}`, tone: "info" };
+    case "workers_retiring":
+      return { text: `retiring the previous worker processes so the new job starts with cold scene caches; the coordinator will declare each one dead about ${s(e.ttl_s)} s later, which is expected`, tone: "plain" };
     case "workers_refreshed":
       return { text: "fresh worker processes for the new job (cold scene caches)", tone: "plain" };
     case "worker_killed":

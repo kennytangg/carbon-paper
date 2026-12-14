@@ -54,6 +54,11 @@ class JobCluster:
         self._finished_seen: set = set()
         self.coord_restart_at: Optional[float] = None
         self.jobs_in_gen = 0
+        # Workers retired on purpose before a job (fresh scene caches): the coordinator still declares the old
+        # incarnation dead after its lease TTL, which is correct, but the dashboard labels it as planned.
+        self.retiring: Dict[str, float] = {}
+        # Kills made through this controller, per worker: the only unplanned deaths in the demo.
+        self.kills: Dict[str, int] = {w: 0 for w in self.ids}
         self.lock = asyncio.Lock()
         self._events_task: Optional[asyncio.Task] = None
         self._seen_pid: Optional[int] = None
@@ -110,6 +115,8 @@ class JobCluster:
         self._events_task = asyncio.create_task(self._events_loop())
 
     async def _start_generation(self) -> None:
+        self.kills = {w: 0 for w in self.ids}
+        self.retiring = {}
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.coord = self._coord_proc()
         self.coord.start()
@@ -200,6 +207,11 @@ class JobCluster:
 
     async def _fresh_workers(self) -> None:
         old = {w: (self.workers[w].pid if self.workers.get(w) else None) for w in self.ids}
+        until = time.time() + self.cfg.lease_ttl + self.cfg.sweep + 10.0
+        for wid in self.ids:
+            if old.get(wid):
+                self.retiring[wid] = until
+        self.publish("workers_retiring", workers=self.ids, ttl_s=self.cfg.lease_ttl)
         for wid in self.ids:
             p = self.workers.get(wid) or self._worker_proc(wid)
             self.workers[wid] = p
@@ -232,6 +244,8 @@ class JobCluster:
         pid = p.pid
         job = self.active_job()
         t = p.kill()
+        self.kills[wid] = self.kills.get(wid, 0) + 1
+        self.retiring.pop(wid, None)
         if job:
             try:
                 await self.api("POST", "/api/admin/kills", {"target": wid, "t_kill": t, "method": "SIGKILL", "job_id": job})
@@ -391,6 +405,12 @@ class JobCluster:
                             typ = str(ev.pop("type", msg["event"]))
                             ev.pop("seq", None)
                             at = ev.pop("t", None)
+                            w = ev.get("worker")
+                            if typ in ("worker_dead", "worker_registered") and w in self.retiring:
+                                if time.time() < self.retiring[w]:
+                                    ev["planned"] = True
+                                if typ == "worker_dead":
+                                    self.retiring.pop(w, None)
                             self.hub.publish("cluster", typ, **{**ev, "at": at})
                         except Exception:   # one odd event must not drop the stream
                             pass
@@ -438,7 +458,7 @@ class JobCluster:
                 "id": wid, "process_alive": bool(p and p.alive()), "pid": p.pid if p else None,
                 "coordinator_alive": v.get("alive"), "last_heartbeat_age_s": v.get("last_heartbeat_age_s") if fresh else None,
                 "running": v.get("running"), "leases": sum(1 for l in leases if l.get("worker") == wid),
-                "deaths": v.get("deaths", 0), "done": s.get("done", 0), "hits": hits, "misses": misses,
+                "deaths": self.kills.get(wid, 0), "done": s.get("done", 0), "hits": hits, "misses": misses,
                 "hit_rate": round(hits / (hits + misses), 3) if hits + misses else None,
                 "busy_s": s.get("busy_s"), "queue": queues.get(wid),
                 "heal_in_s": round(max(0.0, self.cfg.heal_after - dead_for), 1) if dead_for is not None else None,

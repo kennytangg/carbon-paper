@@ -200,7 +200,7 @@ function WorkerCard({ w, c, act, pending, cool, lastAlive }: { w: WorkerView; c:
         <Fact label="queue" value={w.queue ?? (c.job?.queues?.shared != null ? "shared" : "n/a")} />
         <Fact label="tasks done" value={w.done} />
         <Fact label="cache hit rate" value={fmt.pct(w.hit_rate)} hint={`${w.hits} hits, ${w.misses} misses in this job`} />
-        <Fact label="deaths" value={w.deaths} />
+        <Fact label="times killed" value={w.deaths} />
       </div>
       {w.heal_in_s != null && <p className="muted small">Auto-restart in {Math.ceil(w.heal_in_s)} s if nobody restarts it.</p>}
       <div className="btn-row">
