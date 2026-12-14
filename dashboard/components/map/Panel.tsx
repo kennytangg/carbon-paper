@@ -104,6 +104,7 @@ export function Panel({
   const dup = scan?.counters.duplicate_uploads ?? 0;
   const conflicts = scan?.counters.duplicate_conflicts ?? 0;
   const status = statusLine(scan, notice, t);
+  const kill = scan?.kills[scan.kills.length - 1];
 
   return (
     <aside className={`panel${open ? " open" : ""}`} aria-label="Scan">
@@ -203,6 +204,16 @@ export function Panel({
           <span title="Blocks served from the content-addressed result store, not computed">
             From store <b className="mono">{scan ? `${t.store}/${t.blocks}` : "n/a"}</b>
           </span>
+          {kill && kill.detect_s != null ? (
+            <span title={`${kill.target} was killed during this scan: the coordinator declared it dead, then leased its block to another worker`}>
+              {kill.target} dead <b className="mono warn">{kill.detect_s.toFixed(2)} s</b>
+              {kill.first_relet_s != null ? (
+                <>
+                  , re-leased <b className="mono warn">{kill.first_relet_s.toFixed(2)} s</b>
+                </>
+              ) : null}
+            </span>
+          ) : null}
         </div>
       </section>
 
@@ -243,18 +254,19 @@ export function Panel({
 }
 
 function statusLine(scan: Scan | null, notice: Notice | null, t: Totals): { text: string; tone: string } {
-  if (notice && Date.now() - notice.at < 8000) return { text: notice.text, tone: notice.ok ? "ok" : "bad" };
+  if (notice && Date.now() - notice.at < 4000) return { text: notice.text, tone: notice.ok ? "ok" : "bad" };
   if (!scan) return { text: "Draw a box, then scan", tone: "plain" };
-  const k = scan.kills[scan.kills.length - 1];
-  if (k && k.detect_s != null)
-    return {
-      text: `${k.target} killed: declared dead in ${k.detect_s.toFixed(2)} s${k.first_relet_s != null ? `, re-leased in ${k.first_relet_s.toFixed(2)} s` : ""}`,
-      tone: "warn",
-    };
   if (scan.state === "dropped") return { text: "dropped with a fresh coordinator generation", tone: "warn" };
   if (scan.state === "finished") {
     if (t.store === t.blocks) return { text: `all ${t.blocks} blocks from the store, 0 computed`, tone: "ok" };
-    return { text: `done in ${(scan.makespan ?? scan.elapsed).toFixed(1)} s${t.store ? `, ${t.store} blocks from the store` : ""}`, tone: "ok" };
+    const re = scan.counters.reissued_leases ?? 0;
+    return { text: `done in ${(scan.makespan ?? scan.elapsed).toFixed(1)} s${re ? `, ${re} re-issued` : ""}${t.store ? `, ${t.store} from store` : ""}`, tone: "ok" };
   }
+  const k = scan.kills[scan.kills.length - 1];
+  if (k && k.detect_s != null)
+    return {
+      text: `${k.target} declared dead in ${k.detect_s.toFixed(2)} s${k.first_relet_s != null ? `, re-leased in ${k.first_relet_s.toFixed(2)} s` : ""}`,
+      tone: "warn",
+    };
   return { text: `${t.leased} leased, ${t.done + t.store} of ${t.blocks} blocks stored`, tone: "info" };
 }
