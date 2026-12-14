@@ -1,0 +1,167 @@
+% Shared content of the compact decks (carbon_slides_compact.tex and carbon_slides_ibm.tex).
+% The including file defines: \kpi{value}{label}, \kpirow{n}{...}, \chart{name}{width}, \figtile{width}{file},
+% \sectionslide{number}{title}, the TikZ styles lbox, rbox, gbox, nbox, arr, and \labshot{width}.
+
+\begin{frame}{Can a satellite give the field's number, blind?}
+\centering
+\figtile{\textwidth}{fig_pixel_to_carbon.pdf}
+\vfill
+\kpirow{3}{\kpi{476}{field plots, 27 regions}\kpi{2{,}528}{stems recomputed}\kpi{35}{plots kept unseen}}
+\end{frame}
+
+\begin{frame}{Blind by design}
+\centering
+\resizebox{!}{0.72\textheight}{%
+\begin{tikzpicture}[font=\small]
+\node[lbox] (L1) {\textbf{Left grid}\\coordinates + date};
+\node[lbox,below=3mm of L1] (L2) {Sentinel, Landsat, PALSAR,\\canopy height, GEDI};
+\node[lbox,below=3mm of L2] (L3) {models};
+\node[rbox,right=12mm of L1] (R1) {\textbf{Right grid}\\field plots};
+\node[rbox,below=3mm of R1] (R2) {standard formula};
+\node[rbox,below=3mm of R2] (R3) {ground truth, \textbf{sealed}};
+\node[gbox,below=6mm of $(L3.south)!0.5!(R3.south)$] (G) {\textbf{ledger:} seal $\rightarrow$ commit $\rightarrow$ reveal $\rightarrow$ score};
+\draw[arr] (L1)--(L2); \draw[arr] (L2)--(L3); \draw[arr] (R1)--(R2); \draw[arr] (R2)--(R3);
+\draw[arr] (L3.south)--(L3.south|-G.north); \draw[arr] (R3.south)--(R3.south|-G.north);
+\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{How close does the satellite get?}
+\vfill
+\kpirow{4}{\kpi{21\%}{error, 1\,ha plots}\kpi{7 to 9\%}{error, project totals}\kpi{$\approx$100\%}{error, 0.05\,ha plots}\kpi{25\%}{carbon found by counting trees}}
+\vfill
+\end{frame}
+
+\begin{frame}{Tested on 35 plots nobody had seen}
+\centering
+\figtile{\textwidth}{fig_unseen.pdf}
+\vfill
+\kpirow{3}{\kpi{85\%}{of field carbon found}\kpi{59\%}{credited}\kpi{0}{plots credited above the field}}
+\end{frame}
+
+\begin{frame}{Credits with a stated risk}
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\centering
+\figtile{\linewidth}{fig_frontier.pdf}
+\end{column}
+\begin{column}{0.54\textwidth}
+\kpirow{1}{\kpi{9.7\%}{over-credited, target 10\%}}
+\vspace{4mm}
+\kpirow{1}{\kpi{5 maps}{all within 2.9 points of the target}}
+\vspace{4mm}
+\kpirow{1}{\kpi{23 to 29\%}{over-credited by the VM0047 rule}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\sectionslide{02}{Distributed system}
+
+\begin{frame}{Two things must survive failure}
+\vfill
+\kpirow{2}{\kpi{2{,}052}{remote reads, mean 52\,s each}\kpi{1 log}{three operators, none trusted alone}}
+\vfill
+\end{frame}
+
+\begin{frame}{Architecture}
+\centering
+\resizebox{!}{0.74\textheight}{%
+\begin{tikzpicture}[font=\small]
+\node[nbox,text width=4.4cm] (C) at (2.1,0) {\textbf{Coordinator}\\leases, scheduler, detector};
+\node[nbox,text width=3.4cm] (S) at (6.9,0) {\textbf{WAL} + result store};
+\draw[arr] (C)--(S);
+\node[nbox,minimum width=1.3cm] (w1) at (0.5,-1.5) {w1};
+\node[nbox,minimum width=1.3cm] (w2) at (2.1,-1.5) {w2};
+\node[nbox,minimum width=1.3cm] (w3) at (3.7,-1.5) {w3};
+\node[nbox,text width=3.4cm] (P) at (6.9,-1.5) {Planetary Computer};
+\foreach \w in {w1,w2,w3} \draw[arr,<->] (\w.north)--(\w.north|-C.south);
+\draw[arr,dashed] (w3.east)--(P.west);
+\node[rep] (n1) at (0.9,-3.3) {n1 \textbf{leader}};
+\node[rep] (n2) at (3.7,-3.3) {n2};
+\node[rep] (n3) at (6.9,-3.3) {n3};
+\draw[arr] (n1)--(n2);
+\draw[arr] (n1.north east) to[bend left=12] (n3.north west);
+\node[rsmall] (gt) at (0.9,-4.6) {right grid};
+\node[lsmall] (mo) at (3.7,-4.6) {left grid};
+\node[nbox,minimum width=2.2cm] (au) at (6.9,-4.6) {auditor};
+\draw[arr] (gt)--(n1); \draw[arr] (mo.north west)--(n1.south east);
+\foreach \n in {n1,n2,n3} \draw[arr,dashed] (au.north)--(\n.south);
+\node[anchor=west] at (8.9,-0.75) {job system};
+\node[anchor=west] at (8.9,-3.95) {Raft ledger};
+\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{Placement: work stealing wins}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}\chart{policy}{\linewidth}\end{column}
+\begin{column}{0.36\textwidth}
+\kpirow{1}{\kpi{5.1x}{faster than whole tiles}}
+\vspace{4mm}
+\kpirow{1}{\kpi{83\%}{scenes reused (queue 44\%)}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Scaling ends at the data provider}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}\chart{efficiency}{\linewidth}\end{column}
+\begin{column}{0.36\textwidth}
+\kpirow{1}{\kpi{29.8x}{speed-up on 32 workers}}
+\vspace{4mm}
+\kpirow{1}{\kpi{710\,s}{real API, 32 workers (8 workers: 685\,s)}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Crashes are detected, nothing is lost}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}\chart{detection}{\linewidth}\end{column}
+\begin{column}{0.36\textwidth}
+\kpirow{1}{\kpi{75 / 75}{kills inside the proven bound}}
+\vspace{3mm}
+\kpirow{1}{\kpi{130 / 130}{runs bit-identical}}
+\vspace{3mm}
+\kpirow{1}{\kpi{0.21\,s}{coordinator back from WAL}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Raft: a new leader in 0.4 s}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}\chart{failover}{\linewidth}\end{column}
+\begin{column}{0.36\textwidth}
+\kpirow{1}{\kpi{2.9\,ms}{per signed commit}}
+\vspace{4mm}
+\kpirow{1}{\kpi{0.40\,s}{leader failover}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{134 kills, zero lost writes}
+\centering
+\chart{chaos}{0.78\textwidth}
+\vfill
+\kpirow{3}{\kpi{0 / 31{,}121}{acknowledged writes lost}\kpi{0 / 24}{edits Raft noticed}\kpi{24 / 24}{edits the audit named}}
+\end{frame}
+
+\begin{frame}{Live: lab.nusacarbon.com}
+\centering
+\labshot{\textwidth}
+\end{frame}
+
+\begin{frame}{Team}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}@{}}
+Riki Awal Syahputra & lead: protocol, pipeline, distributed system, experiments, lab, papers\\[3pt]
+Kenny Tang & first-stage pipeline, manuscript, figures\\[3pt]
+Richard Hans & research: satellite products, clouds, distributed systems\\[3pt]
+Evelyn Jane Sutjiadi & research: carbon standards, allometry, crediting\\[3pt]
+Yenny Chen & supervision\\[3pt]
+Jude Joseph Lamug Martinez & supervision\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Takeaways}
+\vfill
+\kpirow{3}{\point{Map, not plot}{satellites estimate stock, not single plots or growth}\point{Stealing wins}{over the better theorem when durations are unknown}\point{One liar is named}{by the audit; Raft alone never notices}}
+\vfill
+\end{frame}

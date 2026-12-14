@@ -1,0 +1,84 @@
+% Compact presentation in the IBM Carbon look: Gray 100 dark, IBM Plex, square corners, left aligned,
+% big light numbers, hairlines instead of boxes. Content: slides_compact_body.tex.
+% Build: latexmk -pdf carbon_slides_ibm.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{plex-mono}
+\newcommand{\plexlight}{\fontseries{l}\selectfont}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\graphicspath{{figures/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Carbon Gray 100
+\definecolor{cbg}{HTML}{161616}
+\definecolor{clayer}{HTML}{262626}
+\definecolor{chair}{HTML}{393939}
+\definecolor{ctext}{HTML}{F4F4F4}
+\definecolor{csec}{HTML}{C6C6C6}
+\definecolor{chelp}{HTML}{8D8D8D}
+\definecolor{cblue}{HTML}{4589FF}
+\definecolor{cteal}{HTML}{08BDBA}
+\definecolor{cyellow}{HTML}{F1C21B}
+\definecolor{cgreen}{HTML}{42BE65}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=cbg}
+\setbeamercolor{normal text}{fg=ctext,bg=cbg}
+\setbeamercolor{frametitle}{fg=ctext}
+\setbeamercolor{title}{fg=ctext}
+\setbeamercolor{subtitle}{fg=csec}
+\setbeamercolor{author}{fg=csec}
+\setbeamercolor{institute}{fg=chelp}
+\setbeamercolor{date}{fg=chelp}
+\setbeamercolor{structure}{fg=cblue}
+\setbeamerfont{frametitle}{size=\LARGE,series=\plexlight}
+\setbeamerfont{title}{size=\Huge,series=\plexlight}
+\setbeamertemplate{frametitle}{\vspace*{6mm}\hspace*{0mm}\insertframetitle\par\vspace{1mm}{\color{chair}\rule{\textwidth}{0.4pt}}}
+\setbeamertemplate{footline}{\hspace{1.1em}{\ttfamily\tiny\color{chelp}NUSACARBON LAB / COMP6705001}\hfill{\ttfamily\tiny\color{chelp}\insertframenumber}\hspace{1.1em}\vspace{0.7em}}
+\setbeamertemplate{title page}{%
+  \vspace*{2mm}%
+  {\ttfamily\scriptsize\color{chelp}BINA NUSANTARA UNIVERSITY / RESEARCH METHODOLOGY / DISTRIBUTED SYSTEMS}\par\vspace{6mm}%
+  \begin{columns}[T]
+  \begin{column}{0.58\textwidth}
+  {\usebeamerfont{title}\color{ctext}\fontsize{21}{25}\selectfont Can satellites replace\\ the field plot?}\par\vspace{4mm}%
+  {\color{csec}\normalsize A blind benchmark of forest carbon,\\ run as a fault-tolerant distributed system}\par\vspace{5mm}%
+  {\color{chelp}\footnotesize Kenny Tang, Riki Awal Syahputra, Richard Hans,\\ Evelyn Jane Sutjiadi, Yenny Chen, Jude Joseph Lamug Martinez}\par\vspace{3mm}%
+  {\ttfamily\scriptsize\color{chelp}DECEMBER 2026}
+  \end{column}
+  \begin{column}{0.38\textwidth}
+  \colorbox{white}{\includegraphics[width=\linewidth,trim=0 0 362 0,clip]{fig_pixel_to_carbon.pdf}}
+  \end{column}
+  \end{columns}}
+
+\tikzset{
+  rep/.style={draw=cyellow,line width=0.8pt,align=center,inner sep=4pt,text=ctext,fill=cbg,minimum width=2.2cm,minimum height=0.6cm},
+  rsmall/.style={draw=cteal,line width=0.8pt,align=center,inner sep=4pt,text=ctext,fill=cbg,minimum width=2.2cm,minimum height=0.6cm},
+  lsmall/.style={draw=cblue,line width=0.8pt,align=center,inner sep=4pt,text=ctext,fill=cbg,minimum width=2.2cm,minimum height=0.6cm},
+  bx/.style={draw=chair,align=center,inner sep=4pt,text width=3.4cm,text=ctext,fill=cbg},
+  lbox/.style={bx,draw=cblue,line width=0.8pt}, rbox/.style={bx,draw=cteal,line width=0.8pt},
+  gbox/.style={bx,draw=cyellow,line width=0.8pt,text width=7.5cm},
+  nbox/.style={draw=chair,align=center,inner sep=4pt,text=ctext,fill=clayer,minimum height=0.6cm},
+  arr/.style={-{Stealth[length=1.8mm]},thick,chelp}}
+
+% KPI: hairline, big Plex Light number, small uppercase label.
+\newlength{\kpiw}
+\newcommand{\kpi}[2]{\begin{minipage}[t]{\kpiw}\raggedright{\color{chair}\rule{\linewidth}{0.4pt}}\\[3pt]{\plexlight\fontsize{23}{26}\selectfont\color{ctext}#1}\\[3pt]{\scriptsize\color{csec}\MakeUppercase{#2}}\end{minipage}\hfill}
+\newcommand{\point}[2]{\begin{minipage}[t]{\kpiw}\raggedright{\color{chair}\rule{\linewidth}{0.4pt}}\\[3pt]{\plexlight\fontsize{18}{21}\selectfont\color{ctext}#1}\\[4pt]{\footnotesize\color{csec}#2}\end{minipage}\hfill}
+\newcommand{\kpirow}[2]{\setlength{\kpiw}{\dimexpr\linewidth/#1-4mm\relax}\noindent#2\par}
+\newcommand{\chart}[2]{\includegraphics[width=#2]{slides/#1_dark.pdf}}
+\newcommand{\figtile}[2]{\colorbox{white}{\includegraphics[width=\dimexpr#1-2\fboxsep\relax]{#2}}}
+\newcommand{\labshot}[1]{\IfFileExists{figures/slides/lab_live.png}{\includegraphics[width=#1,height=0.78\textheight,keepaspectratio]{slides/lab_live.png}}{\Large\ttfamily https://lab.nusacarbon.com}}
+\newcommand{\sectionslide}[2]{\begin{frame}\vfill{\ttfamily\fontsize{14}{16}\selectfont\color{cblue}#1}\\[4mm]{\plexlight\fontsize{40}{44}\selectfont\color{ctext}#2}\vfill\end{frame}}
+
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\sectionslide{01}{Research}
+\input{slides_compact_body.tex}
+\end{document}

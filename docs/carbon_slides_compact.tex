@@ -1,0 +1,60 @@
+% Compact presentation, academic look (same theme as carbon_slides.tex, far less text).
+% Content: slides_compact_body.tex. Build: latexmk -pdf carbon_slides_compact.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\graphicspath{{figures/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{binusblue}{HTML}{1F3A68}
+\definecolor{rightgrid}{HTML}{E6F4EA}
+\definecolor{leftgrid}{HTML}{E8F0FA}
+\definecolor{ledger}{HTML}{FFF4E0}
+\definecolor{accent}{HTML}{0F62FE}
+\definecolor{muted}{HTML}{666666}
+\definecolor{hair}{HTML}{D0D0D0}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=binusblue}
+\setbeamercolor{title}{fg=binusblue}
+\setbeamercolor{structure}{fg=binusblue}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\tikzset{
+  rep/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=3pt,fill=ledger,minimum width=2.2cm,minimum height=0.6cm},
+  rsmall/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=3pt,fill=rightgrid,minimum width=2.2cm,minimum height=0.6cm},
+  lsmall/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=3pt,fill=leftgrid,minimum width=2.2cm,minimum height=0.6cm},
+  bx/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=3pt,text width=3.4cm},
+  lbox/.style={bx,fill=leftgrid}, rbox/.style={bx,fill=rightgrid}, gbox/.style={bx,fill=ledger,text width=7.5cm},
+  nbox/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=3pt,fill=white,minimum height=0.6cm},
+  arr/.style={-{Stealth[length=1.8mm]},thick,binusblue}}
+\tikzset{gbox/.append style={}}
+
+% KPI: big number over a small label, hairline above.
+\newlength{\kpiw}
+\newcommand{\kpi}[2]{\begin{minipage}[t]{\kpiw}\raggedright{\color{hair}\rule{\linewidth}{0.4pt}}\\[2pt]{\fontsize{24}{26}\selectfont\color{binusblue}#1}\\[2pt]{\footnotesize\color{muted}#2}\end{minipage}\hfill}
+\newcommand{\point}[2]{\begin{minipage}[t]{\kpiw}\raggedright{\color{hair}\rule{\linewidth}{0.4pt}}\\[2pt]{\fontsize{17}{20}\selectfont\color{binusblue}\textbf{#1}}\\[4pt]{\footnotesize\color{muted}#2}\end{minipage}\hfill}
+\newcommand{\kpirow}[2]{\setlength{\kpiw}{\dimexpr\linewidth/#1-4mm\relax}\noindent#2\par}
+\newcommand{\chart}[2]{\includegraphics[width=#2]{slides/#1_light.pdf}}
+\newcommand{\figtile}[2]{\includegraphics[width=#1]{#2}}
+\newcommand{\labshot}[1]{\IfFileExists{figures/slides/lab_live.png}{\includegraphics[width=#1,height=0.78\textheight,keepaspectratio]{slides/lab_live.png}}{\Large https://lab.nusacarbon.com}}
+\newcommand{\sectionslide}[2]{\begin{frame}\vfill{\fontsize{44}{46}\selectfont\color{hair}#1}\\[6pt]{\fontsize{26}{28}\selectfont\color{binusblue}\textbf{#2}}\vfill\end{frame}}
+
+\title{Can Satellites Replace the Field Plot?}
+\subtitle{A blind benchmark of satellite forest carbon, run as a distributed system}
+\author{Kenny Tang \and Riki Awal Syahputra \and Richard Hans \and Evelyn Jane Sutjiadi\\[2pt] Yenny Chen \and Jude Joseph Lamug Martinez}
+\institute{Bina Nusantara University \textperiodcentered{} Research Methodology \textperiodcentered{} Distributed Systems (COMP6705001)}
+\date{December 2026}
+
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\sectionslide{01}{Research}
+\input{slides_compact_body.tex}
+\end{document}
