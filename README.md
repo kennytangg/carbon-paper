@@ -12,6 +12,7 @@ Research Methodology and Distributed Systems (COMP6705001).
 |---|---|
 | Conference paper (IEEE, 7 pages) | [`docs/carbon_paper.pdf`](docs/carbon_paper.pdf) (source `docs/carbon_paper.tex`) |
 | Extended version (all tables, full distributed design) | [`docs/carbon_paper_extended.pdf`](docs/carbon_paper_extended.pdf) |
+| Presentation (16 slides, Beamer) | [`docs/carbon_slides.pdf`](docs/carbon_slides.pdf) (source `docs/carbon_slides.tex`) |
 | Live distributed systems lab: kill workers, the coordinator, Raft leaders; tamper with a replica | https://lab.nusacarbon.com/lab/ |
 | Measured distributed systems results | https://lab.nusacarbon.com/systems/ |
 | Research results dashboard | https://lab.nusacarbon.com/ |

@@ -1,0 +1,368 @@
+% Presentation for Research Methodology and Distributed Systems (COMP6705001).
+% Build: latexmk -pdf carbon_slides.tex  (figures are read from figures/)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{xurl}
+
+\definecolor{binusblue}{HTML}{1F3A68}
+\definecolor{rightgrid}{HTML}{E6F4EA}
+\definecolor{leftgrid}{HTML}{E8F0FA}
+\definecolor{ledger}{HTML}{FFF4E0}
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{muted}{HTML}{666666}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=binusblue}
+\setbeamercolor{title}{fg=binusblue}
+\setbeamercolor{structure}{fg=binusblue}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+\newcommand{\Mgha}{\,Mg\,ha$^{-1}$}
+\newcommand{\takeaway}[1]{\par\vspace{0.4em}{\small\textcolor{muted}{#1}}}
+
+\title{Can Satellites Replace the Field Plot?}
+\subtitle{A blind benchmark of satellite forest carbon,\\run as a fault-tolerant distributed system}
+\author{Kenny Tang \and Riki Awal Syahputra \and Richard Hans \and Evelyn Jane Sutjiadi\\[2pt] Yenny Chen \and Jude Joseph Lamug Martinez}
+\institute{Computer Science Department, Bina Nusantara University\\Research Methodology \textperiodcentered{} Distributed Systems (COMP6705001)}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{The problem}
+\begin{itemize}
+\item A carbon credit is issued on a number from a \textbf{fixed chain}: measure every stem ($D$, $H$, species $\to\rho$), apply Chave 2014, multiply by 0.47 and 44/12.
+\item The expensive part is the field visit. Satellite platforms, including our NusaCarbon prototype, promise to replace it.
+\item Unverifiable estimates have already produced over-crediting.
+\item Three traps inflate reported accuracy:
+  \begin{itemize}
+  \item \textbf{leakage}: scoring on plots next to the training plots;
+  \item \textbf{temporal mismatch}: a 2009 plot against a 2023 image;
+  \item \textbf{scale}: 0.05\,ha plots against 10\,m to 4.6\,km pixels.
+  \end{itemize}
+\end{itemize}
+\takeaway{Question: how close is a satellite number to what the standard formula gives at the same place and time, tested blind?}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Design: two isolated grids, five questions}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=2.5pt,text width=3.0cm},
+  arr/.style={-{Stealth[length=1.8mm]},thick,binusblue}]
+\node[box,fill=leftgrid] (L1) {\textbf{Left grid (free)}\\coordinates + date only};
+\node[box,fill=leftgrid,below=2mm of L1] (L2) {S1, S2, Landsat, PALSAR,\\canopy height, GEDI};
+\node[box,fill=leftgrid,below=2mm of L2] (L3) {products / LightGBM /\\$k$-shot / tree count};
+\node[box,fill=rightgrid,right=3mm of L1] (R1) {\textbf{Right grid (fixed)}\\field plots $D,H,\rho$};
+\node[box,fill=rightgrid,below=2mm of R1] (R2) {Chave 2014 $\to$ 0.47\\$\to$ 44/12};
+\node[box,fill=rightgrid,below=2mm of R2] (R3) {ground truth\\\textbf{sealed}};
+\node[box,fill=ledger,below=3mm of $(L3.south)!0.5!(R3.south)$,text width=6.3cm] (G) {\textbf{Ledger:} seal $\rightarrow$ commit $\rightarrow$ reveal $\rightarrow$ score};
+\draw[arr] (L1)--(L2); \draw[arr] (L2)--(L3); \draw[arr] (R1)--(R2); \draw[arr] (R2)--(R3);
+\draw[arr] (L3.south)--(L3.south|-G.north); \draw[arr] (R3.south)--(R3.south|-G.north);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.51\textwidth}
+\small
+\begin{description}[RQ5]
+\item[RQ1] How far is a blind estimate from the field answer?
+\item[RQ2] Which inputs and learners close the gap? Can trees be counted from space?
+\item[RQ3] How often do clouds hide a plot? Can uncertainty stay honest?
+\item[RQ4] Can a credit be issued at a stated over-crediting risk?
+\item[RQ5] \alert{Can the protocol survive crashes across machines, and can no single operator rewrite the blindness log unnoticed?}
+\end{description}
+\end{column}
+\end{columns}
+\takeaway{476 stock plots in 27 region blocks (148 Indonesian plots recomputed tree by tree), 196 repeat-census plots, 35 unseen plots.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Research results (RQ1 to RQ4)}
+\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.64\textwidth}@{}}
+\toprule
+\textbf{Question} & \textbf{Answer}\\
+\midrule
+Blind accuracy & 21\% rRMSE on 1\,ha plots, 7--9\% on project totals outside Indonesia, about 100\% on small Indonesian plots\\
+Closing the gap & inputs, not algorithms: canopy height + GEDI cut 9 points; embeddings 4 more\\
+Trees from space & a 1\,m canopy map finds 3\% of the stems and 25\% of the carbon\\
+Projects & best map: median 95\% of field carbon in 1{,}000 simulated projects; 85\% on 35 unseen Bornean plots\\
+Clouds & 21.5\% of Sentinel-2 looks see an Indonesian plot clear; the scene filter discards 65\% of them\\
+Crediting & conformal crediting meets a 10\% over-crediting target for five maps, invariant to map inflation; VM0047 over-credits 23--29\% of projects\\
+Growth & no satellite estimate beat ``no change''\\
+\bottomrule
+\end{tabular}
+\takeaway{Satellites map stock and support calibrated crediting; they do not replace the plot at plot scale or for growth.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{The blind test on unseen plots}
+\centering
+\includegraphics[width=\textwidth]{fig_unseen.pdf}
+\takeaway{Field carbon sealed by hash, frozen method's predictions committed, then the seal opened. The ledger is what makes this order checkable, which is where the distributed system comes in.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Why a distributed system?}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{The ledger}
+\begin{itemize}
+\item Blindness is only as strong as the log that proves it.
+\item A hash chain on one disk proves nothing against the person who keeps the disk: they can rewrite an entry and recompute every hash.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{The extraction}
+\begin{itemize}
+\item 2{,}052 remote reads from the Planetary Computer: mean 52\,s, median 23\,s, longest 364\,s.
+\item A run that crashes halfway must neither lose work nor store it twice.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{0.8em}
+\small
+\textbf{Requirements.} R1 each result stored once in effect \textperiodcentered{} R2 progress while one worker lives \textperiodcentered{} R3 makespan near the lower bound \textperiodcentered{} R4 ledger available with a majority, nothing acknowledged ever lost \textperiodcentered{} R5 forgeries refused, a single operator's edit detected and named.
+\takeaway{System model: processes crash (SIGKILL) and restart from disk; the network is asynchronous; ledger operators are not trusted with their own disk.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Architecture}
+\centering
+\resizebox{!}{0.82\textheight}{%
+\begin{tikzpicture}[
+  font=\fontsize{6.2}{7.2}\selectfont,
+  box/.style={draw=binusblue,rounded corners=1.5pt,align=center,inner sep=2pt},
+  wk/.style={box,fill=leftgrid,minimum width=1.25cm,minimum height=0.62cm},
+  rp/.style={box,fill=ledger,minimum width=1.9cm,minimum height=0.62cm},
+  pt/.style={box,fill=rightgrid,minimum width=1.9cm,minimum height=0.5cm},
+  arr/.style={-{Stealth[length=1.5mm]},thick,binusblue},
+  barr/.style={{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]},thick,binusblue},
+  grp/.style={draw=binusblue!60,dashed,rounded corners=2pt,inner sep=3pt}]
+\node[box,fill=leftgrid,text width=3.3cm] (C) at (2.1,0) {\textbf{Coordinator}: jobs, leases,\\scheduler, failure detector};
+\node[box,fill=leftgrid,text width=2.35cm] (S) at (6.15,0) {\textbf{WAL} + result store\\keyed by task hash};
+\draw[arr] (C)--node[above,font=\fontsize{5}{6}\selectfont]{log, then ack}(S);
+\node[wk] (w1) at (0.7,-1.25) {w1 (PC)};
+\node[wk] (w2) at (2.1,-1.25) {w2 (PC)};
+\node[wk] (w3) at (3.5,-1.25) {w3 (laptop)};
+\node[box,fill=white,text width=2.35cm] (P) at (6.15,-1.25) {Planetary Computer\\(scenes, STAC)};
+\foreach \w in {w1,w2,w3} \draw[barr] (\w.north)--(\w.north|-C.south);
+\node[font=\fontsize{5}{6}\selectfont,align=left,anchor=west] at (3.6,-0.66) {lease, heartbeat, result};
+\draw[arr,dashed] (w3.east)--(P.west);
+\begin{scope}[on background layer]
+\node[grp,fit=(C)(S)(w1)(P),label={[font=\fontsize{5}{6}\selectfont,anchor=south west,inner sep=1pt]north west:job system (extraction)}] {};
+\end{scope}
+\node[rp] (n1) at (0.95,-2.95) {n1 \textbf{leader}\\log + chain};
+\node[rp] (n2) at (3.6,-2.95) {n2 follower\\log + chain};
+\node[rp] (n3) at (6.15,-2.95) {n3 follower\\log + chain};
+\draw[arr] (n1)--(n2);
+\draw[arr] (n1.north east) to[bend left=12] node[above,font=\fontsize{5}{6}\selectfont,pos=0.6](ae){AppendEntries; commit on a majority}(n3.north west);
+\node[pt] (gt) at (0.95,-4.05) {right grid: seal, reveal};
+\node[pt] (mo) at (3.6,-4.05) {left grid: commit};
+\node[pt,fill=white] (au) at (6.15,-4.05) {auditor};
+\draw[arr] (gt)--node[left,font=\fontsize{5}{6}\selectfont]{signed}(n1);
+\draw[arr] (mo.north west)--(n1.south east);
+\foreach \n in {n1,n2,n3} \draw[arr,dashed] (au.north)--(\n.south);
+\begin{scope}[on background layer]
+\node[grp,fit=(n1)(n3)(gt)(au)(ae),label={[font=\fontsize{5}{6}\selectfont,anchor=south west,inner sep=1pt]north west:replicated ledger (blindness log)}] {};
+\end{scope}
+\end{tikzpicture}}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Job system: leases, detection, exactly-once effect}
+\begin{itemize}
+\item \textbf{Pull + leases.} A worker asks for a lease of TTL $T$, runs the task, uploads bytes + SHA-256; the reply carries the next lease. Heartbeats every $h$ on their own coroutine.
+\item \textbf{Failure detector.} A sweeper every $s$ declares a worker silent for $T$ dead.\\
+\alert{Proposition 1:} a crash at $t_c$ is detected in $(t_c+T-h,\ t_c+T+s]$.
+\item \textbf{Unreliable by nature} (FLP, Chandra--Toueg): a slow worker looks dead, so delivery is \emph{at-least-once}.
+\item \textbf{Exactly-once effect.} Results are keyed by the task hash, digest-checked, written atomically, first upload wins; later uploads are counted and compared, never stored.
+\item \textbf{Write-ahead log.} Every transition is logged before it is acknowledged; a restarted coordinator replays the log and reconciles with the store (the store is ground truth).
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Placement: five policies, two of Graham's bounds}
+\small
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+\item \texttt{tile}: whole 0.5$^\circ$ tiles, consistent hashing
+\item \texttt{ring}: split hot tiles, consistent hashing
+\item \texttt{lpt}: Graham's LPT on expected costs,\\ $\le \frac43-\frac1{3m}$ of optimal \emph{if costs are exact}
+\item \texttt{queue}: one shared FIFO,\\ $\le 2-\frac1m$ for any durations
+\item \texttt{affinity}: hashed home queues for scene reuse + steal half of the busiest queue
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\multicolumn{4}{@{}l}{2{,}052 trace tasks, 16 workers, 5 trials}\\
+\textbf{Policy} & \textbf{s} & $\lambda$ & \textbf{hits}\\
+\midrule
+\texttt{affinity} & \textbf{13.2} & 1.02 & 83\%\\
+\texttt{queue} & 14.6 & 1.03 & 44\%\\
+\texttt{lpt} & 15.0 & 1.17 & 86\%\\
+\texttt{ring} & 33.0 & 2.59 & 87\%\\
+\texttt{tile} & 66.9 & 5.22 & 87\%\\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\takeaway{The queue balances but loses scene reuse; LPT keeps reuse but plans on means while a Sentinel-1 read has median 0.5\,s and mean 88\,s. Stealing keeps both. LPT has the better theorem and still loses: its guarantee assumes information the system does not have.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Scaling, faults, detection}
+\centering
+\includegraphics[width=\textwidth]{fig_ds_jobs.pdf}
+\takeaway{(b) 32 workers: speed-up 29.8 (affinity), 27.1 (queue), 20.2 (LPT, beyond its bound because costs are estimates). (c) Detection always inside the bound of Proposition 1.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Where scaling really ends: Little's law}
+\begin{itemize}
+\item Real API, 101 tasks, 3 trials: \textbf{8 workers 685\,s, 32 workers 710\,s}. Four times the workers bought nothing.
+\item Mean read time rose from 42\,s to 159\,s as 32 requests shared the API and the home link.
+\item Little's law, $X=m/\bar d$: $8/41.7\approx 32/159\approx0.2$ tasks/s. The bottleneck is the data provider, not our coordinator (serial fraction 0.0024).
+\end{itemize}
+\vspace{0.3em}
+\textbf{Faults (16 workers, 5 trials, real SIGKILL)}\\[2pt]
+\small
+\begin{tabular}{@{}l r r@{}}
+\toprule
+\textbf{Fault} & \textbf{extra makespan} & \textbf{detected / ready}\\
+\midrule
+1 worker & 0.47\,s & 0.90\,s\\
+4 of 16 workers & 2.31\,s & 0.96\,s\\
+coordinator (WAL replay) & 0.20\,s & 0.21\,s\\
+\bottomrule
+\end{tabular}
+\hfill
+\parbox[b]{0.4\textwidth}{\footnotesize 75 kills detected in 0.78--1.04\,s (bound 0.75--1.05\,s). One re-run task per kill, no duplicate completion. Results bit-identical in all 130 fault runs.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Replicated ledger: Raft, and what Raft misses}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}
+\item \textbf{Raft} on $2f+1$ replicas, one per operator. Commit on a majority; any two majorities intersect, so an acknowledged entry survives $f$ crashes.
+\item A minority side stops answering: \alert{consistency over availability} (CAP).
+\item \textbf{Raft tolerates crashes, not lies.} Its check compares only (index, term): an operator who edits content on its own disk is never noticed.
+\item So every replica re-checks each entry's \textbf{Ed25519 signature}, role, and protocol order, and hash-chains it. An \textbf{auditor} compares replicas and names the odd one out.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\scriptsize
+\begin{tabular}{@{}p{0.52\linewidth}p{0.44\linewidth}@{}}
+\toprule
+\textbf{Threat} & \textbf{Outcome}\\
+\midrule
+$\le f$ crashes & available, nothing lost\\
+majority down & no write acknowledged\\
+forged request & refused, never logged\\
+leader injects forgery & never in the chain\\
+late commit, wrong reveal & refused, on record\\
+one replica's disk edited & detected and named\\
+operator re-signs own entry & detected and named\\
+colluding majority & \textbf{not detected}\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+Preventing a liar needs Byzantine agreement on $3f+1$ replicas (PBFT).
+\end{column}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Ledger results}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\footnotesize
+\begin{itemize}
+\item \textbf{Commit:} 3 replicas, 321 entries/s at p50 2.9\,ms (1 client), 1{,}557/s (16 clients, group commit). +10\,ms link delay: 34\,ms, three one-way delays.
+\item \textbf{Failover:} new leader 0.40\,s after SIGKILL (35 trials); every slower trial was a split vote.
+\item \textbf{Chaos:} 134 kills in 300\,s, 0 of 31{,}121 acknowledged writes lost, identical chain heads.
+\item \textbf{Tamper:} Raft noticed 0 of 24 edited replicas; the audit named 24 of 24, and 20 of 20 live edits within 0.56\,s.
+\item \textbf{Two machines:} leader beside the majority 3.3\,ms, leader across Tailscale 17\,ms.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_ds_l2_failover.png}\\[4pt]
+\includegraphics[width=\linewidth]{fig_ds_l3_chaos.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Live demo: \url{https://lab.nusacarbon.com/lab/}}
+\begin{enumerate}
+\item \textbf{Run a job}, then \textbf{kill a worker}: its card turns amber, then red when the failure detector fires (2.0 to 3.1\,s bound); the timeline marks the re-issued lease.
+\item \textbf{Kill the coordinator} mid-job: it replays its write-ahead log and the job finishes with nothing lost or stored twice.
+\item \textbf{Write signed entries}, then \textbf{kill the leader}: a follower wins the next term. Kill two of three and writes stop.
+\item \textbf{Tamper with a follower}: Raft keeps committing, chain heads still match, and the audit names the replica and the entry.
+\end{enumerate}
+\takeaway{Real processes and real SIGKILLs in one capped container, separate from NusaCarbon production. Measured results: \url{https://lab.nusacarbon.com/systems/}.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Limitations and lessons}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Limitations}
+\begin{itemize}
+\small
+\item Trace workload has no contention; real-API runs were small.
+\item Coordinator is restartable (WAL), not replicated.
+\item Crash-tolerant, not Byzantine: a colluding majority goes undetected.
+\item No snapshots or membership changes in our Raft.
+\item Two shared machines over home broadband.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Lessons}
+\begin{itemize}
+\small
+\item A guarantee is only as good as the information it assumes (LPT vs stealing).
+\item Scaling ends at the shared resource; measure it with Little's law.
+\item Correctness must not depend on timing; only progress may (FLP).
+\item Replication protects availability; signatures and audit protect integrity. They are different guarantees.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Conclusion}
+\begin{itemize}
+\item Satellites map stock and project totals, and conformal crediting issues credits at a stated risk; they do not replace the field plot at plot scale or for growth.
+\item As a distributed system, the protocol survived every worker, coordinator, and leader crash we caused, with bit-identical results and no lost entry.
+\item Blindness no longer rests on whoever keeps the log: any single operator who rewrites it is named.
+\end{itemize}
+\vspace{1em}
+\small
+Paper, extended version, code, and raw results: \url{https://github.com/kennytangg/carbon-paper}\\
+Live lab: \url{https://lab.nusacarbon.com/lab/}
+\end{frame}
+
+\end{document}
