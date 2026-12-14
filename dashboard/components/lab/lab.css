@@ -33,6 +33,14 @@
   color: var(--text);
   font-weight: 600;
 }
+/* in a column only the charts give up height; tables, tiles and rows keep theirs */
+.col > * {
+  flex-shrink: 0;
+}
+.col > .ledger-tl,
+.col > .tl-row {
+  flex-shrink: 1;
+}
 .mono {
   font-family: var(--mono);
   letter-spacing: 0;

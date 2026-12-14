@@ -201,7 +201,7 @@ function Findings({ audit }: { audit: AuditView }) {
           </tr>
         </thead>
         <tbody>
-          {audit.findings.slice(0, 4).map((f, i) => (
+          {audit.findings.slice(0, 3).map((f, i) => (
             <tr key={i}>
               <td className="mono bad">{f.replica}</td>
               <td className="num">{f.index ?? ""}</td>

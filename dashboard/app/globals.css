@@ -1117,6 +1117,16 @@ td.sub-rows {
 .group-h .course {
   margin-left: auto;
 }
+@media (max-width: 760px) {
+  .group-h {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .group-h .lbl {
+    order: 3;
+    width: 100%;
+  }
+}
 .unit {
   color: var(--text-3);
   font-size: 12px;

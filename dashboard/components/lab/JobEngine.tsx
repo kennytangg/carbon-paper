@@ -22,7 +22,7 @@ type WState = { cls: "ok" | "idle" | "warn" | "bad" | "plain"; label: string; su
 
 function workerState(w: WorkerView, k: KillMark | undefined, now: number, job: boolean): WState {
   if (w.process_alive && w.coordinator_alive) return w.leases > 0 || (job && (w.running ?? 0) > 0) ? { cls: "ok", label: "running" } : { cls: "idle", label: "idle" };
-  if (!w.process_alive && w.coordinator_alive) return { cls: "warn", label: "killed", sub: k ? `not detected, ${(now - k.t_kill).toFixed(1)} s` : "not detected" };
+  if (!w.process_alive && w.coordinator_alive) return { cls: "warn", label: "killed", sub: k ? `not detected ${(now - k.t_kill).toFixed(1)}s` : "not detected" };
   if (!w.process_alive) {
     return { cls: "bad", label: "dead", sub: k?.detect_s != null ? `detected in ${k.detect_s.toFixed(2)} s` : "declared dead" };
   }
