@@ -99,6 +99,22 @@ per-trial JSON in [`data/estimation/results/ds/`](data/estimation/results/ds/) (
 | L4 tampering | Raft noticed 0 of 24 edited replicas; the audit named 24 of 24, and 20 of 20 live edits within 0.56 s |
 | L5 two machines | leader beside the majority 3.3 ms per commit, leader across Tailscale 17 ms |
 
+## Team and contributions
+
+Every author contributed to the research; the code was written by Riki Awal Syahputra and Kenny Tang. Roles
+follow the CRediT taxonomy.
+
+| Author | Role | Main contribution |
+|---|---|---|
+| Riki Awal Syahputra | Lead | Two-grid blind protocol and conformal crediting; estimation pipeline (right grid, satellite extraction, models, evaluation); distributed job system and Raft-replicated ledger; all experiments and benchmarks; the live lab; writing of both papers and the slides |
+| Kenny Tang | Software, research | First-stage ground-truth pipeline (registry and plot-inventory ingestion with formula verification); manuscript setup, figures, references |
+| Richard Hans | Research | Satellite biomass products, cloud cover over Indonesia, distributed systems literature; checking results against published values |
+| Evelyn Jane Sutjiadi | Research | Carbon standards (SNI 7724, IPCC, CDM AR-TOOL14, Verra VM0047, Gold Standard), allometry and crediting rules; checking the right grid against them |
+| Yenny Chen | Supervision | Supervision, review of the methodology and the manuscript |
+| Jude Joseph Lamug Martinez | Supervision | Supervision, review of the methodology and the manuscript |
+
+The full CRediT matrix is in the extended paper (Author Contributions).
+
 ## Repository layout
 
 ```
