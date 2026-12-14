@@ -42,6 +42,9 @@ class FakeCluster:
     def health(self):
         return {"coordinator_alive": True}
 
+    async def task_grid(self, now):
+        return {"job": "job-001-abc", "keys": ["a" * 12, "b" * 12], "s": "dl", "w": [0, 2], "r": [1]}
+
     def snapshot(self, now):
         return {"workers": []}
 
@@ -175,4 +178,8 @@ def test_reads_and_unknown_paths():
         assert r.status == 404
         r = await client.get("/lab-api/nope")
         assert r.status == 404
+        r = await client.get("/lab-api/cluster/tasks")
+        assert r.status == 200 and r.headers["Cache-Control"] == "no-store"
+        g = await r.json()
+        assert len(g["s"]) == len(g["keys"]) == len(g["w"])
     run(t)

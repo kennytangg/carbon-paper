@@ -20,7 +20,7 @@ cd "$ROOT"
 if [ "${SKIP_DASHBOARD_BUILD:-0}" != "1" ]; then
   (cd dashboard && npm run build)
 fi
-for f in dashboard/out/index.html dashboard/out/lab/index.html dashboard/out/systems/index.html; do
+for f in dashboard/out/index.html dashboard/out/lab/index.html dashboard/out/systems/index.html dashboard/out/research/index.html dashboard/out/map/index.html; do
   test -f "$f" || { echo "$f is missing: build the dashboard first" >&2; exit 1; }
 done
 

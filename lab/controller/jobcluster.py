@@ -28,11 +28,30 @@ from .procs import ManagedProcess
 
 POLICIES = ("affinity", "queue", "lpt", "ring", "tile")
 STEAL = ("half", "bucket")
+GRID_MAX = 1000          # the task grid endpoint never describes more tasks than this
+GRID_CACHE_S = 0.75      # one coordinator read serves every viewer for this long
 
 
 def load_demo_tasks(root: Path, limit: int, seed: int = 7) -> List[Dict[str, Any]]:
     from distributed.cluster.__main__ import load_tasks
     return load_tasks(root / "distributed" / "bench" / "tasks_win90.json", limit, seed)
+
+
+def grid_order(tasks: List[Dict[str, Any]]) -> List[str]:
+    """Short task keys (the 12 characters the coordinator's events carry) in the order the page draws them: by tile,
+    then scene, then plot, so tasks that share a scene sit next to each other and locality shows up as runs of
+    one worker's colour."""
+    from distributed.cluster.common import scene_of, task_key, tile_of
+    seen, rows = set(), []
+    for t in tasks:
+        t = json.loads(json.dumps(t))          # the coordinator hashes the task as it arrives over JSON
+        k = task_key(t)
+        if k in seen:
+            continue
+        seen.add(k)
+        rows.append((tile_of(t), str(scene_of(t)), str(t.get("plot_id")), k[:12]))
+    rows.sort()
+    return [r[3] for r in rows][:GRID_MAX]
 
 
 class JobCluster:
@@ -64,6 +83,8 @@ class JobCluster:
         self._seen_pid: Optional[int] = None
         self._last_seq = 0
         self.tasks = load_demo_tasks(cfg.root, cfg.task_limit)
+        self.grid_keys = grid_order(self.tasks)
+        self._grid_cache: Optional[Dict[str, Any]] = None
         model = json.loads((cfg.root / "data" / "estimation" / "results" / "ds" / "trace_model.json").read_text())
         self.trace_model = model["model"]
         self.cost_model = model.get("cost_model") or {}
@@ -419,6 +440,56 @@ class JobCluster:
             except Exception:
                 pass
             await asyncio.sleep(0.3)
+
+    # ------------------------------------------------------------------ task grid
+    async def task_grid(self, now: float) -> Dict[str, Any]:
+        """Per-task state of the active (or latest) job, compact, for a page that opens mid-job: one character per
+        task in `s` (p pending, l leased, d done, f failed), the index of its worker in `w` (-1 none), and the
+        positions of re-issued tasks in `r`. Built from the coordinator's executions and the leases of the last
+        state read; the page then follows the lease, done and requeue events."""
+        st = self.state or {}
+        jobs = st.get("jobs") or []
+        jid = st.get("active_job") or (jobs[-1].get("id") if jobs else None)
+        c = self._grid_cache
+        if c is not None and c["job"] == jid and now - c["at"] < GRID_CACHE_S:
+            return c
+        keys = self.grid_keys
+        pos = {k: i for i, k in enumerate(keys)}
+        wix = {w: i for i, w in enumerate(self.ids)}
+        states, owner, relet = ["p"] * len(keys), [-1] * len(keys), set()
+        d = self.details.get(jid) if jid else None
+        finished = (d or {}).get("state") == "finished"
+        ex = None
+        if jid and self.coord is not None and self.coord.alive() and self.coord_restart_at is None:
+            try:
+                ex = await self.api("GET", f"/api/jobs/{jid}/executions", timeout=2.0)
+            except Exception:
+                ex = None
+        if ex is None and c is not None and c["job"] == jid:
+            return c                               # coordinator down or slow: the last good picture of this job
+        if isinstance(ex, list):
+            for e in ex:
+                i = pos.get(str(e.get("key", ""))[:12])
+                if i is None or states[i] == "d":
+                    continue
+                if e.get("status") == "stored":
+                    states[i], owner[i] = "d", wix.get(e.get("worker"), -1)
+                elif e.get("status") == "failed" and finished:
+                    states[i], owner[i] = "f", wix.get(e.get("worker"), -1)
+        for lease in st.get("leases") or []:
+            if lease.get("job") != jid:
+                continue
+            i = pos.get(str(lease.get("key", ""))[:12])
+            if i is not None and states[i] == "p":
+                states[i], owner[i] = "l", wix.get(lease.get("worker"), -1)
+        for r in (d or {}).get("relet") or []:
+            i = pos.get(str(r.get("key", ""))[:12])
+            if i is not None:
+                relet.add(i)
+        out = {"job": jid, "state": (d or {}).get("state"), "policy": (d or {}).get("policy"), "workers": list(self.ids),
+               "n": len(keys), "keys": keys, "s": "".join(states), "w": owner, "r": sorted(relet), "at": round(now, 3)}
+        self._grid_cache = out
+        return out
 
     # ------------------------------------------------------------------ views
     def health(self) -> Dict[str, Any]:

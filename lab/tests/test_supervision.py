@@ -97,6 +97,11 @@ def test_job_cluster_supervision(tmp_path):
             assert d["done"] == d["n_tasks"] and d["failed"] == 0
             assert d["counters"]["duplicate_conflicts"] == 0
             assert any(k["target"] == "coordinator" and k.get("downtime_s") for k in d["kills"])
+            # the task grid of a finished job: every task stored, each by a known worker
+            await c.refresh()
+            g = await c.task_grid(time.time() + 5)
+            assert g["job"] == sub["job_id"] and len(g["keys"]) == len(g["s"]) == d["n_tasks"]
+            assert g["s"] == "d" * d["n_tasks"] and min(g["w"]) >= 0
             want = {"worker_killed", "worker_dead", "auto_heal", "coordinator_killed", "coordinator_ready", "job_done"}
             await until(lambda: want <= {e["type"] for e in lab.hub.buffer}, 5)
         finally:

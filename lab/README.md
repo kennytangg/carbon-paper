@@ -12,7 +12,7 @@ secret or network path. Nothing in it calls an external service.
 ```
  browser ──HTTPS──> Caddy (polynusa-edge) ──> 127.0.0.1:3185 ──> container nusacarbon-lab
                                                                    python -m lab.controller   (port 8080)
-                                                                   ├─ static dashboard (dashboard/out): /, /systems/, /lab/
+                                                                   ├─ static dashboard (dashboard/out): / and /lab/ (live), /systems/, /research/, /map/
                                                                    ├─ /lab-api/*  (JSON + Server-Sent Events)
                                                                    ├─ coordinator    127.0.0.1:18700  (distributed.cluster)
                                                                    ├─ workers w00..w03                 (distributed.cluster)
@@ -64,7 +64,7 @@ secret or network path. Nothing in it calls an external service.
 
 ## API
 
-All under the same origin. Reads: `GET /lab-api/health`, `/lab-api/state`, `/lab-api/events` (SSE),
+All under the same origin. Reads: `GET /lab-api/health`, `/lab-api/state`, `/lab-api/events` (SSE), `/lab-api/cluster/tasks` (per-task state of the active job, for the task grid),
 `/lab-api/cluster/state`, `/lab-api/cluster/events`, `/lab-api/cluster/jobs/{id}`, `/lab-api/ledger/state`,
 `/lab-api/ledger/events`, `/lab-api/ledger/entries?limit=1..50`, `/lab-api/ledger/audit`.
 Actions (`POST`, `Content-Type: application/json`): `/lab-api/cluster/jobs {"policy"}`,
@@ -77,8 +77,8 @@ Actions (`POST`, `Content-Type: application/json`): `/lab-api/cluster/jobs {"pol
 
 ```bash
 pip install -r lab/requirements.txt          # or use the repo's .venv, which has aiohttp and cryptography
-(cd dashboard && npm run build)              # dashboard/out with /, /systems/ and /lab/
-python -m lab.controller --port 8080         # http://127.0.0.1:8080/lab/
+(cd dashboard && npm run build)              # dashboard/out: / (= /lab/), /systems/, /research/, /map/
+python -m lab.controller --port 8080         # http://127.0.0.1:8080/
 ```
 
 Data goes to `lab/runs/` (ignored by git, wiped on every start). Settings can be changed with `LAB_*`

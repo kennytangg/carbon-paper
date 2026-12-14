@@ -7,6 +7,7 @@ Public API (JSON; POST bodies must be application/json, at most 16 KB):
   GET  /lab-api/state                         cluster + ledger snapshot (refreshed every second)
   GET  /lab-api/events                        Server-Sent Events: coordinator, replicas, controller (and snapshots)
   GET  /lab-api/cluster/state | /lab-api/cluster/events | /lab-api/cluster/jobs/{id}
+  GET  /lab-api/cluster/tasks                 per-task state of the active job (key, state, worker), for the task grid
   POST /lab-api/cluster/jobs                  {"policy": "affinity|queue|lpt|ring|tile", "steal": "half|bucket"}
   POST /lab-api/cluster/workers/{id}/kill | /restart
   POST /lab-api/cluster/coordinator/kill      (restarted on the same data directory a moment later)
@@ -242,6 +243,12 @@ def build_app(lab: Lab, static_dir=None) -> web.Application:
             return jerr(404, "unknown job (only this generation's jobs are kept)")
         return web.json_response(d)
 
+    async def tasks(request):
+        try:
+            return web.json_response(await lab.cluster.task_grid(time.time()))
+        except Exception:
+            return jerr(503, "the coordinator is not answering yet")
+
     async def entries(request):
         try:
             limit = bounded_int(request.query.get("limit"), 1, 50, default=20)
@@ -376,6 +383,7 @@ def build_app(lab: Lab, static_dir=None) -> web.Application:
     r.add_get("/lab-api/cluster/state", cluster_state)
     r.add_get("/lab-api/cluster/events", cluster_events)
     r.add_get("/lab-api/cluster/jobs/{jid}", job)
+    r.add_get("/lab-api/cluster/tasks", tasks)
     r.add_post("/lab-api/cluster/jobs", submit)
     r.add_post("/lab-api/cluster/workers/{wid}/{act}", worker_action)
     r.add_post("/lab-api/cluster/coordinator/kill", coord_kill)
