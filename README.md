@@ -10,7 +10,7 @@ Research Methodology and Distributed Systems (COMP6705001).
 
 | What | Where |
 |---|---|
-| Conference paper (IEEE, 7 pages) | [`docs/carbon_paper.pdf`](docs/carbon_paper.pdf) (source `docs/carbon_paper.tex`) |
+| Conference paper (IEEE, 6 pages) | [`docs/carbon_paper.pdf`](docs/carbon_paper.pdf) (source `docs/carbon_paper.tex`) |
 | Extended version (all tables, full distributed design) | [`docs/carbon_paper_extended.pdf`](docs/carbon_paper_extended.pdf) |
 | Presentation (16 slides, Beamer) | [`docs/carbon_slides.pdf`](docs/carbon_slides.pdf) (source `docs/carbon_slides.tex`) |
 | Map lab: draw a box on satellite imagery, the frozen method scans it on the job cluster | https://lab.nusacarbon.com/ |
