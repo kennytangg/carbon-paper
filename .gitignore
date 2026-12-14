@@ -81,3 +81,6 @@ data/gt_raw/safe/TreeCensus11_20.xlsx
 
 # the dashboard's lib/ is TypeScript source, not a Python build folder
 !dashboard/lib/
+
+# local cluster test runs
+/runs/

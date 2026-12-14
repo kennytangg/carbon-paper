@@ -9,8 +9,15 @@ Workloads a worker can execute. A job carries its workload spec; the worker buil
          in one trial sees the same task sizes. The result is a deterministic function of the task alone,
          which makes bit-identity across runs, kills and restarts checkable.
 
+  frozen the paper's frozen production method (estimation.frozen_cells) on map cells: one task is a block of
+         1 ha cells, {"plot_id": block id, "lat", "lon", "sensor": "frozen", "cells": [{"id", "lat", "lon"}]}.
+         The worker computes the model's 149 features for the block in Earth Engine (eleven reductions run
+         concurrently) and predicts with the exported model. Results are rounded so equal inputs give equal
+         bytes, which keeps the store's digest check meaningful.
+
 Trace spec: {"kind": "trace", "seed": int, "scale": float, "model": {sensor: {"warm": [sorted seconds],
 "cold": [sorted seconds]}}, "fail_rate": float (optional transient failure probability, default 0)}.
+Frozen spec: {"kind": "frozen", "model_dir": path of the exported model, "year": embedding year (optional)}.
 """
 
 from __future__ import annotations
@@ -101,10 +108,55 @@ class RealWorkload:
         return out, 0.0
 
 
+_FROZEN_MODELS: Dict[str, Any] = {}
+
+
+class FrozenWorkload:
+    kind = "frozen"
+
+    def __init__(self, spec: Dict[str, Any], pool) -> None:
+        # Nothing heavy here: this runs on the worker's event loop, and importing pandas, lightgbm and
+        # earthengine there would stall the heartbeats long enough for the coordinator to void the lease.
+        self.model_dir = str(spec["model_dir"])
+        self.year = int(spec.get("year", 2024))
+        self._pool = pool
+
+    def _model(self):
+        from estimation.frozen_cells import FrozenModel
+        if self.model_dir not in _FROZEN_MODELS:
+            _FROZEN_MODELS[self.model_dir] = FrozenModel.load(self.model_dir)
+        return _FROZEN_MODELS[self.model_dir]
+
+    def _compute(self, task: Dict[str, Any]) -> Dict[str, Any]:
+        from estimation.frozen_cells import cell_features
+        P = self._model().predict(cell_features(task["cells"], year=self.year))
+        cells = []
+        for r in P.itertuples(index=False):
+            row = {}
+            for k, v in r._asdict().items():
+                if isinstance(v, float):
+                    row[k] = None if v != v else round(float(v), 2)
+                elif hasattr(v, "item"):
+                    row[k] = v.item()
+                else:
+                    row[k] = v
+            cells.append(row)
+        return {"block": task.get("plot_id"), "year": self.year, "cells": cells}
+
+    async def run(self, task: Dict[str, Any], key: str, hit: bool, attempt: int) -> Tuple[Dict[str, Any], float]:
+        import time
+        loop = asyncio.get_running_loop()
+        t0 = time.monotonic()
+        out = await loop.run_in_executor(self._pool, self._compute, task)
+        return out, time.monotonic() - t0
+
+
 def build(spec: Dict[str, Any], pool=None):
     kind = spec.get("kind")
     if kind == "trace":
         return TraceWorkload(spec)
     if kind == "real":
         return RealWorkload(spec, pool)
+    if kind == "frozen":
+        return FrozenWorkload(spec, pool)
     raise ValueError(f"unknown workload kind {kind!r}")
